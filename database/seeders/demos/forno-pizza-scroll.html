@@ -35,7 +35,7 @@ nav a:hover{color:var(--cream)}
 
 /* pinned story: one canvas, frame index from scroll progress */
 #story{position:relative;height:420vh}
-.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(70% 70% at 50% 52%,#241d18 0%,var(--bg) 70%)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(70% 70% at 50% 52%,#241d18 0%,var(--bg) 70%)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-mask-image:radial-gradient(closest-side at 50% 50%,#000 78%,transparent 100%);mask-image:radial-gradient(closest-side at 50% 50%,#000 78%,transparent 100%)}
 .cards{position:absolute;inset:0;pointer-events:none}
 .card{position:absolute;left:clamp(16px,6vw,96px);top:50%;width:min(400px,calc(100% - 32px));padding:30px 30px 28px;border-radius:26px;background:rgba(26,21,18,.66);border:1px solid var(--line);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 30px 60px -30px rgba(0,0,0,.7);opacity:0;transform:translateY(-50%) translateY(24px);will-change:opacity,transform}
