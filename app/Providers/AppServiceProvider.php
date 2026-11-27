@@ -96,6 +96,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Malformed Livewire update payloads answer 400 instead of crashing with 500.
+        \Livewire\on('request', function ($components): void {
+            \App\Support\LivewirePayloadGuard::check($components);
+        });
+
         // Register LemonSqueezy webhook listener for AI subscriptions
         Event::listen(
             WebhookHandled::class,
