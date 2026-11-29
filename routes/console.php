@@ -187,10 +187,14 @@ Schedule::command('backup:run')
         \Illuminate\Support\Facades\Log::error('Full backup failed');
     });
 
-// Monitor backup health (daily)
+// Monitor backup health (daily). The scheduler only reports "exit code 1",
+// so log the command output to keep the failing health check visible.
 Schedule::command('backup:monitor')
     ->dailyAt('04:00')
-    ->timezone(config('app.timezone'));
+    ->timezone(config('app.timezone'))
+    ->onFailure(function (\Illuminate\Support\Stringable $output) {
+        \Illuminate\Support\Facades\Log::error('Backup monitor failed', ['output' => (string) $output]);
+    });
 
 // Clean old backups daily, BEFORE the 04:00 monitor, so the retention
 // policy in config/backup.php (incl. its size cap) is applied before the
