@@ -42,6 +42,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 fn ($e) => new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e),
             );
         }
+        // Checksum mismatch: the snapshot was tampered with or went stale
+        // between requests. 419 makes the Livewire client offer a page refresh.
+        $exceptions->map(
+            \Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException::class,
+            fn ($e) => new \Symfony\Component\HttpKernel\Exception\HttpException(419, $e->getMessage(), $e),
+        );
         $exceptions->reportable(function (\Throwable $e): void {
             app(\App\Services\Telemetry\ErrorReporter::class)->report($e);
         });

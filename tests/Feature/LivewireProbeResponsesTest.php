@@ -8,6 +8,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Livewire\Exceptions\MethodNotFoundException;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
 use Livewire\Livewire;
+use Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException;
 use Tests\TestCase;
 
 class LivewireProbeResponsesTest extends TestCase
@@ -33,12 +34,24 @@ class LivewireProbeResponsesTest extends TestCase
         $this->assertProbeIs400AndIgnored(new MethodNotFoundException('_xNonExist'));
     }
 
+    public function test_corrupt_payload_is_419_and_not_reported(): void
+    {
+        $this->withoutVite();
+
+        $this->assertProbeIgnored(new CorruptComponentPayloadException, 419);
+    }
+
     private function assertProbeIs400AndIgnored(\Throwable $e): void
+    {
+        $this->assertProbeIgnored($e, 400);
+    }
+
+    private function assertProbeIgnored(\Throwable $e, int $status): void
     {
         $handler = app(ExceptionHandler::class);
         $response = $handler->render(request(), $e);
 
-        $this->assertSame(400, $response->getStatusCode());
+        $this->assertSame($status, $response->getStatusCode());
 
         // What the handler actually reports is the mapped exception.
         $mapped = (fn () => $this->mapException($e))->call($handler);
