@@ -8,6 +8,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Livewire\Exceptions\MethodNotFoundException;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
 use Livewire\Livewire;
+use Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException;
 use Tests\TestCase;
 
 class LivewireProbeResponsesTest extends TestCase
@@ -31,6 +32,19 @@ class LivewireProbeResponsesTest extends TestCase
         $this->withoutVite();
 
         $this->assertProbeIs400AndIgnored(new MethodNotFoundException('_xNonExist'));
+    }
+
+    public function test_corrupt_snapshot_is_419_and_not_reported(): void
+    {
+        $this->withoutVite();
+
+        $handler = app(ExceptionHandler::class);
+        $e = new CorruptComponentPayloadException;
+
+        $this->assertSame(419, $handler->render(request(), $e)->getStatusCode());
+
+        $mapped = (fn () => $this->mapException($e))->call($handler);
+        $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
     }
 
     private function assertProbeIs400AndIgnored(\Throwable $e): void
