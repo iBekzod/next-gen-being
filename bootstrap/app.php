@@ -42,6 +42,12 @@ return Application::configure(basePath: dirname(__DIR__))
                 fn ($e) => new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e),
             );
         }
+        // Snapshot checksum mismatch (tampered request, or a tab left open
+        // across an APP_KEY change): 419 makes Livewire offer a page refresh.
+        $exceptions->map(
+            \Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException::class,
+            fn ($e) => new \Symfony\Component\HttpKernel\Exception\HttpException(419, $e->getMessage(), $e),
+        );
         $exceptions->reportable(function (\Throwable $e): void {
             app(\App\Services\Telemetry\ErrorReporter::class)->report($e);
         });
