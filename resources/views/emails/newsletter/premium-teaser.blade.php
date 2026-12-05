@@ -63,22 +63,13 @@
 <div style="background-color: #f7fafc; border-radius: 8px; padding: 30px; margin: 30px 0;">
     <h3 style="margin-top: 0;">What Premium Members Get:</h3>
     <ul style="margin: 10px 0; padding-left: 20px; color: #4a5568;">
-        <li style="margin-bottom: 10px;">📚 Access to 50+ premium articles and tutorials</li>
+        <li style="margin-bottom: 10px;">📚 Access to premium articles and tutorials</li>
         <li style="margin-bottom: 10px;">🎯 Advanced topics and in-depth guides</li>
         <li style="margin-bottom: 10px;">💾 Downloadable resources and code templates</li>
         <li style="margin-bottom: 10px;">⚡ Early access to new content</li>
         <li style="margin-bottom: 10px;">🎓 Learning paths and structured courses</li>
         <li style="margin-bottom: 10px;">💬 Priority support from our team</li>
     </ul>
-</div>
-
-<div style="text-align: center; padding: 20px 0;">
-    <p style="font-size: 16px; color: #2d3748; margin-bottom: 15px;">
-        <strong>Join 10,000+ premium members who are accelerating their learning.</strong>
-    </p>
-    <p style="font-size: 14px; color: #718096;">
-        "Best investment I made this year. The premium content is gold!" - Sarah K.
-    </p>
 </div>
 
 @endsection

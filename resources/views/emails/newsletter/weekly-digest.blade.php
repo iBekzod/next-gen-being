@@ -78,7 +78,7 @@
         <h2 style="margin-top: 0; color: #92400e;">🌟 Unlock Premium Content</h2>
 
         <p style="color: #78350f; font-size: 16px;">
-            Get access to {{ $premiumPosts->count() }} new premium articles this week, plus 50+ more exclusive insights.
+            Get access to {{ $premiumPosts->count() }} new premium articles this week.
         </p>
 
         <table role="presentation" cellspacing="0" cellpadding="0" style="margin: 20px auto;">
@@ -92,7 +92,7 @@
         </table>
 
         <p style="font-size: 14px; color: #92400e; margin-bottom: 0;">
-            Join 10,000+ premium members • Cancel anytime
+            Cancel anytime
         </p>
     </div>
 
