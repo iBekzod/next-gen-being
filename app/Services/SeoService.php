@@ -63,7 +63,7 @@ class SeoService
 
         // Add tags
         Tag::active()
-            ->whereHas('publishedPosts')
+            ->has('publishedPosts', '>=', 3) // thin tag pages (1-2 posts) stay out of the sitemap
             ->select(['slug', 'updated_at'])
             ->each(function ($tag) use ($sitemap) {
                 $sitemap->add(
