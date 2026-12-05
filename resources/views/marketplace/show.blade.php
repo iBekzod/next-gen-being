@@ -213,6 +213,7 @@
             <p style="text-align:center; font-size:.74rem; color:var(--ink-faint); margin:6px 0 0;">Free tier: confirm your email and the download starts. Paid: checkout by Lemon Squeezy, then download from your account.</p>
           @endif
         </div>
+        @include('marketplace.partials.setup-service')
       </div>
     </div>
   </div>

@@ -110,6 +110,9 @@ Route::prefix('market')->name('marketplace.')->group(function () {
     Route::post('/{listing:slug}/prompt', [\App\Http\Controllers\PromptGateController::class, 'request'])
         ->middleware('throttle:5,1')->name('prompt.request');
 
+    Route::post('/{listing:slug}/setup', \App\Http\Controllers\SetupRequestController::class)
+        ->middleware('throttle:3,1,setup')->name('setup.request');
+
     Route::get('/{listing:slug}/prompt/{subscription}', [\App\Http\Controllers\PromptGateController::class, 'download'])
         ->middleware('signed')->name('prompt.download');
 });
