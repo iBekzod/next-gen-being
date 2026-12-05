@@ -162,6 +162,10 @@ class DigitalProductController extends Controller
                 'custom' => [
                     'product_id' => (string) $product->id,
                     'user_id' => (string) $user->id,
+                    // Required by the Lemon Squeezy package: without these its
+                    // webhook controller answers 400 and no purchase is recorded.
+                    'billable_id' => (string) $user->getKey(),
+                    'billable_type' => $user->getMorphClass(),
                 ],
             ],
             'product_options' => [
