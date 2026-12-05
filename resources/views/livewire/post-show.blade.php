@@ -255,6 +255,8 @@
         @endif
     </div>
 
+    @include('partials.post-prompt-offer', ['post' => $post])
+
 
     <!-- Related posts widget (boosts pages-per-visit + internal linking) -->
     @php $related = $post->related_posts; @endphp
