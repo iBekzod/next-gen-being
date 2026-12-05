@@ -25,7 +25,7 @@ class NewsletterController extends Controller
         $subscription = $this->newsletterService->subscribe(
             $request->email,
             auth()->id(),
-            $request->input('frequency', 'weekly')
+            $request->input('frequency')
         );
 
         return response()->json([
