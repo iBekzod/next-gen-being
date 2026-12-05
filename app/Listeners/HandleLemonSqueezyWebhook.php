@@ -30,8 +30,37 @@ class HandleLemonSqueezyWebhook
             'subscription_paused' => $this->handleSubscriptionPaused($payload),
             'subscription_unpaused' => $this->handleSubscriptionUnpaused($payload),
             'order_created' => $this->handleOrderCreated($payload),
+            'order_refunded' => $this->handleOrderRefunded($payload),
             default => null,
         };
+    }
+
+    /**
+     * Revoke access when a one-time order is fully refunded. Lemon Squeezy also
+     * sends order_refunded for partial refunds (refunded=false): those keep access.
+     */
+    protected function handleOrderRefunded(array $payload): void
+    {
+        $orderId = $payload['data']['id'] ?? null;
+
+        if (!$orderId || empty($payload['data']['attributes']['refunded'])) {
+            return;
+        }
+
+        $purchases = \App\Models\ProductPurchase::with('product')
+            ->where('lemonsqueezy_order_id', $orderId)
+            ->where('status', 'completed')
+            ->get();
+
+        foreach ($purchases as $purchase) {
+            $purchase->update(['status' => 'refunded']);
+            $purchase->product?->listing?->refreshStats();
+
+            Log::info('Digital product purchase refunded', [
+                'purchase_id' => $purchase->id,
+                'order_id' => $orderId,
+            ]);
+        }
     }
 
     /**

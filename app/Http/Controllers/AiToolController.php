@@ -54,6 +54,8 @@ class AiToolController extends Controller
                 'custom' => [
                     'user_id' => (string) $user->id,
                     'tier' => $tier,
+                    'billable_id' => (string) $user->getKey(),
+                    'billable_type' => $user->getMorphClass(),
                 ],
             ],
             'product_options' => [
