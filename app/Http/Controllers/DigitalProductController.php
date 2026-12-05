@@ -181,6 +181,8 @@ class DigitalProductController extends Controller
         $checkoutUrl = app(\App\Services\LemonSqueezyService::class)->createCheckout($checkoutData);
 
         if ($checkoutUrl) {
+            \App\Models\FunnelEvent::record(\App\Models\FunnelEvent::CHECKOUT, (string) $product->id);
+
             return redirect()->away($checkoutUrl);
         }
 

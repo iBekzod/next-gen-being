@@ -92,6 +92,8 @@ class PromptGateController extends Controller
             return back()->with('error', 'We could not save your email. Please try again in a moment.');
         }
 
+        \App\Models\FunnelEvent::record(\App\Models\FunnelEvent::EMAIL_GATE, $listing->slug);
+
         if ($subscription->verified_at) {
             return redirect()->to($this->newsletter->promptDownloadUrl($subscription, $listing));
         }
