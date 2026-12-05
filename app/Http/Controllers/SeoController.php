@@ -114,7 +114,7 @@ class SeoController extends Controller
             ->orderByDesc('published_posts_count')
             ->get()
             ->each(function (Tag $tag) use (&$entries) {
-                if ($tag->published_posts_count > 0) {
+                if ($tag->published_posts_count >= 3) { // thin tag pages (1-2 posts) stay out of the sitemap
                     $entries[] = $this->formatEntry(
                         route('tags.show', $tag->slug),
                         $tag->updated_at,
