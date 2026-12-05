@@ -322,7 +322,7 @@
             <p class="text-gray-600 dark:text-gray-400 mb-6">
                 The workflow, prompts, and tools I use to ship faster with AI — <strong>free</strong> when you subscribe. Plus new deep-dives in your inbox. No spam, unsubscribe anytime.
             </p>
-            @livewire('newsletter-subscribe', ['compact' => true])
+            @livewire('newsletter-subscribe', ['compact' => true, 'source' => 'post'])
         </div>
     </div>
 

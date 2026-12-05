@@ -691,7 +691,7 @@
                 <div class="grid grid-cols-1 gap-8 md:grid-cols-4">
                     <!-- Newsletter Widget -->
                     <div class="col-span-1 md:col-span-2 mb-8">
-                        @livewire('newsletter-subscribe')
+                        @livewire('newsletter-subscribe', ['source' => 'footer'])
                     </div>
 
                     <!-- Company Info -->

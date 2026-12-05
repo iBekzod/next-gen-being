@@ -25,8 +25,17 @@ class NewsletterController extends Controller
         $subscription = $this->newsletterService->subscribe(
             $request->email,
             auth()->id(),
-            $request->input('frequency', 'weekly')
+            $request->input('frequency', 'weekly'),
+            null,
+            'api'
         );
+
+        if ($subscription->verificationFailed) {
+            return response()->json([
+                'success' => false,
+                'message' => 'We could not send the confirmation email. Please try again in a few minutes.',
+            ], 503);
+        }
 
         return response()->json([
             'success' => true,

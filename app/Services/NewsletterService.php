@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\Log;
 
 class NewsletterService
 {
-    public function subscribe(string $email, ?int $userId = null, string $frequency = 'weekly', ?array $preferences = null): NewsletterSubscription
+    public function subscribe(string $email, ?int $userId = null, string $frequency = 'weekly', ?array $preferences = null, ?string $source = null): NewsletterSubscription
     {
-        $subscription = NewsletterSubscription::updateOrCreate(
+        $subscription = NewsletterSubscription::firstOrCreate(
             ['email' => $email],
             [
                 'user_id' => $userId,
@@ -23,6 +23,34 @@ class NewsletterService
                 'is_active' => true,
             ]
         );
+
+        // Anyone can type any address into the form, so a repeat submit must not
+        // silently rewrite what the owner of that address already chose.
+        if (!$subscription->wasRecentlyCreated) {
+            if ($userId !== null) {
+                $subscription->user_id = $userId;
+            }
+
+            if ($preferences !== null) {
+                $subscription->preferences = array_merge($subscription->preferences ?? [], $preferences);
+            }
+
+            // Unsubscribed: stay inactive and ask for confirmation again.
+            if (!$subscription->is_active) {
+                $subscription->verified_at = null;
+            }
+
+            if (!$subscription->verified_at) {
+                $subscription->frequency = $frequency;
+            }
+
+            $subscription->save();
+        }
+
+        // First touch only: a repeat submit must not move the signup to another form.
+        if ($subscription->wasRecentlyCreated && in_array($source, NewsletterSubscription::SOURCES, true)) {
+            $subscription->update(['source' => $source]);
+        }
 
         if (!$subscription->verified_at) {
             $this->sendVerificationEmail($subscription);
@@ -46,6 +74,8 @@ class NewsletterService
 
             Log::info('Verification email sent', ['email' => $subscription->email]);
         } catch (\Exception $e) {
+            $subscription->verificationFailed = true;
+
             Log::error('Failed to send verification email', [
                 'email' => $subscription->email,
                 'error' => $e->getMessage(),

@@ -80,7 +80,8 @@ class PromptGateController extends Controller
                     $validated['email'],
                     null,
                     $frequency,
-                    ['pending_prompt_listing' => $listing->slug]
+                    ['pending_prompt_listing' => $listing->slug],
+                    'prompt'
                 );
             }
         } catch (\Throwable $e) {
@@ -94,6 +95,16 @@ class PromptGateController extends Controller
 
         if ($subscription->verified_at) {
             return redirect()->to($this->newsletter->promptDownloadUrl($subscription, $listing));
+        }
+
+        if ($subscription->verificationFailed) {
+            // The resend window is measured from updated_at: move it back so a retry really sends.
+            $subscription->timestamps = false;
+            $subscription->forceFill([
+                'updated_at' => now()->subMinutes(self::VERIFICATION_RESEND_MINUTES),
+            ])->save();
+
+            return back()->with('error', 'We could not send the confirmation email. Please try again in a few minutes.');
         }
 
         return back()->with('success', 'Check your inbox: we sent a confirmation link. Click it and your download starts.');

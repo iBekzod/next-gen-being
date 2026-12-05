@@ -26,6 +26,8 @@ class NewsletterSubscribe extends Component
     // Untyped: Livewire assigns the matching mount param before mount() runs.
     #[Locked]
     public $compact = false;
+    #[Locked]
+    public $source = '';
 
     protected $rules = [
         'email' => 'required|email|max:255',
@@ -37,9 +39,10 @@ class NewsletterSubscribe extends Component
         'email.email' => 'Please enter a valid email address',
     ];
 
-    public function mount($compact = false): void
+    public function mount($compact = false, $source = ''): void
     {
         $this->compact = (bool) self::toText($compact);
+        $this->source = self::toText($source);
     }
 
     public function updatedEmail($value): void
@@ -55,6 +58,7 @@ class NewsletterSubscribe extends Component
     public function subscribe()
     {
         $this->validate();
+        $this->error = '';
 
         try {
             $newsletterService = app(NewsletterService::class);
@@ -64,8 +68,21 @@ class NewsletterSubscribe extends Component
             $subscription = $newsletterService->subscribe(
                 $this->email,
                 $userId,
-                $this->frequency
+                $this->frequency,
+                null,
+                $this->source
             );
+
+            if ($subscription->verificationFailed) {
+                $this->error = 'We could not send the confirmation email. Please try again in a few minutes.';
+                $this->dispatch('show-notification', [
+                    'type' => 'error',
+                    'message' => $this->error,
+                    'duration' => 5000
+                ]);
+
+                return;
+            }
 
             $this->subscribed = true;
             $this->email = '';

@@ -277,7 +277,10 @@ Route::get('/collections/{slug}', [TutorialCollectionController::class, 'show'])
 Route::post('/newsletter/quick-subscribe', function (\Illuminate\Http\Request $req) {
     $validated = $req->validate(['email' => 'required|email|max:255']);
     try {
-        app(\App\Services\NewsletterService::class)->subscribe($validated['email'], auth()->id());
+        $subscription = app(\App\Services\NewsletterService::class)->subscribe($validated['email'], auth()->id(), 'weekly', null, 'quick');
+        if ($subscription->verificationFailed) {
+            return response()->json(['ok' => false, 'error' => 'We could not send the confirmation email. Please try again in a few minutes.'], 503);
+        }
         return response()->json(['ok' => true]);
     } catch (\Throwable $e) {
         \Log::warning('Quick subscribe failed: ' . $e->getMessage());

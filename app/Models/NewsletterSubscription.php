@@ -10,6 +10,9 @@ class NewsletterSubscription extends Model
 {
     use HasFactory;
 
+    /** Set for the current request only (not a column): the confirmation mail did not go out. */
+    public bool $verificationFailed = false;
+
     protected $fillable = [
         'user_id',
         'email',
@@ -21,7 +24,10 @@ class NewsletterSubscription extends Model
         'last_sent_at',
         'welcome_step',
         'welcome_sent_at',
+        'source',
     ];
+
+    public const SOURCES = ['footer', 'post', 'exit', 'prompt', 'api', 'quick'];
 
     protected $casts = [
         'preferences' => 'array',
@@ -90,7 +96,7 @@ class NewsletterSubscription extends Model
     // Methods
     public function verify()
     {
-        $this->update(['verified_at' => now()]);
+        $this->update(['verified_at' => now(), 'is_active' => true]);
     }
 
     public function unsubscribe()

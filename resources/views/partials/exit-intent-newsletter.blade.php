@@ -52,7 +52,7 @@
                     Grab <strong>The AI-Assisted Developer's Field Guide</strong> free — the workflow, prompts, and tools I use to ship faster with AI, straight to your inbox.
                 </p>
 
-                @livewire('newsletter-subscribe', ['compact' => true])
+                @livewire('newsletter-subscribe', ['compact' => true, 'source' => 'exit'])
 
                 <button type="button" @click="close()" class="mt-4 text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
                     No thanks, maybe later
