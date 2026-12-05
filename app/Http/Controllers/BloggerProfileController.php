@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class BloggerProfileController extends Controller
@@ -13,11 +14,25 @@ class BloggerProfileController extends Controller
      */
     public function show(string $username): View
     {
-        $blogger = User::where('username', $username)
-            ->whereHas('roles', function ($query) {
-                $query->where('name', 'blogger');
-            })
-            ->firstOrFail();
+        $query = User::whereHas('roles', function ($query) {
+            $query->where('name', 'blogger');
+        });
+
+        // "user-4" yoki "4" ko'rinishidagi havolalar (username yo'q bo'lganda) id bo'yicha topiladi
+        if (preg_match('/^(?:user-)?(\d+)$/', $username, $m)) {
+            $byId = (clone $query)->whereKey((int) $m[1]);
+            if (!Schema::hasColumn('users', 'username')) {
+                $query = $byId;
+            } else {
+                $query->where(fn ($q) => $q->where('username', $username)->orWhereKey((int) $m[1]));
+            }
+        } elseif (Schema::hasColumn('users', 'username')) {
+            $query->where('username', $username);
+        } else {
+            abort(404);
+        }
+
+        $blogger = $query->firstOrFail();
 
         // Get published posts by this blogger
         $posts = $blogger->posts()
