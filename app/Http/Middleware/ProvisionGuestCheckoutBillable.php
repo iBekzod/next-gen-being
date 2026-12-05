@@ -31,6 +31,12 @@ class ProvisionGuestCheckoutBillable
     public function handle(Request $request, Closure $next): Response
     {
         if ($request->isMethod('POST') && $request->is(trim(config('lemon-squeezy.path', 'lemon-squeezy'), '/') . '/webhook')) {
+            // The package middleware type-hints the signature as string; a request
+            // without the header would crash with a TypeError (500). Reject it as 403.
+            if (! is_string($request->header('X-Signature')) || $request->header('X-Signature') === '') {
+                abort(403, 'Invalid webhook signature.');
+            }
+
             $this->provision($request);
         }
 
