@@ -30,6 +30,16 @@ class SearchService
             });
         }
 
+        // Klientdan kelgan massivlarni (ichma-ich bo'lishi mumkin) skalyar qiymatlarga keltirish
+        foreach (['categories', 'tags', 'authors'] as $key) {
+            if (isset($filters[$key]) && is_array($filters[$key])) {
+                $filters[$key] = array_values(array_filter(
+                    $filters[$key],
+                    fn ($v) => is_scalar($v) && $v !== ''
+                ));
+            }
+        }
+
         // Category filter
         if (!empty($filters['categories']) && is_array($filters['categories'])) {
             $query->whereIn('category_id', $filters['categories']);
