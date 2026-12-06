@@ -51,6 +51,17 @@ class AdvancedSearch extends Component
         }
     }
 
+    // Buzilgan/qo'lda yasalgan so'rovda massiv kelsa 500 (TypeError) o'rniga 422 qaytaramiz
+    public function updatingMinViews($value)
+    {
+        abort_if(! is_scalar($value) && $value !== null, 422);
+    }
+
+    public function updatingMaxViews($value)
+    {
+        abort_if(! is_scalar($value) && $value !== null, 422);
+    }
+
     public function updatedQuery()
     {
         $this->performSearch();
