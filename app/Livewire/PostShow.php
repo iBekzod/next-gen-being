@@ -6,6 +6,7 @@ use App\Models\Comment;
 use App\Services\RecommendationService;
 use App\Services\Tutorial\TutorialProgressService;
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -20,6 +21,7 @@ class PostShow extends Component
     #[Validate('required|min:10|max:1000')]
     public string $commentContent = '';
 
+    #[Locked]
     public ?Comment $replyingTo = null;
     public bool $showCommentForm = false;
 
