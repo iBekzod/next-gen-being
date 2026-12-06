@@ -38,7 +38,7 @@ return [
         // Only posts published on/after this date are picked up automatically
         // (older ones are translated on demand: php artisan i18n:translate-pending --post=ID).
         'since' => env('I18N_AUTO_SINCE', '2026-12-07'),
-        'daily_cap' => (int) env('I18N_DAILY_CAP', 6),
+        'daily_cap' => (int) env('I18N_DAILY_CAP', 4),
         'max_chars' => 45000,
     ],
 ];

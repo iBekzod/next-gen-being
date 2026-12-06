@@ -222,4 +222,19 @@ class I18nTest extends TestCase
         $this->get('/categories/devops')->assertOk()->assertSee('content="index, follow"', false);
         $this->get('/ru/posts')->assertOk()->assertSee('content="index, follow"', false);
     }
+
+    public function test_prefix_redirects_cannot_leave_the_site(): void
+    {
+        foreach (['/ru//evil.com', '/en//evil.com/x', '/uz//evil.com'] as $u) {
+            $r = $this->get($u);
+            $this->assertNotContains($r->getStatusCode(), [301, 302], $u);
+            $this->assertStringNotContainsString('evil.com', (string) $r->headers->get('Location'), $u);
+        }
+        $this->get('/ru/market?x=1')->assertStatus(301)->assertRedirect(url('/market') . '?x=1');
+    }
+
+    public function test_post_to_prefixed_path_is_not_a_page(): void
+    {
+        $this->post('/ru/posts/x')->assertStatus(404);
+    }
 }

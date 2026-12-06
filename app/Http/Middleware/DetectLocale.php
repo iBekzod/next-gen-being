@@ -31,11 +31,15 @@ class DetectLocale
                 return $next($request); // not a page: let routing 404 it
             }
             $rest = ($m[2] ?? '') === '' ? '/' : $m[2];
+            // "/ru//evil.com" must never become a protocol-relative redirect target.
+            if (str_contains($rest, '\\') || str_contains($rest, '//') || preg_match('#[\x00-\x1F]#', $rest)) {
+                abort(404);
+            }
             $query = $request->server->get('QUERY_STRING');
             $qs = $query !== null && $query !== '' ? '?' . $query : '';
 
             if ($m[1] === 'en' || ! I18n::isLocalizablePath($rest)) {
-                return redirect($rest . $qs, 301);
+                return redirect(url($rest) . $qs, 301);
             }
 
             $locale = $m[1];

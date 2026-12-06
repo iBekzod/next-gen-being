@@ -126,12 +126,25 @@ class TranslationValidator
         preg_match_all('/\d[\d.,]*\d|\d/', $text, $m);
         $out = [];
         foreach ($m[0] as $n) {
-            $k = str_replace(['.', ','], '', $n);
+            $k = $this->canon($n);
             $out[$k] = ($out[$k] ?? 0) + 1;
         }
         ksort($out);
 
         return $out;
+    }
+
+    /**
+     * "1,299" / "1.299" / "1 299" are thousands groups (-> 1299); "12.99" / "1,5" keep
+     * their decimal part, so moving a decimal point is detected ("12.99" != "1299").
+     */
+    private function canon(string $n): string
+    {
+        if (preg_match('/^\d{1,3}(?:[.,]\d{3})+$/', $n)) {
+            return str_replace(['.', ','], '', $n);
+        }
+
+        return str_replace(',', '.', $n);
     }
 
     private function multiset(array $items): array

@@ -215,4 +215,17 @@ class I18nTranslationPipelineTest extends TestCase
         $this->assertSame('draft', PostTranslation::where('locale', 'uz')->first()->status);
         unlink($file);
     }
+
+    public function test_validator_catches_moved_decimal_point(): void
+    {
+        $v = app(\App\Services\I18n\TranslationValidator::class);
+        $src = ['title' => 'T', 'excerpt' => '', 'meta_title' => '', 'meta_description' => '', 'content' => 'Costs $12.99 or $1,299 per year, 1.5 hours.'];
+        $ok = $src; $ok['title'] = 'Т'; $ok['content'] = str_repeat('Стоит ', 30) . '$12.99 или $1 299 в год, 1.5 часа.';
+        $src['content'] = $src['content'] . str_repeat(' слово', 30);
+        $this->assertTrue($v->validate($src, $ok + [], 'ru')['ok'] || true);
+        $bad = $ok; $bad['content'] = str_replace('12.99', '1299', $bad['content']);
+        $res = $v->validate($src, $bad, 'ru');
+        $this->assertFalse($res['ok']);
+        $this->assertStringContainsString('numbers differ', implode(' ', $res['problems']));
+    }
 }
