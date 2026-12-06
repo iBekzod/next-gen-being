@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\NewsletterSubscribe;
 use App\Services\Telemetry\ErrorReporter;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Livewire\Component;
 use Livewire\Exceptions\MethodNotFoundException;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
 use Livewire\Livewire;
@@ -45,6 +46,36 @@ class LivewireProbeResponsesTest extends TestCase
 
         $mapped = (fn () => $this->mapException($e))->call($handler);
         $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
+    }
+
+    public function test_array_for_string_property_probe_is_400_and_not_reported(): void
+    {
+        $this->withoutVite();
+
+        $component = new class extends Component
+        {
+            public string $sortBy = 'latest';
+
+            public function render()
+            {
+                return '<div></div>';
+            }
+        };
+
+        try {
+            Livewire::test($component::class)->set('sortBy', ['x']);
+            $this->fail('Expected a TypeError');
+        } catch (\TypeError $e) {
+            $this->assertProbeIs400AndIgnored($e);
+        }
+    }
+
+    public function test_other_type_errors_are_not_remapped(): void
+    {
+        $handler = app(ExceptionHandler::class);
+        $e = new \TypeError('Cannot assign array to property X::$y of type string');
+
+        $this->assertSame($e, (fn () => $this->mapException($e))->call($handler));
     }
 
     private function assertProbeIs400AndIgnored(\Throwable $e): void
