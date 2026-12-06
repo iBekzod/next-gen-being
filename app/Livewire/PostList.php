@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\CoercesTextInput;
 use App\Models\Post;
 use App\Models\Category;
 use App\Models\Tag;
@@ -13,21 +14,25 @@ use Livewire\Attributes\Computed;
 class PostList extends Component
 {
     use WithPagination;
+    use CoercesTextInput;
 
+    // Untyped on purpose: a crafted request (a Livewire update or ?q[]=x) can
+    // send arrays, and a typed `string` property would throw a TypeError (500).
+    // mount() and the updated* hooks coerce every value back to a string.
     #[Url(as: 'q')]
-    public string $search = '';
+    public $search = '';
 
     #[Url(as: 'cat')]
-    public string $category = '';
+    public $category = '';
 
     #[Url(as: 'tag')]
-    public string $selectedTag = '';
+    public $selectedTag = '';
 
     #[Url(as: 'sort')]
-    public string $sortBy = 'latest';
+    public $sortBy = 'latest';
 
     #[Url(as: 'type')]
-    public string $contentType = 'all';
+    public $contentType = 'all';
 
     public bool $showFilters = false;
 
@@ -38,6 +43,40 @@ class PostList extends Component
         'sortBy' => ['except' => 'latest', 'as' => 'sort'],
         'contentType' => ['except' => 'all', 'as' => 'type'],
     ];
+
+    public function mount(): void
+    {
+        $this->search = self::toText($this->search);
+        $this->category = self::toText($this->category);
+        $this->selectedTag = self::toText($this->selectedTag);
+        $this->sortBy = self::toText($this->sortBy, 'latest');
+        $this->contentType = self::toText($this->contentType, 'all');
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->search = self::toText($this->search);
+    }
+
+    public function updatedCategory(): void
+    {
+        $this->category = self::toText($this->category);
+    }
+
+    public function updatedSelectedTag(): void
+    {
+        $this->selectedTag = self::toText($this->selectedTag);
+    }
+
+    public function updatedSortBy(): void
+    {
+        $this->sortBy = self::toText($this->sortBy, 'latest');
+    }
+
+    public function updatedContentType(): void
+    {
+        $this->contentType = self::toText($this->contentType, 'all');
+    }
 
     public function updatingSearch()
     {
