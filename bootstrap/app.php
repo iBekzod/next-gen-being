@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // /ru and /uz: language from the URL prefix, request rewritten to the
+        // English route path (task #837).
+        $middleware->append(\App\Http\Middleware\DetectLocale::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         // Guest checkout: link the Lemon Squeezy webhook to an account by email.
         $middleware->append(\App\Http\Middleware\ProvisionGuestCheckoutBillable::class);

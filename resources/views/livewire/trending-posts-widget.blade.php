@@ -3,7 +3,7 @@
     <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
         <div class="flex items-center space-x-2">
             <span class="text-2xl"><x-ui-icon name="fire" class="w-4 h-4 mr-1"/></span>
-            <h2 class="text-lg font-bold text-gray-900 dark:text-white">Trending Now</h2>
+            <h2 class="text-lg font-bold text-gray-900 dark:text-white">{{ __('Trending Now') }}</h2>
         </div>
 
         <!-- Period Selector -->
@@ -11,7 +11,7 @@
             @foreach ($periods as $periodKey => $periodLabel)
                 <button wire:click="setPeriod('{{ $periodKey }}')"
                     class="px-3 py-1 text-xs font-medium rounded-full transition {{ $period === $periodKey ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600' }}">
-                    {{ $periodLabel }}
+                    {{ __($periodLabel) }}
                 </button>
             @endforeach
         </div>
@@ -48,7 +48,7 @@
                         <div class="mt-2 flex items-center space-x-4 text-xs text-gray-500 dark:text-gray-400">
                             <a href="{{ route('bloggers.profile', $post['author_slug']) }}"
                                 class="hover:text-gray-700 dark:hover:text-gray-300">
-                                By {{ $post['author_name'] }}
+                                {{ __('By :name', ['name' => $post['author_name']]) }}
                             </a>
                             <span>{{ $post['created_at'] }}</span>
                         </div>
@@ -81,7 +81,7 @@
             </a>
         @empty
             <div class="px-6 py-12 text-center">
-                <p class="text-gray-500 dark:text-gray-400">No trending posts yet</p>
+                <p class="text-gray-500 dark:text-gray-400">{{ __('No trending posts yet') }}</p>
             </div>
         @endforelse
     </div>
@@ -90,7 +90,7 @@
     <div class="px-6 py-4 bg-gray-50 dark:bg-gray-700/50 text-center border-t border-gray-200 dark:border-gray-700">
         <a href="{{ route('posts.index') }}"
             class="text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300">
-            View all posts →
+            {{ __('View all posts →') }}
         </a>
     </div>
 </div>

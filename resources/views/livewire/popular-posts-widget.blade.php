@@ -2,7 +2,7 @@
     <!-- Header -->
     <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center space-x-2">
         <span class="text-2xl">⭐</span>
-        <h3 class="font-bold text-gray-900 dark:text-white">Popular All Time</h3>
+        <h3 class="font-bold text-gray-900 dark:text-white">{{ __('Popular All Time') }}</h3>
     </div>
 
     <!-- Posts List -->
@@ -23,7 +23,7 @@
             </a>
         @empty
             <div class="px-6 py-6 text-center text-gray-500 dark:text-gray-400">
-                <p>No popular posts yet</p>
+                <p>{{ __('No popular posts yet') }}</p>
             </div>
         @endforelse
     </div>

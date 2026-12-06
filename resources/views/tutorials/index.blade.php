@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Tutorial Series - ' . setting('site_name'))
-@section('description', 'Browse our comprehensive tutorial series covering web development, programming, and technology')
+@section('title', __('Tutorial Series') . ' - ' . setting('site_name'))
+@section('description', __('Browse our comprehensive tutorial series covering web development, programming, and technology'))
 
 @section('content')
 <!-- Header Section -->
@@ -14,8 +14,8 @@
 
     <div class="relative px-6 py-12 mx-auto max-w-7xl">
         <div class="mb-8">
-            <h1 class="text-4xl font-bold tracking-tight mb-2">Tutorials</h1>
-            <p class="text-gray-300">Comprehensive tutorial series to master modern technologies</p>
+            <h1 class="text-4xl font-bold tracking-tight mb-2">{{ __('Tutorials') }}</h1>
+            <p class="text-gray-300">{{ __('Comprehensive tutorial series to master modern technologies') }}</p>
         </div>
     </div>
 </section>
@@ -27,8 +27,8 @@
             <!-- Empty State -->
             <x-empty-state-advanced
                 icon="📚"
-                title="No Tutorial Series Yet"
-                description="Our tutorial library is being built. Check back soon for comprehensive learning paths!"
+                title="{{ __('No Tutorial Series Yet') }}"
+                description="{{ __('Our tutorial library is being built. Check back soon for comprehensive learning paths!') }}"
                 size="lg"
             />
         @else
@@ -64,11 +64,11 @@
                                         <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
                                             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                                         </svg>
-                                        Complete
+                                        {{ __('Complete') }}
                                     </span>
                                     @else
                                     <span class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-white bg-blue-600 dark:bg-blue-500 rounded-full whitespace-nowrap">
-                                        <span>◉</span> In Progress
+                                        <span>◉</span> {{ __('In Progress') }}
                                     </span>
                                     @endif
                                     <!-- Expand/Collapse Chevron -->
@@ -83,8 +83,8 @@
                             <!-- Progress -->
                             <div class="mt-3 space-y-2">
                                 <div class="flex items-center justify-between text-xs">
-                                    <span class="text-gray-600 dark:text-gray-400 font-medium">{{ $item['published_parts'] }}/{{ $item['total_parts'] }} parts</span>
-                                    <span class="text-gray-500 dark:text-gray-400">Updated {{ $item['last_updated']->diffForHumans() }}</span>
+                                    <span class="text-gray-600 dark:text-gray-400 font-medium">{{ __(':published/:total parts', ['published' => $item['published_parts'], 'total' => $item['total_parts']]) }}</span>
+                                    <span class="text-gray-500 dark:text-gray-400">{{ __('Updated :time', ['time' => $item['last_updated']->diffForHumans()]) }}</span>
                                 </div>
                                 <div class="w-full h-2 bg-gray-200 dark:bg-slate-700 rounded-full overflow-hidden">
                                     <div class="h-full transition-all {{ $item['is_complete'] ? 'bg-gradient-to-r from-emerald-400 to-emerald-600' : 'bg-gradient-to-r from-blue-400 to-blue-600' }}"
@@ -119,10 +119,10 @@
                                             {{ $post->title }}
                                         </h4>
                                         <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-gray-600 dark:text-gray-400">
-                                            <span>{{ $post->read_time }} min read</span>
+                                            <span>{{ __(':n min read', ['n' => $post->read_time]) }}</span>
                                             @if($post->is_premium)
                                             <span class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded font-bold text-xs">
-                                                ⭐ Premium
+                                                {{ __('⭐ Premium') }}
                                             </span>
                                             @endif
                                         </div>
@@ -137,7 +137,7 @@
                                 @endforeach
                             </div>
                         @else
-                            <div class="p-4 text-center text-gray-500 dark:text-gray-400 text-sm">No parts published yet</div>
+                            <div class="p-4 text-center text-gray-500 dark:text-gray-400 text-sm">{{ __('No parts published yet') }}</div>
                         @endif
                     </div>
                 </div>
@@ -151,8 +151,8 @@
 <section class="py-16 bg-gray-50 dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800">
     <div class="px-6 mx-auto max-w-7xl">
         <div class="mb-8">
-            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">Learning Leaderboard</h2>
-            <p class="text-gray-600 dark:text-gray-400">See who's making the most progress in the community</p>
+            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ __('Learning Leaderboard') }}</h2>
+            <p class="text-gray-600 dark:text-gray-400">{{ __('See who\'s making the most progress in the community') }}</p>
         </div>
         <x-leaderboard :limit="10" />
     </div>
@@ -169,9 +169,9 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
                         </svg>
                     </div>
-                    <h3 class="font-bold text-gray-900 dark:text-white">Learn by Doing</h3>
+                    <h3 class="font-bold text-gray-900 dark:text-white">{{ __('Learn by Doing') }}</h3>
                 </div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Each tutorial includes hands-on examples and real-world projects to reinforce your learning.</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('Each tutorial includes hands-on examples and real-world projects to reinforce your learning.') }}</p>
             </div>
 
             <div class="rounded-xl bg-white dark:bg-slate-800/50 p-6 border border-blue-100 dark:border-slate-700">
@@ -181,9 +181,9 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                         </svg>
                     </div>
-                    <h3 class="font-bold text-gray-900 dark:text-white">Progressive Learning</h3>
+                    <h3 class="font-bold text-gray-900 dark:text-white">{{ __('Progressive Learning') }}</h3>
                 </div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Start from the basics and gradually progress to advanced topics at your own pace.</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('Start from the basics and gradually progress to advanced topics at your own pace.') }}</p>
             </div>
 
             <div class="rounded-xl bg-white dark:bg-slate-800/50 p-6 border border-blue-100 dark:border-slate-700">
@@ -193,9 +193,9 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
                         </svg>
                     </div>
-                    <h3 class="font-bold text-gray-900 dark:text-white">Free & Open</h3>
+                    <h3 class="font-bold text-gray-900 dark:text-white">{{ __('Free & Open') }}</h3>
                 </div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">All tutorials are free to access. Premium content is available for subscribers.</p>
+                <p class="text-sm text-gray-600 dark:text-gray-400">{{ __('All tutorials are free to access. Premium content is available for subscribers.') }}</p>
             </div>
         </div>
     </div>

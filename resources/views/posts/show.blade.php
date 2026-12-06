@@ -4,7 +4,7 @@
 @section('description', $post->getSeoDescription())
 @section('keywords', $post->getSeoKeywords())
 @section('og_type', 'article')
-@section('html_lang', $post->base_language ?: 'en')
+@section('html_lang', app()->getLocale())
 
 @php
     $shareImage = $post->featured_image ? url($post->featured_image) : setting('default_meta_image', setting('site_logo', asset('uploads/logo.png')));
@@ -41,13 +41,13 @@ $breadcrumbItems = [
     [
         '@type' => 'ListItem',
         'position' => 1,
-        'name' => 'Home',
+        'name' => __('Home'),
         'item' => route('home'),
     ],
     [
         '@type' => 'ListItem',
         'position' => 2,
-        'name' => 'Articles',
+        'name' => __('Articles'),
         'item' => route('posts.index'),
     ],
 ];
@@ -180,7 +180,7 @@ $breadcrumbItems[] = [
     <div class="px-6 py-16 mx-auto max-w-6xl">
         <a href="{{ url()->previous() }}" class="inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase text-blue-200 hover:text-white">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-            Back to discoveries
+            {{ __('Back to discoveries') }}
         </a>
 
         @if($post->isPartOfSeries())
@@ -188,7 +188,7 @@ $breadcrumbItems[] = [
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
             </svg>
-            Part {{ $post->series_part }} of {{ $post->series_total_parts }}
+            {{ __('Part :n of :total', ['n' => $post->series_part, 'total' => $post->series_total_parts]) }}
         </div>
         @endif
 
@@ -245,21 +245,22 @@ $breadcrumbItems[] = [
 <div class="reading-progress" id="rp-bar"></div>
 <script>
 // Code-block copy buttons
+const COPY_LABEL = {{ \Illuminate\Support\Js::from(__('Copy')) }};
 document.querySelectorAll('article pre, .prose pre, main pre').forEach(pre => {
     if (pre.querySelector('.copy-code-btn')) return;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'copy-code-btn';
-    btn.textContent = 'Copy';
+    btn.textContent = COPY_LABEL;
     btn.addEventListener('click', async () => {
         const code = pre.querySelector('code')?.textContent || pre.textContent;
         try {
-            await navigator.clipboard.writeText(code.replace(/Copy$/, '').trim());
-            btn.textContent = 'Copied!';
+            await navigator.clipboard.writeText((code.endsWith(COPY_LABEL) ? code.slice(0, -COPY_LABEL.length) : code).trim());
+            btn.textContent = {{ \Illuminate\Support\Js::from(__('Copied!')) }};
             btn.classList.add('copied');
-            setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1500);
+            setTimeout(() => { btn.textContent = COPY_LABEL; btn.classList.remove('copied'); }, 1500);
         } catch (e) {
-            btn.textContent = 'Press Ctrl+C';
+            btn.textContent = {{ \Illuminate\Support\Js::from(__('Press Ctrl+C')) }};
         }
     });
     pre.appendChild(btn);
@@ -315,14 +316,14 @@ document.querySelectorAll('article pre, .prose pre, main pre').forEach(pre => {
 
 <div id="exit-popup-backdrop">
     <div id="exit-popup">
-        <button type="button" class="close" aria-label="Close">&times;</button>
-        <h2>Don't miss the next deep dive</h2>
-        <p>Get one well-researched tutorial in your inbox each week. No spam, unsubscribe anytime.</p>
+        <button type="button" class="close" aria-label="{{ __('Close') }}">&times;</button>
+        <h2>{{ __('Don\'t miss the next deep dive') }}</h2>
+        <p>{{ __('Get one well-researched tutorial in your inbox each week. No spam, unsubscribe anytime.') }}</p>
         <form id="exit-popup-form">
             <input type="email" name="email" placeholder="your@email.com" required autocomplete="email">
-            <button type="submit">Subscribe — it's free</button>
+            <button type="submit">{{ __('Subscribe — it\'s free') }}</button>
         </form>
-        <button type="button" class="skip">No thanks</button>
+        <button type="button" class="skip">{{ __('No thanks') }}</button>
     </div>
 </div>
 
@@ -383,11 +384,11 @@ document.querySelectorAll('article pre, .prose pre, main pre').forEach(pre => {
             });
             const btn = e.target.querySelector('button[type=submit]');
             if (res.ok) {
-                btn.textContent = 'Check your inbox!';
+                btn.textContent = {{ \Illuminate\Support\Js::from(__('Check your inbox!')) }};
                 btn.style.background = '#16a34a';
                 setTimeout(dismiss, 2000);
             } else {
-                btn.textContent = 'Try again';
+                btn.textContent = {{ \Illuminate\Support\Js::from(__('Try again')) }};
             }
         } catch (err) {
             window.location.href = '/?subscribe=' + encodeURIComponent(email);
@@ -402,12 +403,15 @@ document.querySelectorAll('article pre, .prose pre, main pre').forEach(pre => {
             const after = h2s[2]; // after the 3rd H2 = before the 4th section
             const cta = document.createElement('div');
             cta.className = 'inline-newsletter-cta not-prose';
+            const ctaHeading = {{ \Illuminate\Support\Js::from(__('Enjoying this? Get the next one in your inbox.')) }};
+            const ctaText = {{ \Illuminate\Support\Js::from(__('One in-depth article every Monday. Unsubscribe anytime.')) }};
+            const ctaButton = {{ \Illuminate\Support\Js::from(__('Subscribe')) }};
             cta.innerHTML = `
-                <h3>Enjoying this? Get the next one in your inbox.</h3>
-                <p>One in-depth article every Monday. Unsubscribe anytime.</p>
+                <h3>${ctaHeading}</h3>
+                <p>${ctaText}</p>
                 <form>
                     <input type="email" name="email" placeholder="your@email.com" required autocomplete="email">
-                    <button type="submit">Subscribe</button>
+                    <button type="submit">${ctaButton}</button>
                 </form>
             `;
             after.parentNode.insertBefore(cta, after.nextSibling);
@@ -415,7 +419,7 @@ document.querySelectorAll('article pre, .prose pre, main pre').forEach(pre => {
                 e.preventDefault();
                 const email = e.target.email.value;
                 const btn = e.target.querySelector('button');
-                btn.textContent = 'Subscribing...';
+                btn.textContent = {{ \Illuminate\Support\Js::from(__('Subscribing...')) }};
                 const csrf = document.querySelector('meta[name=csrf-token]')?.content;
                 try {
                     const res = await fetch('/newsletter/quick-subscribe', {
@@ -423,9 +427,9 @@ document.querySelectorAll('article pre, .prose pre, main pre').forEach(pre => {
                         headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' },
                         body: JSON.stringify({ email }),
                     });
-                    btn.textContent = res.ok ? 'Check your inbox!' : 'Try again';
+                    btn.textContent = res.ok ? {{ \Illuminate\Support\Js::from(__('Check your inbox!')) }} : {{ \Illuminate\Support\Js::from(__('Try again')) }};
                     if (res.ok) btn.style.background = '#16a34a';
-                } catch (err) { btn.textContent = 'Try again'; }
+                } catch (err) { btn.textContent = {{ \Illuminate\Support\Js::from(__('Try again')) }}; }
             });
         }
     }

@@ -12,11 +12,11 @@
             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                 <!-- Font Size -->
                 <div class="flex items-center gap-1 px-3 py-2 rounded-lg bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600">
-                    <span class="text-xs font-medium text-gray-600 dark:text-gray-300 mr-2">Size:</span>
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-300 mr-2">{{ __('Size:') }}</span>
                     <button @click="decreaseFontSize()"
                             :class="{ 'opacity-50 cursor-not-allowed': fontSize <= 14 }"
                             :disabled="fontSize <= 14"
-                            title="Decrease font size"
+                            title="{{ __('Decrease font size') }}"
                             class="p-1 hover:bg-gray-200 dark:hover:bg-slate-600 rounded transition-colors">
                         <svg class="w-4 h-4 text-gray-700 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"/>
@@ -26,7 +26,7 @@
                     <button @click="increaseFontSize()"
                             :class="{ 'opacity-50 cursor-not-allowed': fontSize >= 24 }"
                             :disabled="fontSize >= 24"
-                            title="Increase font size"
+                            title="{{ __('Increase font size') }}"
                             class="p-1 hover:bg-gray-200 dark:hover:bg-slate-600 rounded transition-colors">
                         <svg class="w-4 h-4 text-gray-700 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
@@ -36,14 +36,14 @@
 
                 <!-- Line Height -->
                 <div class="flex items-center gap-1 px-3 py-2 rounded-lg bg-gray-50 dark:bg-slate-700 border border-gray-200 dark:border-slate-600">
-                    <span class="text-xs font-medium text-gray-600 dark:text-gray-300 mr-2">Height:</span>
-                    <select x-model="lineHeight" aria-label="Line height"
+                    <span class="text-xs font-medium text-gray-600 dark:text-gray-300 mr-2">{{ __('Height:') }}</span>
+                    <select x-model="lineHeight" aria-label="{{ __('Line height') }}"
                             @change="applyLineHeight()"
                             class="text-xs bg-transparent text-gray-700 dark:text-gray-200 font-medium focus:outline-none">
-                        <option value="1.5">Compact</option>
-                        <option value="1.75">Normal</option>
-                        <option value="2" selected>Comfortable</option>
-                        <option value="2.25">Wide</option>
+                        <option value="1.5">{{ __('Compact') }}</option>
+                        <option value="1.75">{{ __('Normal') }}</option>
+                        <option value="2" selected>{{ __('Comfortable') }}</option>
+                        <option value="2.25">{{ __('Wide') }}</option>
                     </select>
                 </div>
             </div>
@@ -53,30 +53,30 @@
                 <!-- Reading Mode: Focus/Distraction-Free -->
                 <button @click="toggleFocusMode()"
                         :class="isFocusMode ? 'bg-blue-100 dark:bg-blue-900 border-blue-400 dark:border-blue-500 text-blue-700 dark:text-blue-300' : 'bg-gray-50 dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-slate-500'"
-                        title="Toggle focus mode (hide sidebar)"
+                        title="{{ __('Toggle focus mode (hide sidebar)') }}"
                         class="px-3 py-2 rounded-lg border text-xs font-medium transition-colors flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m7.07-7.07a10 10 0 11-14.14 0M9 12l2 2 4-4"/>
                     </svg>
-                    <span class="hidden sm:inline">Focus</span>
+                    <span class="hidden sm:inline">{{ __('Focus') }}</span>
                 </button>
 
                 <!-- Reading Mode: Eye-Friendly (Sepia) -->
                 <button @click="toggleEyeFriendlyMode()"
                         :class="isEyeFriendlyMode ? 'bg-amber-100 dark:bg-amber-900 border-amber-400 dark:border-amber-600 text-amber-700 dark:text-amber-300' : 'bg-gray-50 dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-slate-500'"
-                        title="Toggle eye-friendly mode"
+                        title="{{ __('Toggle eye-friendly mode') }}"
                         class="px-3 py-2 rounded-lg border text-xs font-medium transition-colors flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
                     </svg>
-                    <span class="hidden sm:inline">Eye Care</span>
+                    <span class="hidden sm:inline">{{ __('Eye Care') }}</span>
                 </button>
 
                 <!-- More Options -->
                 <div class="relative" x-data="{ open: false }">
                     <button @click="open = !open"
                             class="px-3 py-2 rounded-lg border bg-gray-50 dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-slate-500 transition-colors"
-                            title="More options">
+                            title="{{ __('More options') }}">
                         <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
                         </svg>
@@ -93,7 +93,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4H9a2 2 0 00-2 2v2a2 2 0 002 2h10a2 2 0 002-2v-2a2 2 0 00-2-2h-2m-4-4V5a2 2 0 012-2h6a2 2 0 012 2v8"/>
                             </svg>
-                            Print Article
+                            {{ __('Print Article') }}
                         </button>
 
                         <button @click="resetPreferences(); open = false"
@@ -101,7 +101,7 @@
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
                             </svg>
-                            Reset Settings
+                            {{ __('Reset Settings') }}
                         </button>
                     </div>
                 </div>
@@ -110,10 +110,10 @@
 
         <!-- Reading Info Bar -->
         <div class="mt-2 text-xs text-gray-500 dark:text-gray-400 flex items-center gap-4">
-            <span><x-ui-icon name="book-open" class="w-4 h-4 mr-1"/> {{ $post->read_time ?? '5' }} min read</span>
-            <span><x-ui-icon name="document-text" class="w-4 h-4 mr-1"/> {{ number_format(strlen($post->content) / 5) }} words</span>
-            <span><x-ui-icon name="eye" class="w-4 h-4 mr-1"/> Focus mode: <span x-text="isFocusMode ? 'ON' : 'OFF'"></span></span>
-            <span><x-ui-icon name="sparkles" class="w-4 h-4 mr-1"/> Eye care: <span x-text="isEyeFriendlyMode ? 'ON' : 'OFF'"></span></span>
+            <span><x-ui-icon name="book-open" class="w-4 h-4 mr-1"/> {{ __(':n min read', ['n' => $post->read_time ?? '5']) }}</span>
+            <span><x-ui-icon name="document-text" class="w-4 h-4 mr-1"/> {{ __(':n words', ['n' => number_format(strlen($post->content) / 5)]) }}</span>
+            <span><x-ui-icon name="eye" class="w-4 h-4 mr-1"/> {{ __('Focus mode:') }} <span x-text="isFocusMode ? {{ \Illuminate\Support\Js::from(__('ON')) }} : {{ \Illuminate\Support\Js::from(__('OFF')) }}"></span></span>
+            <span><x-ui-icon name="sparkles" class="w-4 h-4 mr-1"/> {{ __('Eye care:') }} <span x-text="isEyeFriendlyMode ? {{ \Illuminate\Support\Js::from(__('ON')) }} : {{ \Illuminate\Support\Js::from(__('OFF')) }}"></span></span>
         </div>
     </div>
 </div>
@@ -259,7 +259,7 @@ function readerToolbar() {
 
         resetPreferences() {
             // Confirm with user
-            if (!confirm('Reset all reading settings to default?')) return;
+            if (!confirm({{ \Illuminate\Support\Js::from(__('Reset all reading settings to default?')) }})) return;
 
             this.fontSize = 18;
             this.lineHeight = '2';

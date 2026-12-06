@@ -190,7 +190,42 @@ class Post extends Model implements HasMedia
             '<a href="$1" rel="sponsored nofollow noopener" target="_blank"',
             $html
         );
+        // /ru and /uz: absolute links to our own posts / disclosure page point
+        // at the same language when that page exists (url() applies the prefix
+        // rules); /go/ links are left exactly as written.
+        if (\App\Support\I18n::active()) {
+            $html = preg_replace_callback(
+                '#<a href="https?://(?:www\.)?nextgenbeing\.com(/(?:posts/[^/"\#?]+|affiliate-disclosure))"#i',
+                fn ($m) => '<a href="' . url($m[1]) . '"',
+                $html
+            );
+        }
         return $this->renderedCache = ['html' => $html, 'toc' => $toc];
+    }
+
+    // --- /ru and /uz overlay (task #837) -----------------------------------
+    // While a localized page is served (I18n::active()), reading these three
+    // fields returns the published translation when one exists. Writes and
+    // getRawOriginal() are untouched, so saving a model never persists text
+    // in the wrong language.
+    public function getTitleAttribute($value)
+    {
+        return \App\Support\I18n::field($this, 'title') ?? $value;
+    }
+
+    public function getExcerptAttribute($value)
+    {
+        return \App\Support\I18n::field($this, 'excerpt') ?? $value;
+    }
+
+    public function getContentAttribute($value)
+    {
+        return \App\Support\I18n::field($this, 'content') ?? $value;
+    }
+
+    public function translations()
+    {
+        return $this->hasMany(PostTranslation::class);
     }
 
     public function getRenderedContentAttribute(): string
@@ -712,8 +747,19 @@ class Post extends Model implements HasMedia
             }
         });
 
-        static::saved(function () {
+        static::saved(function ($post) {
             Cache::forget('seo:sitemap.xml');
+            // The English text changed after it was translated: hide the ru/uz
+            // versions (they would show outdated prices/claims) until retranslated.
+            if ($post->wasChanged(['title', 'excerpt', 'content'])) {
+                $n = \App\Models\PostTranslation::where('post_id', $post->id)
+                    ->where('status', 'published')
+                    ->where('source_hash', '!=', \App\Models\PostTranslation::hashFor($post))
+                    ->update(['status' => 'stale']);
+                if ($n) {
+                    \App\Support\I18n::flush();
+                }
+            }
         });
 
         static::deleted(function () {
@@ -1106,12 +1152,14 @@ class Post extends Model implements HasMedia
      */
     public function getSeoTitle(): string
     {
-        return $this->seo_meta['meta_title'] ?? $this->title;
+        return \App\Support\I18n::field($this, 'meta_title')
+            ?? ($this->seo_meta['meta_title'] ?? $this->title);
     }
 
     public function getSeoDescription(): string
     {
-        return $this->seo_meta['description'] ?? $this->excerpt;
+        return \App\Support\I18n::field($this, 'meta_description')
+            ?? ($this->seo_meta['description'] ?? $this->excerpt);
     }
 
     public function getSeoKeywords(): string

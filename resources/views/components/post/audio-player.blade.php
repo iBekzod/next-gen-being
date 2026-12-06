@@ -27,8 +27,8 @@
         <!-- Title & Progress (Compact) -->
         <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2">
-                <p class="text-sm font-semibold text-gray-900 truncate dark:text-white">Listen to Article</p>
-                <span class="text-xs text-gray-600 dark:text-gray-400" x-show="isLoading">Loading...</span>
+                <p class="text-sm font-semibold text-gray-900 truncate dark:text-white">{{ __('Listen to Article') }}</p>
+                <span class="text-xs text-gray-600 dark:text-gray-400" x-show="isLoading">{{ __('Loading...') }}</span>
             </div>
             <!-- Mini Progress Bar -->
             <div class="relative h-1 mt-1 bg-gray-200 rounded-full dark:bg-gray-700">
@@ -67,8 +67,8 @@
         <!-- Voice Selection -->
         <div class="grid grid-cols-2 gap-3">
             <div>
-                <label class="block mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">Voice</label>
-                <select x-model="selectedVoiceIndex" aria-label="Voice"
+                <label class="block mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">{{ __('Voice') }}</label>
+                <select x-model="selectedVoiceIndex" aria-label="{{ __('Voice') }}"
                         @change="changeVoice()"
                         class="w-full px-2 py-1.5 text-xs bg-white border border-gray-300 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <template x-for="(voice, index) in voices" :key="index">
@@ -78,7 +78,7 @@
             </div>
 
             <div>
-                <label class="block mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">Speed</label>
+                <label class="block mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">{{ __('Speed') }}</label>
                 <select x-model="playbackRate"
                         @change="changeSpeed()"
                         class="w-full px-2 py-1.5 text-xs bg-white border border-gray-300 rounded-lg dark:bg-slate-700 dark:border-slate-600 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent">
@@ -135,7 +135,7 @@
         <!-- Advanced Controls (Pitch & Volume) -->
         <div class="grid grid-cols-2 gap-3 pt-3 border-t border-blue-500/20">
             <div>
-                <label class="block mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">Pitch</label>
+                <label class="block mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">{{ __('Pitch') }}</label>
                 <input type="range"
                        x-model="pitch"
                        @input="changePitch()"
@@ -144,14 +144,14 @@
                        step="0.1"
                        class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700">
                 <div class="flex justify-between text-xs text-gray-500">
-                    <span>Low</span>
+                    <span>{{ __('Low') }}</span>
                     <span x-text="pitch"></span>
-                    <span>High</span>
+                    <span>{{ __('High') }}</span>
                 </div>
             </div>
 
             <div>
-                <label class="block mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">Volume</label>
+                <label class="block mb-1 text-xs font-medium text-gray-700 dark:text-gray-300">{{ __('Volume') }}</label>
                 <input type="range"
                        x-model="volume"
                        @input="changeVolume()"
@@ -169,10 +169,10 @@
 
         <!-- Status -->
         <div class="text-xs text-center text-gray-600 dark:text-gray-400">
-            <span x-show="isPaused && currentPosition > 0">⏸ Paused</span>
-            <span x-show="isPlaying">▶️ Now playing...</span>
-            <span x-show="!isPlaying && !isPaused && currentPosition === 0">Ready to play</span>
-            <span x-show="currentPosition >= totalDuration && totalDuration > 0">✓ Finished</span>
+            <span x-show="isPaused && currentPosition > 0">{{ __('⏸ Paused') }}</span>
+            <span x-show="isPlaying">{{ __('▶️ Now playing...') }}</span>
+            <span x-show="!isPlaying && !isPaused && currentPosition === 0">{{ __('Ready to play') }}</span>
+            <span x-show="currentPosition >= totalDuration && totalDuration > 0">{{ __('✓ Finished') }}</span>
         </div>
     </div>
 </div>
@@ -203,7 +203,7 @@ function audioPlayer(postId) {
         init() {
             // Check if speech synthesis is supported
             if (!('speechSynthesis' in window)) {
-                alert('Sorry, your browser doesn\'t support text-to-speech. Please try Chrome, Edge, or Safari.');
+                alert({{ \Illuminate\Support\Js::from(__("Sorry, your browser doesn't support text-to-speech. Please try Chrome, Edge, or Safari.")) }});
                 return;
             }
 

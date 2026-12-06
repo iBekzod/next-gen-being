@@ -96,6 +96,21 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // /ru and /uz: every generated URL of a localizable page gets the
+        // language prefix of the current request (English stays unprefixed).
+        \Illuminate\Support\Facades\URL::formatPathUsing(function (string $path) {
+            return \App\Support\I18n::localizePath($path, \App\Support\I18n::current());
+        });
+        // DetectLocale rewrites the request path, so paginator links must be
+        // built from the (prefixed) generated URL instead of Request::url().
+        \Illuminate\Pagination\Paginator::currentPathResolver(fn () => app('url')->current());
+
+        // Date for reader-facing pages: "Dec 6, 2026" in English (unchanged), "6 дек 2026" in ru/uz.
+        \Illuminate\Support\Carbon::macro('i18nDate', function () {
+            /** @var \Illuminate\Support\Carbon $this */
+            return app()->getLocale() === config('i18n.default') ? $this->format('M j, Y') : $this->translatedFormat('j M Y');
+        });
+
         // Register LemonSqueezy webhook listener for AI subscriptions
         Event::listen(
             WebhookHandled::class,

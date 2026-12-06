@@ -13,11 +13,11 @@
         <div class="flex items-center justify-between">
             <h2 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 <span class="text-2xl">🏆</span>
-                Top Learners
+                {{ __('Top Learners') }}
             </h2>
             @if($userPosition)
             <span class="inline-flex items-center gap-1 px-3 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 rounded-full text-sm font-bold">
-                Your Rank: #{{ $userPosition }}
+                {{ __('Your Rank: #:n', ['n' => $userPosition]) }}
             </span>
             @endif
         </div>
@@ -60,7 +60,7 @@
                             $learnerStats = $service->getUserStats($learner);
                         @endphp
                         <p class="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
-                            {{ $learnerStats['total_parts_completed'] }} parts • {{ $learnerStats['total_series_completed'] }} series
+                            {{ __(':parts parts • :series series', ['parts' => $learnerStats['total_parts_completed'], 'series' => $learnerStats['total_series_completed']]) }}
                         </p>
                     </div>
                 </div>
@@ -71,7 +71,7 @@
                         {{ $learner->achievements->sum('points') }}
                     </p>
                     <p class="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
-                        {{ $learner->achievements->count() }} achievements
+                        {{ __(':n achievements', ['n' => $learner->achievements->count()]) }}
                     </p>
                 </div>
 
@@ -93,9 +93,9 @@
         </div>
         @empty
         <div class="px-6 py-12 text-center">
-            <p class="text-gray-600 dark:text-gray-400 mb-3">No learners yet</p>
+            <p class="text-gray-600 dark:text-gray-400 mb-3">{{ __('No learners yet') }}</p>
             <a href="{{ route('tutorials.index') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700">
-                Start learning and join the leaderboard
+                {{ __('Start learning and join the leaderboard') }}
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
@@ -107,7 +107,7 @@
     <!-- Footer -->
     <div class="px-6 py-4 bg-gray-50 dark:bg-slate-700/50 border-t border-gray-200 dark:border-slate-700 text-center">
         <a href="{{ route('dashboard.learning-leaderboard') ?? '#' }}" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700">
-            View Full Leaderboard →
+            {{ __('View Full Leaderboard →') }}
         </a>
     </div>
 </div>

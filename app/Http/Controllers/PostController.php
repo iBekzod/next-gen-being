@@ -31,6 +31,13 @@ class PostController extends Controller
             abort_unless($canPreview, 404);
         }
 
+        // /ru and /uz: only posts with a published translation exist there. A
+        // post without one redirects (302: a translation may appear later) to
+        // the English page instead of serving English text under a ru/uz URL.
+        if (\App\Support\I18n::active() && ! \App\Support\I18n::hasTranslatedSlug($post->slug, app()->getLocale())) {
+            return redirect()->to(url('/posts/' . $post->slug), 302);
+        }
+
         $post->loadMissing(['author', 'category', 'tags']);
 
         // Determine if user should see paywall

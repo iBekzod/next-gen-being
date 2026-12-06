@@ -63,6 +63,17 @@ return [
             'after_commit' => false,
         ],
 
+        // Long jobs (LLM translations take minutes). Same Redis, own queue name and a
+        // retry_after above the job timeout; consumed by nextgenbeing-translate-queue.service.
+        'redis_long' => [
+            'driver' => 'redis',
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'translations',
+            'retry_after' => 1800,
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+
         'redis' => [
             'driver' => 'redis',
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),

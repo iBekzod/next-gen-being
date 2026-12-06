@@ -19,7 +19,7 @@
         class="fixed inset-0 z-[100] flex items-center justify-center p-4"
         role="dialog"
         aria-modal="true"
-        aria-label="Subscribe for the free Field Guide"
+        aria-label="{{ __('Subscribe for the free Field Guide') }}"
     >
         <!-- Backdrop -->
         <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="close()"></div>
@@ -35,7 +35,7 @@
             <button
                 type="button"
                 @click="close()"
-                aria-label="Close"
+                aria-label="{{ __('Close') }}"
                 class="absolute text-gray-400 top-4 right-4 hover:text-gray-600 dark:hover:text-gray-200"
             >
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -45,17 +45,17 @@
 
             <div class="text-center">
                 <span class="inline-flex items-center gap-1 px-3 py-1 mb-4 text-xs font-semibold text-blue-700 bg-blue-100 rounded-full dark:bg-blue-900/40 dark:text-blue-300">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5 mr-1 inline-block align-text-bottom"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg> Free guide
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5 mr-1 inline-block align-text-bottom"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" /></svg> {{ __('Free guide') }}
                 </span>
-                <h3 class="mb-2 text-2xl font-bold text-gray-900 dark:text-white">Before you go…</h3>
+                <h3 class="mb-2 text-2xl font-bold text-gray-900 dark:text-white">{{ __('Before you go…') }}</h3>
                 <p class="mb-6 text-gray-600 dark:text-gray-400">
-                    Grab <strong>The AI-Assisted Developer's Field Guide</strong> free — the workflow, prompts, and tools I use to ship faster with AI, straight to your inbox.
+                    {!! __('Grab <strong>The AI-Assisted Developer\'s Field Guide</strong> free — the workflow, prompts, and tools I use to ship faster with AI, straight to your inbox.') !!}
                 </p>
 
                 @livewire('newsletter-subscribe', ['compact' => true])
 
                 <button type="button" @click="close()" class="mt-4 text-sm text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
-                    No thanks, maybe later
+                    {{ __('No thanks, maybe later') }}
                 </button>
             </div>
         </div>

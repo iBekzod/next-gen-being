@@ -22,7 +22,7 @@
                                 </span>
                             @endif
                             @if($post->read_time)
-                                <span class="text-sm text-white/80">{{ $post->read_time }} min read</span>
+                                <span class="text-sm text-white/80">{{ __(':n min read', ['n' => $post->read_time]) }}</span>
                             @endif
                         </div>
                         <h2 class="text-white font-bold {{ $index === 0 ? 'text-2xl lg:text-3xl' : 'text-xl' }} line-clamp-2 mb-2">
@@ -37,11 +37,11 @@
                                          class="w-8 h-8 rounded-full">
                                     <div>
                                         <p class="text-sm font-medium text-white">{{ $post->author->name }}</p>
-                                        <p class="text-xs text-white/70">{{ $post->published_at->format('M j, Y') }}</p>
+                                        <p class="text-xs text-white/70">{{ $post->published_at->i18nDate() }}</p>
                                     </div>
                                 </div>
                             @else
-                                <div class="text-sm text-white/80">{{ $post->published_at->format('M j, Y') }}</div>
+                                <div class="text-sm text-white/80">{{ $post->published_at->i18nDate() }}</div>
                             @endif
                             <div class="flex items-center space-x-4 text-sm text-white/70">
                                 <span class="flex items-center">
@@ -75,13 +75,13 @@
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                 </svg>
-                Filters
+                {{ __('Filters') }}
             </button>
 
             @if($search || $category || $selectedTag || $contentType !== 'all')
             <button wire:click="clearFilters"
                     class="px-4 py-2 text-sm font-medium text-red-600 transition-all duration-200 hover:bg-red-50 hover:text-red-700 rounded-lg hover:shadow-md dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20">
-                Clear all filters
+                {{ __('Clear all filters') }}
             </button>
             @endif
         </div>
@@ -90,7 +90,7 @@
             <div class="relative">
                 <input type="text"
                        wire:model.live.debounce.300ms="search"
-                       placeholder="Search posts..."
+                       placeholder="{{ __('Search posts...') }}"
                        class="w-64 py-2 pl-10 pr-4 text-sm border border-slate-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100">
                 <svg class="absolute w-4 h-4 text-gray-400 transform -translate-y-1/2 left-3 top-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -98,10 +98,10 @@
             </div>
 
             <select wire:model.live="sortBy" class="px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:border-slate-600 dark:text-slate-100">
-                <option value="latest">Latest</option>
-                <option value="popular">Popular</option>
-                <option value="trending">Trending</option>
-                <option value="oldest">Oldest</option>
+                <option value="latest">{{ __('Latest') }}</option>
+                <option value="popular">{{ __('Popular') }}</option>
+                <option value="trending">{{ __('Trending') }}</option>
+                <option value="oldest">{{ __('Oldest') }}</option>
             </select>
         </div>
     </div>
@@ -114,9 +114,9 @@
          class="p-6 mb-8 rounded-lg bg-gray-50">
         <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
             <div>
-                <label class="block mb-2 text-sm font-medium text-gray-700">Category</label>
+                <label class="block mb-2 text-sm font-medium text-gray-700">{{ __('Category') }}</label>
                 <select wire:model.live="category" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="">All Categories</option>
+                    <option value="">{{ __('All Categories') }}</option>
                     @foreach($this->availableCategories as $cat)
                     <option value="{{ $cat->slug }}">{{ $cat->name }} ({{ $cat->published_posts_count??0 }})</option>
                     @endforeach
@@ -124,9 +124,9 @@
             </div>
 
             <div>
-                <label class="block mb-2 text-sm font-medium text-gray-700">Tag</label>
+                <label class="block mb-2 text-sm font-medium text-gray-700">{{ __('Tag') }}</label>
                 <select wire:model.live="selectedTag" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="">All Tags</option>
+                    <option value="">{{ __('All Tags') }}</option>
                     @foreach($this->popularTags as $tag)
                     <option value="{{ $tag->slug }}">{{ $tag->name }}</option>
                     @endforeach
@@ -134,11 +134,11 @@
             </div>
 
             <div>
-                <label class="block mb-2 text-sm font-medium text-gray-700">Content Type</label>
+                <label class="block mb-2 text-sm font-medium text-gray-700">{{ __('Content Type') }}</label>
                 <select wire:model.live="contentType" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="all">All Content</option>
-                    <option value="free">Free Content</option>
-                    <option value="premium">Premium Content</option>
+                    <option value="all">{{ __('All Content') }}</option>
+                    <option value="free">{{ __('Free Content') }}</option>
+                    <option value="premium">{{ __('Premium Content') }}</option>
                 </select>
             </div>
         </div>
@@ -168,7 +168,7 @@
                         <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                         </svg>
-                        Premium
+                        {{ __('Premium') }}
                     </span>
                 </div>
                 @endif
@@ -179,7 +179,7 @@
                     <span class="px-3 py-1 bg-{{ $post->category->color ?? 'blue' }}-100 text-{{ $post->category->color ?? 'blue' }}-800 text-xs font-medium rounded-full">
                         {{ $post->category->name }}
                     </span>
-                    <span class="text-sm text-gray-500">{{ $post->read_time }} min read</span>
+                    <span class="text-sm text-gray-500">{{ __(':n min read', ['n' => $post->read_time]) }}</span>
                 </div>
 
                 <h3 class="mb-3 text-lg font-bold text-gray-900 transition-colors line-clamp-2 group-hover:text-blue-600">
@@ -195,7 +195,7 @@
                              class="w-8 h-8 rounded-full">
                         <div>
                             <p class="text-sm font-medium text-gray-900">{{ $post->author->name }}</p>
-                            <p class="text-xs text-gray-500">{{ $post->published_at->format('M j, Y') }}</p>
+                            <p class="text-xs text-gray-500">{{ $post->published_at->i18nDate() }}</p>
                         </div>
                     </div>
                 </div>
@@ -242,8 +242,8 @@
             <svg class="w-12 h-12 mx-auto text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
             </svg>
-            <h3 class="mt-2 text-lg font-medium text-gray-900">No posts found</h3>
-            <p class="mt-1 text-gray-500">Try adjusting your search criteria or filters.</p>
+            <h3 class="mt-2 text-lg font-medium text-gray-900">{{ __('No posts found') }}</h3>
+            <p class="mt-1 text-gray-500">{{ __('Try adjusting your search criteria or filters.') }}</p>
         </div>
         @endforelse
     </div>

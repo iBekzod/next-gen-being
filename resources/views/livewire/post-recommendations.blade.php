@@ -4,34 +4,34 @@
         <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-2">
             @switch($type)
                 @case('similar')
-                    Related Articles
+                    {{ __('Related Articles') }}
                     @break
                 @case('personalized')
-                    Recommended For You
+                    {{ __('Recommended For You') }}
                     @break
                 @case('trending')
-                    Trending Now
+                    {{ __('Trending Now') }}
                     @break
                 @case('followed')
-                    From Authors You Follow
+                    {{ __('From Authors You Follow') }}
                     @break
                 @default
-                    More Articles
+                    {{ __('More Articles') }}
             @endswitch
         </h3>
         <p class="text-base text-gray-600 dark:text-gray-400">
             @switch($type)
                 @case('similar')
-                    Explore related content in the same category and topics
+                    {{ __('Explore related content in the same category and topics') }}
                     @break
                 @case('personalized')
-                    Based on your reading history and interests
+                    {{ __('Based on your reading history and interests') }}
                     @break
                 @case('trending')
-                    The most viewed posts this week
+                    {{ __('The most viewed posts this week') }}
                     @break
                 @case('followed')
-                    Latest from creators you follow
+                    {{ __('Latest from creators you follow') }}
                     @break
             @endswitch
         </p>
@@ -106,17 +106,17 @@
             <svg class="w-16 h-16 mx-auto mb-4 text-gray-300 dark:text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4"/>
             </svg>
-            <p class="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">No recommendations available yet</p>
+            <p class="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">{{ __('No recommendations available yet') }}</p>
             <p class="text-sm text-gray-600 dark:text-gray-400">
                 @switch($type)
                     @case('personalized')
-                        Explore more posts to get personalized recommendations
+                        {{ __('Explore more posts to get personalized recommendations') }}
                         @break
                     @case('followed')
-                        Follow authors to see their latest posts here
+                        {{ __('Follow authors to see their latest posts here') }}
                         @break
                     @default
-                        Check back soon for new content
+                        {{ __('Check back soon for new content') }}
                 @endswitch
             </p>
         </div>
@@ -127,7 +127,7 @@
         <div class="pt-6 mt-4 text-center">
             <a href="{{ route('posts.index') }}"
                class="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 text-white font-medium text-sm rounded-lg transition-all duration-300">
-                <span>View All Articles</span>
+                <span>{{ __('View All Articles') }}</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
                 </svg>

@@ -117,7 +117,7 @@
                     <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 line-clamp-3">{{ $post->excerpt }}</p>
                     @endif
                     <div class="mt-4 flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
-                        <time>{{ $post->published_at?->format('M j, Y') }}</time>
+                        <time>{{ $post->published_at?->i18nDate() }}</time>
                         <span>·</span>
                         <span>{{ $post->read_time }} min read</span>
                     </div>

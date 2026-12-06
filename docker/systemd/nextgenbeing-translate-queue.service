@@ -1,0 +1,21 @@
+[Unit]
+# Task #837 (2026-12-06): runs the long LLM translation jobs (connection redis_long,
+# queue "translations", retry_after 1800 s in config/queue.php). The main worker
+# (nextgenbeing-queue.service) never reads this queue. Install:
+#   cp this file to /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now nextgenbeing-translate-queue
+# Off switch: systemctl disable --now nextgenbeing-translate-queue (or I18N_AUTO_TRANSLATE=false in .env).
+Description=nextgenbeing translation queue worker
+After=network.target redis-server.service postgresql.service
+
+[Service]
+User=www-data
+Group=www-data
+Restart=always
+RestartSec=5
+WorkingDirectory=/var/www/nextgenbeing
+ExecStart=/usr/bin/php artisan queue:work redis_long --queue=translations --sleep=5 --tries=1 --timeout=1300 --max-time=3600
+StandardOutput=append:/var/log/nextgenbeing-translate-queue.log
+StandardError=append:/var/log/nextgenbeing-translate-queue.log
+
+[Install]
+WantedBy=multi-user.target

@@ -23,13 +23,13 @@ $breadcrumbItems = [
     [
         '@type' => 'ListItem',
         'position' => 1,
-        'name' => 'Home',
+        'name' => __('Home'),
         'item' => route('home'),
     ],
     [
         '@type' => 'ListItem',
         'position' => 2,
-        'name' => 'Articles',
+        'name' => __('Articles'),
         'item' => route('posts.index'),
     ],
     [
@@ -59,7 +59,7 @@ $categoryPosts = $category->publishedPosts()->limit(10)->get();
     '@context' => 'https://schema.org',
     '@type' => 'CollectionPage',
     'name' => $category->name,
-    'description' => $category->description ?? $category->name . ' articles',
+    'description' => $category->description ?? __(':name articles', ['name' => $category->name]),
     'url' => $canonicalUrl,
     'mainEntity' => array_map(fn($post) => [
         '@type' => 'Article',
@@ -87,7 +87,7 @@ $categoryPosts = $category->publishedPosts()->limit(10)->get();
                 <x-category-icon :category="$category" class="w-8 h-8" />
             </div>
             <div class="flex-1">
-                <span class="inline-block px-3 py-1 mb-4 text-sm font-semibold tracking-wide uppercase rounded-full bg-white/20">Category</span>
+                <span class="inline-block px-3 py-1 mb-4 text-sm font-semibold tracking-wide uppercase rounded-full bg-white/20">{{ __('Category') }}</span>
                 <h1 class="text-4xl font-bold">{{ $category->name }}</h1>
                 @if($category->description)
                     <p class="mt-2 text-lg text-indigo-100">{{ $category->description }}</p>
@@ -112,7 +112,7 @@ $categoryPosts = $category->publishedPosts()->limit(10)->get();
                                 {{ $post->category->name }}
                             </span>
                             @if($post->read_time)
-                                <span class="text-xs text-gray-500 dark:text-gray-400">{{ $post->read_time }} min read</span>
+                                <span class="text-xs text-gray-500 dark:text-gray-400">{{ __(':n min read', ['n' => $post->read_time]) }}</span>
                             @endif
                         </div>
                         <h3 class="text-xl font-bold mb-2 text-gray-900 dark:text-white">
@@ -126,14 +126,14 @@ $categoryPosts = $category->publishedPosts()->limit(10)->get();
                                 {{ optional($post->published_at)->format('M d, Y') }}
                             </div>
                             <a href="{{ route('posts.show', $post->slug) }}" class="inline-flex items-center text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-semibold transition-colors">
-                                Read more →
+                                {{ __('Read more →') }}
                             </a>
                         </div>
                     </div>
                 </article>
             @empty
                 <div class="col-span-full text-center py-12">
-                    <p class="text-gray-600 dark:text-gray-400 text-lg">No articles found in this category yet.</p>
+                    <p class="text-gray-600 dark:text-gray-400 text-lg">{{ __('No articles found in this category yet.') }}</p>
                 </div>
             @endforelse
         </div>
@@ -142,7 +142,7 @@ $categoryPosts = $category->publishedPosts()->limit(10)->get();
         @if($categoryPosts->count() > 0)
             <div class="text-center mt-12">
                 <a href="{{ route('posts.index') }}?cat={{ $category->slug }}" class="inline-flex items-center px-8 py-3 text-lg font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition-colors">
-                    View All {{ $category->name }} Articles
+                    {{ __('View All :name Articles', ['name' => $category->name]) }}
                     <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                     </svg>
@@ -177,14 +177,14 @@ $categoryPosts = $category->publishedPosts()->limit(10)->get();
     <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
         @if($topAuthors->isNotEmpty())
         <div>
-            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Top authors in {{ $category->name }}</h2>
+            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">{{ __('Top authors in :name', ['name' => $category->name]) }}</h2>
             <div class="space-y-3">
                 @foreach($topAuthors as $author)
                 <a href="{{ $author->slug ? route('authors.show', $author->slug) : '#' }}" class="flex items-center gap-3 p-3 bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 hover:shadow-md transition">
                     <img src="{{ $author->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($author->name) . '&background=2563eb&color=fff' }}" alt="{{ $author->name }}" class="w-10 h-10 rounded-full" loading="lazy">
                     <div class="flex-1 min-w-0">
                         <p class="font-semibold text-gray-900 dark:text-white truncate">{{ $author->name }}</p>
-                        <p class="text-xs text-gray-500">{{ $author->posts_count }} {{ \Illuminate\Support\Str::plural('article', $author->posts_count) }}</p>
+                        <p class="text-xs text-gray-500">{{ trans_choice(':n article|:n articles', $author->posts_count, ['n' => $author->posts_count]) }}</p>
                     </div>
                 </a>
                 @endforeach
@@ -194,7 +194,7 @@ $categoryPosts = $category->publishedPosts()->limit(10)->get();
 
         @if($popularTags->isNotEmpty())
         <div>
-            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Popular tags in {{ $category->name }}</h2>
+            <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">{{ __('Popular tags in :name', ['name' => $category->name]) }}</h2>
             <div class="flex flex-wrap gap-2">
                 @foreach($popularTags as $tag)
                 <a href="{{ route('tags.show', $tag->slug) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-sm text-gray-700 dark:text-gray-300 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition">
@@ -212,7 +212,7 @@ $categoryPosts = $category->publishedPosts()->limit(10)->get();
 <!-- Related Categories -->
 <section class="py-12 px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-800">
     <div class="max-w-7xl mx-auto">
-        <h2 class="text-3xl font-bold mb-8 text-gray-900 dark:text-white">Explore Other Categories</h2>
+        <h2 class="text-3xl font-bold mb-8 text-gray-900 dark:text-white">{{ __('Explore Other Categories') }}</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
             @forelse(\App\Models\Category::active()->ordered()->where('id', '!=', $category->id)->limit(8)->get() as $relatedCategory)
                 <a href="{{ route('categories.show', $relatedCategory->slug) }}" class="p-6 rounded-lg border-2 border-gray-200 dark:border-slate-700 hover:border-indigo-600 dark:hover:border-indigo-400 transition-colors text-center">
@@ -220,7 +220,7 @@ $categoryPosts = $category->publishedPosts()->limit(10)->get();
                         <div class="text-3xl mb-2">{{ $relatedCategory->icon }}</div>
                     @endif
                     <h3 class="font-semibold text-gray-900 dark:text-white">{{ $relatedCategory->name }}</h3>
-                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ $relatedCategory->publishedPosts()->count() }} articles</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ __(':n articles', ['n' => $relatedCategory->publishedPosts()->count()]) }}</p>
                 </a>
             @empty
             @endforelse
