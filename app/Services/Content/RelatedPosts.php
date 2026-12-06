@@ -96,6 +96,12 @@ class RelatedPosts
             $slug = $this->affiliateSlug($post);
             $tagIds = $post->tags()->pluck('tags.id')->all();
 
+            // Generic tags (devops, web-development) say little: weight a tag by how
+            // rare it is, so a Namecheap post matches on dns/domains, not on "devops".
+            $tagUse = $tagIds
+                ? \Illuminate\Support\Facades\DB::table('post_tags')->whereIn('tag_id', $tagIds)->groupBy('tag_id')->selectRaw('tag_id, count(*) as c')->pluck('c', 'tag_id')->all()
+                : [];
+
             $clusterIds = $slug ? $this->cluster($post, $slug)->pluck('id')->all() : [];
 
             $candidates = Post::published()
@@ -112,8 +118,11 @@ class RelatedPosts
                 ->with('tags:id')
                 ->get(['id', 'title', 'category_id', 'views_count']);
 
-            return $candidates->map(function (Post $c) use ($post, $tagIds, $clusterIds) {
-                $shared = count(array_intersect($c->tags->pluck('id')->all(), $tagIds));
+            return $candidates->map(function (Post $c) use ($post, $tagIds, $clusterIds, $tagUse) {
+                $shared = 0.0;
+                foreach (array_intersect($c->tags->pluck('id')->all(), $tagIds) as $tid) {
+                    $shared += 1 / max(1, ($tagUse[$tid] ?? 1) / 5);
+                }
                 $inCluster = in_array($c->id, $clusterIds, true);
                 $score = ($inCluster ? 1000 : 0)
                     + ($inCluster && $this->isComparison($c) ? 500 : 0)
@@ -122,7 +131,7 @@ class RelatedPosts
 
                 return ['id' => $c->id, 'score' => $score, 'views' => (int) $c->views_count];
             })
-                ->filter(fn ($r) => $r['score'] >= ($slug ? 100 : 10)) // affiliate posts: shared tag or cluster only, never category-only noise
+                ->filter(fn ($r) => $r['score'] >= ($slug ? 30 : 10)) // affiliate posts: shared tag or cluster only, never category-only noise
                 ->sortBy([['score', 'desc'], ['views', 'desc']])
                 ->take($limit)
                 ->pluck('id')
