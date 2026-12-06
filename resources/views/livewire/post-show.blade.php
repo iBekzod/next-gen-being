@@ -104,6 +104,9 @@
         </div>
     </header>
 
+    <!-- Affiliate quick link above the fold (render-time, no stored content change) -->
+    <x-post.affiliate-cta :post="$post" />
+
     <!-- Featured Image -->
     @if($post->featured_image)
     <div class="mb-8">

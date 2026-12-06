@@ -203,31 +203,10 @@ class Post extends Model implements HasMedia
         return $this->renderContentInternal()['toc'];
     }
 
-    /** Related posts by category + tag overlap, cached for 1 hour */
+    /** Related posts: same affiliate cluster first, then shared tags (see RelatedPosts). */
     public function getRelatedPostsAttribute()
     {
-        return \Illuminate\Support\Facades\Cache::remember(
-            "post:{$this->id}:related:v1",
-            3600,
-            function () {
-                $tagIds = $this->tags()->pluck('tags.id');
-                $q = self::query()
-                    ->where('status', 'published')
-                    ->where('id', '!=', $this->id);
-                if ($tagIds->isNotEmpty()) {
-                    $q->where(function ($qq) use ($tagIds) {
-                        $qq->where('category_id', $this->category_id)
-                           ->orWhereHas('tags', fn($tq) => $tq->whereIn('tags.id', $tagIds));
-                    });
-                } else {
-                    $q->where('category_id', $this->category_id);
-                }
-                return $q->with(['author', 'category'])
-                    ->orderByDesc('views_count')
-                    ->limit(3)
-                    ->get();
-            }
-        );
+        return app(\App\Services\Content\RelatedPosts::class)->ranked($this, 6)->take(3)->values();
     }
 
     /** HowTo schema steps for tutorial posts (uses H2s as steps) */

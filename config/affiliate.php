@@ -25,6 +25,8 @@ return [
         'elevenlabs' => [
             'patterns' => ['elevenlabs', 'eleven labs'],
             'url' => env('AFFILIATE_ELEVENLABS_URL'),
+            // PartnerStack Sub ID: ?sid=<click ref> (shows up in Reporting, tied to the commission)
+            'subid_param' => 'sid',
             'anchor' => 'ElevenLabs',
             'homepage' => 'https://elevenlabs.io',
         ],
@@ -160,6 +162,8 @@ return [
         'namecheap' => [
             'patterns' => ['namecheap'],
             'url' => env('AFFILIATE_NAMECHEAP_URL'),
+            // Impact Sub ID: ?subId1=<click ref> (alphanumeric, <=255 chars)
+            'subid_param' => 'subId1',
             'anchor' => 'Namecheap',
             'homepage' => 'https://www.namecheap.com',
         ],

@@ -298,11 +298,8 @@ class PostShow extends Component
                 ->with(['user', 'approvedReplies.user'])
                 ->latest()
                 ->get(),
-            'relatedPosts' => Post::published()
-                ->where('id', '!=', $this->post->id)
-                ->where('category_id', $this->post->category_id)
-                ->limit(3)
-                ->get(),
+            // Next 3 topical posts after the "Keep reading" widget's first 3.
+            'relatedPosts' => app(\App\Services\Content\RelatedPosts::class)->ranked($this->post, 6)->slice(3)->values(),
             'recommendedPosts' => $recommendedPosts,
         ]);
     }

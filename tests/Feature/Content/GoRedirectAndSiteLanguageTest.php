@@ -22,7 +22,7 @@ class GoRedirectAndSiteLanguageTest extends TestCase
         $this->withHeaders(['User-Agent' => self::BROWSER_UA, 'Referer' => 'https://nextgenbeing.com/uz'])
             ->get('/go/elevenlabs')
             ->assertStatus(302)
-            ->assertRedirect('https://try.elevenlabs.io/test123')
+            ->assertRedirect('https://try.elevenlabs.io/test123?sid=p0c' . OutboundClick::sole()->id)
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
 
         $click = OutboundClick::sole();

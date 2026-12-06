@@ -37,7 +37,15 @@ class GoController extends Controller
 
         $ua = (string) $request->userAgent();
         if ($ua !== '' && ! preg_match(self::BOT_UA, $ua)) {
-            $this->log($request, $slug, $affiliateUrl !== '', $ua);
+            $click = $this->log($request, $slug, $affiliateUrl !== '', $ua);
+
+            // Sub ID: lets a conversion in the partner dashboard be tied back to
+            // one logged click (and its post). Only real, logged, affiliate clicks.
+            $param = (string) ($link['subid_param'] ?? '');
+            if ($click && $affiliateUrl !== '' && preg_match('/^[A-Za-z][A-Za-z0-9]*$/', $param)) {
+                $ref = ($click->post_id ? 'p' . $click->post_id : 'p0') . 'c' . $click->id;
+                $target = $this->withQuery($target, $param, $ref);
+            }
         }
 
         return redirect()->away($target, 302)->withHeaders([
@@ -47,11 +55,31 @@ class GoController extends Controller
         ]);
     }
 
-    private function log(Request $request, string $slug, bool $isAffiliate, string $ua): void
+    private function withQuery(string $url, string $param, string $value): string
+    {
+        // Keep any fragment last; never duplicate the parameter if the base URL already has it.
+        $fragment = '';
+        if (($pos = strpos($url, '#')) !== false) {
+            $fragment = substr($url, $pos);
+            $url = substr($url, 0, $pos);
+        }
+        $parts = explode('?', $url, 2);
+        $query = [];
+        if (isset($parts[1])) {
+            parse_str($parts[1], $query);
+        }
+        if (isset($query[$param])) {
+            return $url . $fragment;
+        }
+
+        return $url . (isset($parts[1]) && $parts[1] !== '' ? '&' : '?') . $param . '=' . rawurlencode($value) . $fragment;
+    }
+
+    private function log(Request $request, string $slug, bool $isAffiliate, string $ua): ?OutboundClick
     {
         try {
             $referrer = (string) $request->headers->get('referer', '');
-            OutboundClick::create([
+            return OutboundClick::create([
                 'slug' => $slug,
                 'post_id' => $this->postIdFrom($request, $referrer),
                 'is_affiliate' => $isAffiliate,
@@ -63,6 +91,8 @@ class GoController extends Controller
         } catch (\Throwable $e) {
             // Never let logging break the redirect - the click still goes through.
             Log::warning('outbound click log failed', ['slug' => $slug, 'error' => $e->getMessage()]);
+
+            return null;
         }
     }
 
