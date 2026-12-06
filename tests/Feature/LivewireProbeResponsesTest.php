@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Livewire\NewsletterSubscribe;
+use App\Livewire\PostList;
 use App\Services\Telemetry\ErrorReporter;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Livewire\Exceptions\MethodNotFoundException;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
 use Livewire\Livewire;
 use Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class LivewireProbeResponsesTest extends TestCase
@@ -45,6 +47,23 @@ class LivewireProbeResponsesTest extends TestCase
 
         $mapped = (fn () => $this->mapException($e))->call($handler);
         $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
+    }
+
+    public function test_array_or_null_filter_probe_on_post_list_is_400(): void
+    {
+        foreach (['search', 'category', 'selectedTag', 'sortBy', 'contentType'] as $property) {
+            foreach ([['x'], null] as $value) {
+                try {
+                    (new PostList)->updating($property, $value);
+                    $this->fail("{$property} accepted a non-scalar value");
+                } catch (HttpException $e) {
+                    $this->assertSame(400, $e->getStatusCode());
+                }
+            }
+        }
+
+        // Normal filter values pass through.
+        (new PostList)->updating('selectedTag', 'laravel');
     }
 
     private function assertProbeIs400AndIgnored(\Throwable $e): void

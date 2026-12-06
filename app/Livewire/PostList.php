@@ -39,6 +39,17 @@ class PostList extends Component
         'contentType' => ['except' => 'all', 'as' => 'type'],
     ];
 
+    // The UI only sends scalars for these filters. An array or null is a
+    // tampered request: answer 400 instead of a TypeError (500) on assignment.
+    public function updating($property, $value): void
+    {
+        $filters = ['search', 'category', 'selectedTag', 'sortBy', 'contentType'];
+
+        if (in_array(explode('.', $property)[0], $filters, true) && ! is_scalar($value)) {
+            abort(400);
+        }
+    }
+
     public function updatingSearch()
     {
         $this->resetPage();
