@@ -45,6 +45,17 @@ return Application::configure(basePath: dirname(__DIR__))
                 fn ($e) => new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e),
             );
         }
+        // Bot probes: an array posted into a scalar typed Livewire property
+        // (e.g. a bool on Filament's Notifications) fails inside Livewire's
+        // property hydration. Only that case becomes a 400; every other
+        // TypeError stays a reported 500.
+        $exceptions->map(
+            \TypeError::class,
+            fn (\TypeError $e) => str_starts_with($e->getMessage(), 'Cannot assign array to property ')
+                && str_ends_with(str_replace('\\', '/', $e->getFile()), '/Mechanisms/HandleComponents/HandleComponents.php')
+                    ? new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException('Invalid property value.', $e)
+                    : $e,
+        );
         // Snapshot checksum mismatch (tampered request, or a tab left open
         // across an APP_KEY change): 419 makes Livewire offer a page refresh.
         $exceptions->map(

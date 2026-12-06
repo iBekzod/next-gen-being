@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Livewire\NewsletterSubscribe;
 use App\Services\Telemetry\ErrorReporter;
+use Filament\Notifications\Livewire\Notifications;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Livewire\Exceptions\MethodNotFoundException;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
@@ -45,6 +46,29 @@ class LivewireProbeResponsesTest extends TestCase
 
         $mapped = (fn () => $this->mapException($e))->call($handler);
         $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
+    }
+
+    public function test_array_into_bool_property_probe_is_400_and_not_reported(): void
+    {
+        $this->withoutVite();
+
+        try {
+            Livewire::test(Notifications::class)->set('isFilamentNotificationsComponent', ['x']);
+            $this->fail('Expected a TypeError');
+        } catch (\TypeError $e) {
+            $this->assertProbeIs400AndIgnored($e);
+        }
+    }
+
+    public function test_other_type_errors_stay_reported(): void
+    {
+        $e = new \TypeError('Cannot assign array to property Foo::$bar of type bool');
+        $handler = app(ExceptionHandler::class);
+
+        $mapped = (fn () => $this->mapException($e))->call($handler);
+
+        $this->assertSame($e, $mapped);
+        $this->assertTrue(app(ErrorReporter::class)->shouldReport($mapped));
     }
 
     private function assertProbeIs400AndIgnored(\Throwable $e): void
