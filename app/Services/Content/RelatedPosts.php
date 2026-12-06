@@ -131,7 +131,7 @@ class RelatedPosts
 
                 return ['id' => $c->id, 'score' => $score, 'views' => (int) $c->views_count];
             })
-                ->filter(fn ($r) => $r['score'] >= ($slug ? 30 : 10)) // affiliate posts: shared tag or cluster only, never category-only noise
+                ->filter(fn ($r) => $r['score'] >= ($slug ? 40 : 10)) // affiliate posts: shared tag or cluster only, never category-only noise
                 ->sortBy([['score', 'desc'], ['views', 'desc']])
                 ->take($limit)
                 ->pluck('id')
