@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', $seriesInfo['title'] . ' - Tutorial Series - ' . setting('site_name'))
-@section('description', $seriesInfo['description'] ?? 'A comprehensive tutorial series')
+@section('title', $seriesInfo['title'] . ' - ' . __('Tutorial Series') . ' - ' . setting('site_name'))
+@section('description', $seriesInfo['description'] ?? __('A comprehensive tutorial series'))
 
 @section('content')
 <section class="bg-slate-950 text-white">
@@ -10,7 +10,7 @@
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
             </svg>
-            Back to all tutorials
+            {{ __('Back to all tutorials') }}
         </a>
 
         <div class="max-w-4xl">
@@ -18,7 +18,7 @@
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
                 </svg>
-                {{ $posts->count() }}/{{ $seriesInfo['total_parts'] }} Parts
+                {{ __(':n/:total Parts', ['n' => $posts->count(), 'total' => $seriesInfo['total_parts']]) }}
             </div>
             <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{{ $seriesInfo['title'] }}</h1>
             @if($seriesInfo['description'])
@@ -28,8 +28,8 @@
             <!-- Progress -->
             <div class="mt-6">
                 <div class="flex items-center justify-between mb-2 text-sm text-slate-300">
-                    <span>Your Progress</span>
-                    <span>{{ round(($posts->count() / $seriesInfo['total_parts']) * 100) }}% Complete</span>
+                    <span>{{ __('Your Progress') }}</span>
+                    <span>{{ __(':n% Complete', ['n' => round(($posts->count() / $seriesInfo['total_parts']) * 100)]) }}</span>
                 </div>
                 <div class="h-3 overflow-hidden rounded-full bg-white/20">
                     <div class="h-full transition-all duration-500 bg-gradient-to-r from-green-400 to-emerald-500"
@@ -73,7 +73,7 @@
                                 <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                 </svg>
-                                Premium
+                                {{ __('Premium') }}
                             </span>
                         </div>
                         @endif
@@ -88,7 +88,7 @@
                                     {{ $post->category->name }}
                                 </span>
                             @endif
-                            <span class="text-sm text-gray-500 dark:text-gray-400">{{ $post->read_time }} min read</span>
+                            <span class="text-sm text-gray-500 dark:text-gray-400">{{ __(':n min read', ['n' => $post->read_time]) }}</span>
                         </div>
 
                         <!-- Title -->
@@ -112,16 +112,16 @@
                                          class="w-8 h-8 rounded-full">
                                     <div>
                                         <p class="text-sm font-medium text-gray-900 dark:text-white">{{ $post->author->name }}</p>
-                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ $post->published_at->format('M j, Y') }}</p>
+                                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ $post->published_at->i18nDate() }}</p>
                                     </div>
                                 </div>
                             @else
-                                <div class="text-sm text-gray-500 dark:text-gray-400">{{ $post->published_at->format('M j, Y') }}</div>
+                                <div class="text-sm text-gray-500 dark:text-gray-400">{{ $post->published_at->i18nDate() }}</div>
                             @endif
 
                             <a href="{{ route('posts.show', $post->slug) }}"
                                class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white transition-all transform bg-gradient-to-r from-blue-600 to-indigo-600 rounded-lg hover:shadow-lg hover:scale-105">
-                                Read Part {{ $post->series_part }}
+                                {{ __('Read Part :n', ['n' => $post->series_part]) }}
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                                 </svg>

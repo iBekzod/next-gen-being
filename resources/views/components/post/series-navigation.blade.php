@@ -19,7 +19,7 @@
                     <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
                     </svg>
-                    <span class="text-xs font-semibold tracking-wide text-white uppercase">Tutorial Series</span>
+                    <span class="text-xs font-semibold tracking-wide text-white uppercase">{{ __('Tutorial Series') }}</span>
                 </div>
                 <h3 class="text-lg font-bold text-white">{{ $post->series_title }}</h3>
                 @if($post->series_description)
@@ -28,15 +28,15 @@
             </div>
             <div class="text-right">
                 <div class="text-2xl font-bold text-white">{{ $post->series_part }}/{{ $post->series_total_parts }}</div>
-                <div class="text-xs text-blue-100">Parts</div>
+                <div class="text-xs text-blue-100">{{ __('Parts') }}</div>
             </div>
         </div>
 
         <!-- Progress Bar -->
         <div class="mt-4">
             <div class="flex items-center justify-between mb-1 text-xs text-blue-100">
-                <span>Your Progress</span>
-                <span>{{ $progress }}% Complete</span>
+                <span>{{ __('Your Progress') }}</span>
+                <span>{{ __(':n% Complete', ['n' => $progress]) }}</span>
             </div>
             <div class="h-2 overflow-hidden rounded-full bg-white/20">
                 <div class="h-full transition-all duration-500 bg-gradient-to-r from-green-400 to-emerald-500" style="width: {{ $progress }}%"></div>
@@ -73,10 +73,10 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2 mb-1">
                             <span class="text-xs font-semibold {{ $isCurrent ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400' }}">
-                                Part {{ $seriesPost->series_part }}
+                                {{ __('Part :n', ['n' => $seriesPost->series_part]) }}
                             </span>
                             @if($isCurrent)
-                                <span class="px-2 py-0.5 text-xs font-bold text-blue-500 bg-white rounded-full">You are here</span>
+                                <span class="px-2 py-0.5 text-xs font-bold text-blue-500 bg-white rounded-full">{{ __('You are here') }}</span>
                             @endif
                             @if($seriesPost->is_premium)
                                 <svg class="w-4 h-4 {{ $isCurrent ? 'text-yellow-300' : 'text-yellow-500' }}" fill="currentColor" viewBox="0 0 20 20">
@@ -91,7 +91,7 @@
                             {{ $seriesPost->clean_excerpt }}
                         </p>
                         <div class="flex items-center gap-3 mt-2 text-xs {{ $isCurrent ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400' }}">
-                            <span>{{ $seriesPost->read_time }} min read</span>
+                            <span>{{ __(':n min read', ['n' => $seriesPost->read_time]) }}</span>
                             <span>•</span>
                             <span>{{ $seriesPost->published_at->diffForHumans() }}</span>
                         </div>
@@ -128,7 +128,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
             </svg>
-            Previous Part
+            {{ __('Previous Part') }}
         </a>
         @else
         <div></div>
@@ -137,7 +137,7 @@
         @if($post->nextInSeries())
         <a href="{{ route('posts.show', $post->nextInSeries()->slug) }}"
            class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white transition-all bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg hover:shadow-lg hover:scale-105">
-            Next Part
+            {{ __('Next Part') }}
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
             </svg>
@@ -147,7 +147,7 @@
             <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
             </svg>
-            Series Complete!
+            {{ __('Series Complete!') }}
         </div>
         @endif
     </div>

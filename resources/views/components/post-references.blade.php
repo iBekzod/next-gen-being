@@ -5,20 +5,20 @@
         <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">No sources</h3>
-        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">No references found for this post.</p>
+        <h3 class="mt-2 text-sm font-medium text-gray-900 dark:text-white">{{ __('No sources') }}</h3>
+        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{{ __('No references found for this post.') }}</p>
     </div>
 @else
 <div class="space-y-6">
     <!-- References Header -->
     <div class="border-t pt-6">
         <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">
-            Sources & References
+            {{ __('Sources & References') }}
         </h2>
 
         <!-- Filter/Format Options -->
         <div class="flex items-center space-x-4 mb-6">
-            <span class="text-sm text-gray-600 dark:text-gray-400">Format:</span>
+            <span class="text-sm text-gray-600 dark:text-gray-400">{{ __('Format:') }}</span>
             <div class="flex space-x-2">
                 <button
                     @if ($format === 'inline') disabled @endif
@@ -28,7 +28,7 @@
                     @else
                         bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600
                     @endif">
-                    Inline [1]
+                    {{ __('Inline [1]') }}
                 </button>
                 <button
                     @if ($format === 'apa') disabled @endif
@@ -66,7 +66,7 @@
         <!-- Sources by Domain -->
         <div class="mb-6">
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                Sources by Website ({{ $post->sourceReferences->unique('domain')->count() }})
+                {{ __('Sources by Website (:n)', ['n' => $post->sourceReferences->unique('domain')->count()]) }}
             </h3>
             <div class="space-y-3">
                 @foreach ($post->sourceReferences->unique('domain') as $domain => $refs)
@@ -84,7 +84,7 @@
                                         {{ $refs->first()->domain }}
                                     </div>
                                     <div class="text-sm text-gray-600 dark:text-gray-400">
-                                        {{ $domainRefs->count() }} reference(s)
+                                        {{ __(':n reference(s)', ['n' => $domainRefs->count()]) }}
                                     </div>
                                 </div>
                             </div>
@@ -102,16 +102,16 @@
                                     </a>
                                     @if ($reference->author)
                                         <div class="text-xs text-gray-600 dark:text-gray-400">
-                                            by {{ $reference->author }}
+                                            {{ __('by :author', ['author' => $reference->author]) }}
                                         </div>
                                     @endif
                                     @if ($reference->published_at)
                                         <div class="text-xs text-gray-600 dark:text-gray-400">
-                                            Published: {{ $reference->published_at->format('M d, Y') }}
+                                            {{ __('Published: :date', ['date' => $reference->published_at->format('M d, Y')]) }}
                                         </div>
                                     @endif
                                     <div class="text-xs text-gray-500 dark:text-gray-500 pt-1">
-                                        Citation: <span class="font-mono text-xs bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded">{{ $reference->citation_style }}</span>
+                                        {{ __('Citation:') }} <span class="font-mono text-xs bg-gray-200 dark:bg-gray-600 px-2 py-1 rounded">{{ $reference->citation_style }}</span>
                                     </div>
                                 </div>
                             @endforeach
@@ -124,7 +124,7 @@
         <!-- Full References List -->
         <div>
             <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">
-                All References ({{ $post->sourceReferences->count() }})
+                {{ __('All References (:n)', ['n' => $post->sourceReferences->count()]) }}
             </h3>
             <ol class="space-y-3 list-decimal list-inside">
                 @foreach ($post->sourceReferences->sortBy('position_in_post') as $index => $reference)
@@ -153,7 +153,7 @@
         <div class="mt-8 pt-6 border-t border-gray-200 dark:border-gray-700">
             <div class="flex items-center justify-between">
                 <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
-                    Share Citation
+                    {{ __('Share Citation') }}
                 </h3>
                 <div class="flex space-x-2">
                     <button class="inline-flex items-center px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700"
@@ -161,7 +161,7 @@
                         <svg class="h-4 w-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
                         </svg>
-                        Copy BibTeX
+                        {{ __('Copy BibTeX') }}
                     </button>
                 </div>
             </div>

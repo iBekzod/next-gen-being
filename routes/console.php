@@ -388,3 +388,12 @@ Schedule::command('content:health-check')
     ->dailyAt('19:00')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
+
+// ========================================
+// MULTILANGUAGE (task #837)
+// ========================================
+// Queue ru/uz translations for new posts (own long-job queue, see config/i18n.php).
+Schedule::command('i18n:translate-pending --limit=2')
+    ->hourlyAt(40)
+    ->timezone(config('app.timezone'))
+    ->withoutOverlapping();

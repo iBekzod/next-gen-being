@@ -175,4 +175,51 @@ class I18nTest extends TestCase
         $this->assertStringContainsString('hreflang="x-default" href="http://localhost/posts/hello-world"', $xml);
         $this->assertStringNotContainsString('/uz/posts/hello-world', $xml);
     }
+
+    public function test_localized_library_paginates_and_localizes_card_links_and_dates(): void
+    {
+        $cat = Category::factory()->create();
+        for ($i = 1; $i <= 14; $i++) {
+            $p = $this->mkPost("post-$i", ['title' => "Post $i", 'category_id' => $cat->id]);
+            $this->tr($p, 'ru');
+        }
+        $html = $this->get('/ru/posts')->assertOk()->getContent();
+        $this->assertStringContainsString('/ru/posts/post-', $html); // card links use the translated URL
+        $this->assertStringNotContainsString('href="http://localhost/posts/post-', $html);
+        $this->assertSame('Dec 5, 2026', \Illuminate\Support\Carbon::parse('2026-12-05')->i18nDate());
+        app()->setLocale('ru');
+        $this->assertSame('5 дек 2026', \Illuminate\Support\Carbon::parse('2026-12-05')->locale('ru')->i18nDate());
+        app()->setLocale('en');
+    }
+
+    public function test_library_in_ru_lists_only_translated_posts(): void
+    {
+        $a = $this->mkPost('has-ru');
+        $this->mkPost('english-only', ['title' => 'Only English Title']);
+        $this->tr($a, 'ru');
+        $this->get('/ru/posts')->assertOk()->assertSee('Привет мир')->assertDontSee('Only English Title');
+        $this->get('/posts')->assertSee('Only English Title');
+    }
+
+    public function test_internal_links_inside_translated_content_follow_the_language(): void
+    {
+        $a = $this->mkPost('main-post');
+        $b = $this->mkPost('other-translated');
+        $this->mkPost('other-english');
+        $this->tr($b);
+        $this->tr($a, 'ru', ['content' => "See [x](https://nextgenbeing.com/posts/other-translated), [y](https://nextgenbeing.com/posts/other-english), [d](https://nextgenbeing.com/affiliate-disclosure) and [g](https://nextgenbeing.com/go/elevenlabs)."]);
+        $html = $this->get('/ru/posts/main-post')->assertOk()->getContent();
+        $this->assertStringContainsString('href="http://localhost/ru/posts/other-translated"', $html);
+        $this->assertStringContainsString('href="http://localhost/posts/other-english"', $html);
+        $this->assertStringContainsString('href="http://localhost/ru/affiliate-disclosure"', $html);
+        $this->assertStringContainsString('href="https://nextgenbeing.com/go/elevenlabs"', $html);
+    }
+
+    public function test_noindex_on_ru_category_pages_and_index_on_library(): void
+    {
+        $cat = Category::factory()->create(['slug' => 'devops', 'name' => 'DevOps']);
+        $this->get('/ru/categories/devops')->assertOk()->assertSee('content="noindex, follow"', false);
+        $this->get('/categories/devops')->assertOk()->assertSee('content="index, follow"', false);
+        $this->get('/ru/posts')->assertOk()->assertSee('content="index, follow"', false);
+    }
 }

@@ -105,6 +105,12 @@ class AppServiceProvider extends ServiceProvider
         // built from the (prefixed) generated URL instead of Request::url().
         \Illuminate\Pagination\Paginator::currentPathResolver(fn () => app('url')->current());
 
+        // Date for reader-facing pages: "Dec 6, 2026" in English (unchanged), "6 дек 2026" in ru/uz.
+        \Illuminate\Support\Carbon::macro('i18nDate', function () {
+            /** @var \Illuminate\Support\Carbon $this */
+            return app()->getLocale() === config('i18n.default') ? $this->format('M j, Y') : $this->translatedFormat('j M Y');
+        });
+
         // Register LemonSqueezy webhook listener for AI subscriptions
         Event::listen(
             WebhookHandled::class,

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'NextGenBeing - Explore the tech that evolves you')
-@section('description', 'Curated insights, tool breakdowns, and operating frameworks for ambitious builders and creators.')
+@section('title', __('NextGenBeing - Explore the tech that evolves you'))
+@section('description', __('Curated insights, tool breakdowns, and operating frameworks for ambitious builders and creators.'))
 
 
 @php
@@ -24,7 +24,7 @@
     '@context' => 'https://schema.org',
     '@type' => 'Product',
     'name' => $siteName,
-    'description' => 'Weekly research-backed operating playbooks, tooling analysis, and premium community content from NextGenBeing.',
+    'description' => __('Weekly research-backed operating playbooks, tooling analysis, and premium community content from NextGenBeing.'),
     'image' => [$shareImageLanding],
     'url' => route('home'),
     'brand' => [
@@ -38,7 +38,7 @@
             'priceCurrency' => 'USD',
             'availability' => 'https://schema.org/InStock',
             'category' => 'Basic',
-            'description' => 'Monthly membership with premium articles, ad-free reading, and analytics.',
+            'description' => __('Monthly membership with premium articles, ad-free reading, and analytics.'),
             'url' => route('subscription.plans'),
         ],
         [
@@ -47,7 +47,7 @@
             'priceCurrency' => 'USD',
             'availability' => 'https://schema.org/InStock',
             'category' => 'Pro',
-            'description' => 'Includes early access drops, exclusive webinars, and downloads.',
+            'description' => __('Includes early access drops, exclusive webinars, and downloads.'),
             'url' => route('subscription.plans'),
         ],
         [
@@ -56,7 +56,7 @@
             'priceCurrency' => 'USD',
             'availability' => 'https://schema.org/InStock',
             'category' => 'Enterprise',
-            'description' => 'Team seats, API access, and dedicated success support.',
+            'description' => __('Team seats, API access, and dedicated success support.'),
             'url' => route('subscription.plans'),
             'additionalProperty' => [
                 [
@@ -69,7 +69,7 @@
     ],
     'audience' => [
         '@type' => 'Audience',
-        'audienceType' => 'Founders, operators, product teams',
+        'audienceType' => __('Founders, operators, product teams'),
     ],
     'seller' => [
         '@type' => 'Organization',
@@ -79,7 +79,7 @@
             [
                 '@type' => 'ContactPoint',
                 'email' => $supportEmail,
-                'contactType' => 'customer support',
+                'contactType' => __('customer support'),
             ],
         ],
     ],
@@ -167,17 +167,17 @@
                         <span class="absolute inline-flex w-full h-full rounded-full animate-ping" style="background:var(--signal);opacity:.65"></span>
                         <span class="relative inline-flex w-2 h-2 rounded-full" style="background:var(--signal)"></span>
                     </span>
-                    <span class="ngb-kicker">New drop every Tuesday</span>
+                    <span class="ngb-kicker">{{ __('New drop every Tuesday') }}</span>
                     <span class="w-8 h-px" style="background:var(--line)"></span>
-                    <span>for people who ship</span>
+                    <span>{{ __('for people who ship') }}</span>
                 </div>
 
                 <h1 class="ngb-display ngb-reveal ngb-d2">
-                    Everything you need<br>to ship. <span class="ngb-word">Nothing</span> you don't.
+                    {!! __('Everything you need<br>to ship. <span class="ngb-word">Nothing</span> you don\'t.') !!}
                 </h1>
 
                 <p class="ngb-reveal ngb-d3 max-w-xl mt-8 text-lg leading-8" style="color:var(--muted)">
-                    The AI tools, workflows, and operating systems the best builders quietly rely on, cut down to what actually works and written to be run today.
+                    {{ __('The AI tools, workflows, and operating systems the best builders quietly rely on, cut down to what actually works and written to be run today.') }}
                 </p>
 
                 @if(session('success'))
@@ -189,18 +189,18 @@
 
                 <div class="ngb-reveal ngb-d4 flex flex-wrap items-center gap-4 mt-11">
                     <button type="button" @click="openModal()" class="ngb-cta ngb-display inline-flex items-center justify-center gap-2 px-7 py-3.5 text-base rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-amber-500" style="--tw-ring-offset-color:var(--ink)">
-                        Get the drops
+                        {{ __('Get the drops') }}
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
                     </button>
                     <a href="{{ route('posts.index') }}" class="ngb-ghost inline-flex items-center gap-2 px-6 py-3.5 text-base font-semibold rounded-full" style="color:var(--fg);border:1px solid var(--line)">
-                        Browse the work
+                        {{ __('Browse the work') }}
                     </a>
                 </div>
 
                 <div class="ngb-reveal ngb-d5 flex flex-wrap items-center gap-x-8 gap-y-3 mt-12 ngb-metric" style="color:var(--muted)">
-                    <span class="flex items-baseline gap-2 text-sm"><b class="text-xl" style="color:var(--fg)">{{ number_format(max(\App\Models\Post::published()->count(), 1)) }}</b> deep-dives published</span>
+                    <span class="flex items-baseline gap-2 text-sm">{!! __(':count deep-dives published', ['count' => '<b class="text-xl" style="color:var(--fg)">' . number_format(max(\App\Models\Post::published()->count(), 1)) . '</b>']) !!}</span>
                     <span class="hidden w-px h-5 sm:block" style="background:var(--line)"></span>
-                    <span class="text-sm">No spam. No fluff. Cancel any time.</span>
+                    <span class="text-sm">{{ __('No spam. No fluff. Cancel any time.') }}</span>
                 </div>
             </div>
         </div>
@@ -314,8 +314,8 @@
         <div class="max-w-7xl mx-auto">
             <!-- Featured Hero Article -->
             <div class="mb-12 ngb-io">
-                <p class="ngb-eyebrow text-xs uppercase">Featured</p>
-                <h2 class="mt-3 text-4xl text-slate-900 dark:text-white">Latest research &amp; insights</h2>
+                <p class="ngb-eyebrow text-xs uppercase">{{ __('Featured') }}</p>
+                <h2 class="mt-3 text-4xl text-slate-900 dark:text-white">{{ __('Latest research & insights') }}</h2>
             </div>
 
             <div class="grid lg:grid-cols-3 gap-8 ngb-io ngb-io-2">
@@ -323,9 +323,9 @@
                 <div class="lg:col-span-2">
                     <a href="{{ route('posts.show', $featuredPost->slug) }}" class="ngb-on-media group block relative overflow-hidden rounded-2xl shadow-lg hover:shadow-2xl transition-all h-96">
                         @if($featuredPost->featured_image)
-                            <img src="{{ $featuredPost->featured_image }}" alt="Featured article: {{ $featuredPost->title }}" title="{{ $featuredPost->title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                            <img src="{{ $featuredPost->featured_image }}" alt="{{ __('Featured article: :title', ['title' => $featuredPost->title]) }}" title="{{ $featuredPost->title }}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                         @else
-                            <div class="absolute inset-0 w-full h-full bg-gradient-to-br from-blue-400 via-blue-500 to-indigo-600" role="img" aria-label="Featured article placeholder"></div>
+                            <div class="absolute inset-0 w-full h-full bg-gradient-to-br from-blue-400 via-blue-500 to-indigo-600" role="img" aria-label="{{ __('Featured article placeholder') }}"></div>
                         @endif
                         <!-- Overlay Gradient - Adaptive darkness for better text visibility -->
                         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent dark:from-black/95 dark:via-black/50 z-10"></div>
@@ -339,7 +339,7 @@
                                     </span>
                                 @endif
                                 @if($featuredPost->read_time)
-                                    <span class="text-sm text-gray-100">{{ $featuredPost->read_time }} min read</span>
+                                    <span class="text-sm text-gray-100">{{ __(':n min read', ['n' => $featuredPost->read_time]) }}</span>
                                 @endif
                             </div>
                             <h3 class="text-3xl font-bold text-white mb-3 line-clamp-3">
@@ -349,7 +349,7 @@
                             <div class="flex items-center justify-between pt-4 border-t border-white/20">
                                 <span class="text-sm text-gray-200">{{ $featuredPost->published_at->format('M d, Y') }}</span>
                                 <span class="inline-flex items-center text-white font-semibold group-hover:gap-2 gap-1 transition-all">
-                                    Read full article
+                                    {{ __('Read full article') }}
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                     </svg>
@@ -361,19 +361,19 @@
 
                 <!-- Top Headlines -->
                 <div class="space-y-4">
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Top Headlines</h3>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">{{ __('Top Headlines') }}</h3>
                     @foreach($topHeadlines->skip(1)->take(3) as $post)
                         <article class="p-4 bg-white dark:bg-slate-800 rounded-lg shadow hover:shadow-lg transition-shadow border dark:border-slate-700">
                             <div class="flex items-start gap-3">
                                 @if($post->featured_image)
-                                    <img src="{{ $post->featured_image }}" alt="Article preview: {{ $post->title }}" title="{{ $post->title }}" width="64" height="64" loading="lazy" decoding="async" class="w-16 h-16 object-cover rounded flex-shrink-0">
+                                    <img src="{{ $post->featured_image }}" alt="{{ __('Article preview: :title', ['title' => $post->title]) }}" title="{{ $post->title }}" width="64" height="64" loading="lazy" decoding="async" class="w-16 h-16 object-cover rounded flex-shrink-0">
                                 @endif
                                 <div class="flex-1">
                                     @if($post->category)
                                         <span class="text-xs font-semibold text-blue-600 dark:text-blue-300 uppercase" title="{{ $post->category->name }}">{{ $post->category->name }}</span>
                                     @endif
                                     <h4 class="text-sm font-bold text-slate-900 dark:text-white mt-1 line-clamp-2">
-                                        <a href="{{ route('posts.show', $post->slug) }}" class="hover:text-blue-600 dark:hover:text-blue-300 transition" title="Read article: {{ $post->title }}">
+                                        <a href="{{ route('posts.show', $post->slug) }}" class="hover:text-blue-600 dark:hover:text-blue-300 transition" title="{{ __('Read article: :title', ['title' => $post->title]) }}">
                                             {{ $post->title }}
                                         </a>
                                     </h4>
@@ -388,9 +388,9 @@
             <!-- Featured Categories -->
             @if($featuredCategories->count() > 0)
             <div class="mt-20 pt-14 border-t border-gray-200 dark:border-slate-800 ngb-io">
-                <p class="ngb-eyebrow text-xs uppercase">Topics</p>
-                <h2 class="mt-3 text-4xl text-slate-900 dark:text-white mb-3">Explore by topic</h2>
-                <p class="text-gray-700 dark:text-gray-400 mb-10 max-w-2xl text-lg">Curated collections, organized by what you're actually building. Find the thread and pull.</p>
+                <p class="ngb-eyebrow text-xs uppercase">{{ __('Topics') }}</p>
+                <h2 class="mt-3 text-4xl text-slate-900 dark:text-white mb-3">{{ __('Explore by topic') }}</h2>
+                <p class="text-gray-700 dark:text-gray-400 mb-10 max-w-2xl text-lg">{{ __('Curated collections, organized by what you\'re actually building. Find the thread and pull.') }}</p>
                 <div class="grid md:grid-cols-3 gap-8">
                     @foreach($featuredCategories as $category)
                         @php $categoryPosts = $category->publishedPosts()->limit(3)->get(); @endphp
@@ -433,7 +433,7 @@
                                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 2m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                                     </svg>
-                                                    {{ $post->read_time }} min
+                                                    {{ __(':n min', ['n' => $post->read_time]) }}
                                                 </span>
                                             @endif
                                         </div>
@@ -444,7 +444,7 @@
                             <!-- CTA Button -->
                             <div class="px-6 py-5 bg-gradient-to-r from-gray-50 to-white dark:from-slate-800 dark:to-slate-900 border-t border-gray-200 dark:border-slate-700">
                                 <a href="{{ route('categories.show', $category->slug) }}" class="inline-flex items-center justify-center w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg transition-colors duration-200">
-                                    View all {{ $category->name }} articles
+                                    {{ __('View all :name articles', ['name' => $category->name]) }}
                                     <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                     </svg>
@@ -463,20 +463,20 @@
     <section class="py-24 bg-white dark:bg-slate-950">
         <div class="px-6 mx-auto max-w-6xl">
             <div class="max-w-3xl ngb-io">
-                <p class="ngb-eyebrow text-xs uppercase">Why readers stay</p>
-                <h2 class="mt-4 text-4xl sm:text-5xl text-slate-900 dark:text-white">Signal-rich briefings,<br>shipped weekly.</h2>
+                <p class="ngb-eyebrow text-xs uppercase">{{ __('Why readers stay') }}</p>
+                <h2 class="mt-4 text-4xl sm:text-5xl text-slate-900 dark:text-white">{!! __('Signal-rich briefings,<br>shipped weekly.') !!}</h2>
                 <p class="mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-400">
-                    Each edition packages deep research, vetted frameworks, and tested playbooks into a frictionless read. Drop in for the intelligence you need, skip the noise.
+                    {{ __('Each edition packages deep research, vetted frameworks, and tested playbooks into a frictionless read. Drop in for the intelligence you need, skip the noise.') }}
                 </p>
             </div>
             <div class="grid mt-16 sm:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-12 ngb-io ngb-io-2">
                 @foreach([
-                    ['Curated in the open','Transparent breakdowns of the stack we use to build, test, and launch products faster.'],
-                    ['Actionable, not theoretical','Immediate prompts, automations, and agendas you can drop into your operating system within minutes.'],
-                    ['Designed for momentum','Save hours of scattered research and unlock a cadence that keeps your team compounding.'],
-                    ['Time to value in minutes','Read in under ten minutes and ship upgrades the same day.'],
-                    ['Community sourced insight','Powered by founders, analysts, and systems thinkers behind breakout products.'],
-                    ['No noise, ever','We respect your attention. One drop, once a week, crafted to create leverage.'],
+                    [__('Curated in the open'),__('Transparent breakdowns of the stack we use to build, test, and launch products faster.')],
+                    [__('Actionable, not theoretical'),__('Immediate prompts, automations, and agendas you can drop into your operating system within minutes.')],
+                    [__('Designed for momentum'),__('Save hours of scattered research and unlock a cadence that keeps your team compounding.')],
+                    [__('Time to value in minutes'),__('Read in under ten minutes and ship upgrades the same day.')],
+                    [__('Community sourced insight'),__('Powered by founders, analysts, and systems thinkers behind breakout products.')],
+                    [__('No noise, ever'),__('We respect your attention. One drop, once a week, crafted to create leverage.')],
                 ] as $i => $item)
                 <div class="group relative pb-1">
                     <div class="flex items-baseline gap-4">
@@ -496,40 +496,40 @@
         <div class="px-6 mx-auto space-y-16 max-w-6xl">
             <div class="grid gap-12 lg:grid-cols-2 ngb-io">
                 <div>
-                    <p class="ngb-eyebrow text-xs uppercase">Product overview</p>
-                    <h2 class="mt-3 text-4xl text-slate-900 dark:text-white">A membership for builders who need verified operating intelligence.</h2>
-                    <p class="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">NextGenBeing is a digital subscription that delivers weekly research-backed playbooks, curated tooling analysis, and implementation templates designed to help founders, operators, and product teams ship faster with confidence.</p>
+                    <p class="ngb-eyebrow text-xs uppercase">{{ __('Product overview') }}</p>
+                    <h2 class="mt-3 text-4xl text-slate-900 dark:text-white">{{ __('A membership for builders who need verified operating intelligence.') }}</h2>
+                    <p class="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{{ __('NextGenBeing is a digital subscription that delivers weekly research-backed playbooks, curated tooling analysis, and implementation templates designed to help founders, operators, and product teams ship faster with confidence.') }}</p>
                     <ul class="mt-6 space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                        <li class="flex items-start gap-3"><span class="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/10 text-blue-500"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span><span><strong>Weekly NextGen Playbook.</strong> 1,200+ word deep dive covering a core system, including step-by-step workflows, operating heuristics, and annotated screenshots.</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/10 text-blue-500"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span><span><strong>Downloadable templates &amp; automations.</strong> Implementation checklists, SOPs, and Notion/CSV templates that accompany every drop so teams can deploy the ideas immediately.</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/10 text-blue-500"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span><span><strong>Members-only research library.</strong> Unlimited access to our searchable archive of tooling breakdowns, benchmarks, and implementation notes.</span></li>
-                        <li class="flex items-start gap-3"><span class="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/10 text-blue-500"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span><span><strong>Priority support.</strong> Direct line to our research team for clarifications, source requests, and custom teardown suggestions.</span></li>
+                        <li class="flex items-start gap-3"><span class="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/10 text-blue-500"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span><span><strong>{{ __('Weekly NextGen Playbook.') }}</strong> {{ __('1,200+ word deep dive covering a core system, including step-by-step workflows, operating heuristics, and annotated screenshots.') }}</span></li>
+                        <li class="flex items-start gap-3"><span class="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/10 text-blue-500"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span><span><strong>{{ __('Downloadable templates & automations.') }}</strong> {{ __('Implementation checklists, SOPs, and Notion/CSV templates that accompany every drop so teams can deploy the ideas immediately.') }}</span></li>
+                        <li class="flex items-start gap-3"><span class="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/10 text-blue-500"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span><span><strong>{{ __('Members-only research library.') }}</strong> {{ __('Unlimited access to our searchable archive of tooling breakdowns, benchmarks, and implementation notes.') }}</span></li>
+                        <li class="flex items-start gap-3"><span class="mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-500/10 text-blue-500"><svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg></span><span><strong>{{ __('Priority support.') }}</strong> {{ __('Direct line to our research team for clarifications, source requests, and custom teardown suggestions.') }}</span></li>
                     </ul>
                 </div>
                 <div class="space-y-6">
-                    <p class="text-sm font-semibold tracking-wide text-blue-500 uppercase">Billing &amp; access</p>
+                    <p class="text-sm font-semibold tracking-wide text-blue-500 uppercase">{{ __('Billing & access') }}</p>
                     <div class="rounded-2xl border border-slate-200 bg-white/60 p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900/60">
-                        <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Transparent pricing for every stage</h3>
+                        <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('Transparent pricing for every stage') }}</h3>
                         <ul class="mt-4 space-y-3 text-sm leading-6 text-slate-600 dark:text-slate-300">
-                            <li><strong>Basic — $9.99/mo.</strong> Premium articles, ad-free experience, and baseline analytics.</li>
-                            <li><strong>Pro — $19.99/mo.</strong> Everything in Basic plus early access drops, exclusive webinars, and downloadable PDF packs.</li>
-                            <li><strong>Enterprise — $49.99/mo.</strong> Team seats, API access, dedicated success manager, and custom analytics.</li>
+                            <li><strong>{{ __('Basic — $9.99/mo.') }}</strong> {{ __('Premium articles, ad-free experience, and baseline analytics.') }}</li>
+                            <li><strong>{{ __('Pro — $19.99/mo.') }}</strong> {{ __('Everything in Basic plus early access drops, exclusive webinars, and downloadable PDF packs.') }}</li>
+                            <li><strong>{{ __('Enterprise — $49.99/mo.') }}</strong> {{ __('Team seats, API access, dedicated success manager, and custom analytics.') }}</li>
                         </ul>
-                        <p class="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">Every plan starts with a 7-day free trial. You can upgrade, pause, or cancel anytime inside your account dashboard. Annual billing options are available on request.</p>
-                        <p class="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">Need a quote for procurement? Download the enterprise pricing overview or email us at {{ 'sales@' . str_replace(['http://', 'https://', 'www.'], '', config('app.url', 'https://nextgenbeing.com')) }}.</p>
+                        <p class="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ __('Every plan starts with a 7-day free trial. You can upgrade, pause, or cancel anytime inside your account dashboard. Annual billing options are available on request.') }}</p>
+                        <p class="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ __('Need a quote for procurement? Download the enterprise pricing overview or email us at :email.', ['email' => 'sales@' . str_replace(['http://', 'https://', 'www.'], '', config('app.url', 'https://nextgenbeing.com'))]) }}</p>
                     </div>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <a href="{{ route('subscription.plans') }}" class="flex items-center justify-between rounded-2xl border border-blue-500/40 bg-blue-500/10 px-4 py-3 text-sm font-semibold text-blue-500 transition hover:bg-blue-500/20">
-                            View detailed pricing
+                            {{ __('View detailed pricing') }}
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                         </a>
                         <a href="{{ asset('downloads/nextgenbeing-enterprise-pricing.pdf') }}" class="flex items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-500">
-                            Download enterprise sheet
+                            {{ __('Download enterprise sheet') }}
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4h16M4 12h16M4 20h16"/></svg>
                         </a>
                     </div>
                     <div class="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 text-sm leading-6 text-slate-600 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300">
-                        <p><strong>Policies at a glance:</strong> <a class="text-blue-600 hover:underline" href="{{ route('terms') }}">Terms &amp; Conditions</a>, <a class="text-blue-600 hover:underline" href="{{ route('privacy') }}">Privacy Policy</a>, and <a class="text-blue-600 hover:underline" href="{{ route('refund') }}">Refund Policy</a> outline how we handle subscriptions, cancellations, and data.</p>
+                        <p><strong>{{ __('Policies at a glance:') }}</strong> <a class="text-blue-600 hover:underline" href="{{ route('terms') }}">{{ __('Terms & Conditions') }}</a>, <a class="text-blue-600 hover:underline" href="{{ route('privacy') }}">{{ __('Privacy Policy') }}</a>, {{ __('and') }} <a class="text-blue-600 hover:underline" href="{{ route('refund') }}">{{ __('Refund Policy') }}</a> {{ __('outline how we handle subscriptions, cancellations, and data.') }}</p>
                     </div>
                 </div>
             </div>
@@ -539,20 +539,20 @@
         <div class="px-6 mx-auto max-w-7xl">
             <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between ngb-io">
                 <div class="max-w-2xl">
-                    <p class="ngb-eyebrow text-xs uppercase">Premium intelligence platform</p>
-                    <h2 class="mt-3 text-4xl text-slate-900 dark:text-white">What sets NextGenBeing apart</h2>
+                    <p class="ngb-eyebrow text-xs uppercase">{{ __('Premium intelligence platform') }}</p>
+                    <h2 class="mt-3 text-4xl text-slate-900 dark:text-white">{{ __('What sets NextGenBeing apart') }}</h2>
                     <p class="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">
-                        Unlike general tech news, we specialize in <strong>actionable intelligence</strong>.
-                        Every drop includes frameworks you can implement, tools you can test, and strategies you can replicate.
+                        {!! __('Unlike general tech news, we specialize in <strong>actionable intelligence</strong>.') !!}
+                        {{ __('Every drop includes frameworks you can implement, tools you can test, and strategies you can replicate.') }}
                     </p>
                 </div>
                 <div class="flex flex-wrap gap-3">
                     <a href="{{ route('posts.index') }}" class="inline-flex items-center px-4 py-3 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 dark:text-slate-900 dark:bg-white dark:hover:bg-slate-100 rounded-xl shadow-sm hover:-translate-y-0.5 hover:shadow-lg transition">
-                        Browse the library
+                        {{ __('Browse the library') }}
                         <svg class="w-4 h-4 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </a>
                     <a href="{{ route('search') }}" class="inline-flex items-center px-4 py-3 text-sm font-semibold text-slate-700 dark:text-white border border-slate-300 dark:border-white/30 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 transition">
-                        Search intelligence
+                        {{ __('Search intelligence') }}
                     </a>
                 </div>
             </div>
@@ -565,24 +565,24 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l-2 2M9 6l2-2m0 0l2 2m-2-2v13m4-8l-2-2m2 2l2-2m0 0V8m0 0l-2 2m0-2v13"/>
                             </svg>
                         </div>
-                        <span class="text-xs font-semibold text-blue-600 dark:text-blue-300/60 uppercase tracking-wider">Workflow architecture</span>
+                        <span class="text-xs font-semibold text-blue-600 dark:text-blue-300/60 uppercase tracking-wider">{{ __('Workflow architecture') }}</span>
                     </div>
-                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Operating systems that compound</h3>
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('Operating systems that compound') }}</h3>
                     <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 mb-4">
-                        Discover the weekly agenda setups, async documentation stacks, and focus rituals that elite operators use to maintain clarity and momentum.
+                        {{ __('Discover the weekly agenda setups, async documentation stacks, and focus rituals that elite operators use to maintain clarity and momentum.') }}
                     </p>
                     <ul class="space-y-2">
                         <li class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
                             <span class="text-blue-600 dark:text-blue-400 mt-0.5">✓</span>
-                            <span>Time-blocking frameworks proven by founders</span>
+                            <span>{{ __('Time-blocking frameworks proven by founders') }}</span>
                         </li>
                         <li class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
                             <span class="text-blue-600 dark:text-blue-400 mt-0.5">✓</span>
-                            <span>Documentation templates for team alignment</span>
+                            <span>{{ __('Documentation templates for team alignment') }}</span>
                         </li>
                         <li class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
                             <span class="text-blue-600 dark:text-blue-400 mt-0.5">✓</span>
-                            <span>Decision-making protocols that scale</span>
+                            <span>{{ __('Decision-making protocols that scale') }}</span>
                         </li>
                     </ul>
                 </div>
@@ -595,24 +595,24 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
                             </svg>
                         </div>
-                        <span class="text-xs font-semibold text-blue-600 dark:text-blue-300/60 uppercase tracking-wider">Tooling reviews</span>
+                        <span class="text-xs font-semibold text-blue-600 dark:text-blue-300/60 uppercase tracking-wider">{{ __('Tooling reviews') }}</span>
                     </div>
-                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Objective, faceless breakdowns</h3>
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('Objective, faceless breakdowns') }}</h3>
                     <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 mb-4">
-                        Compare AI copilots, research assistants, and automation platforms with unbiased analysis. No sponsored reviews. Pure tradeoffs.
+                        {{ __('Compare AI copilots, research assistants, and automation platforms with unbiased analysis. No sponsored reviews. Pure tradeoffs.') }}
                     </p>
                     <ul class="space-y-2">
                         <li class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
                             <span class="text-blue-600 dark:text-blue-400 mt-0.5">✓</span>
-                            <span>Hands-on testing across 50+ tools monthly</span>
+                            <span>{{ __('Hands-on testing across 50+ tools monthly') }}</span>
                         </li>
                         <li class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
                             <span class="text-blue-600 dark:text-blue-400 mt-0.5">✓</span>
-                            <span>Cost analysis and ROI calculations</span>
+                            <span>{{ __('Cost analysis and ROI calculations') }}</span>
                         </li>
                         <li class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
                             <span class="text-blue-600 dark:text-blue-400 mt-0.5">✓</span>
-                            <span>Integration guides and workflow patterns</span>
+                            <span>{{ __('Integration guides and workflow patterns') }}</span>
                         </li>
                     </ul>
                 </div>
@@ -625,24 +625,24 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
                             </svg>
                         </div>
-                        <span class="text-xs font-semibold text-blue-600 dark:text-blue-300/60 uppercase tracking-wider">Playbooks</span>
+                        <span class="text-xs font-semibold text-blue-600 dark:text-blue-300/60 uppercase tracking-wider">{{ __('Playbooks') }}</span>
                     </div>
-                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">From idea to execution faster</h3>
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('From idea to execution faster') }}</h3>
                     <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 mb-4">
-                        Replicate the launch cadence, growth loops, and go-to-market strategies that power the next wave of internet-first companies.
+                        {{ __('Replicate the launch cadence, growth loops, and go-to-market strategies that power the next wave of internet-first companies.') }}
                     </p>
                     <ul class="space-y-2">
                         <li class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
                             <span class="text-blue-600 dark:text-blue-400 mt-0.5">✓</span>
-                            <span>Step-by-step execution frameworks</span>
+                            <span>{{ __('Step-by-step execution frameworks') }}</span>
                         </li>
                         <li class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
                             <span class="text-blue-600 dark:text-blue-400 mt-0.5">✓</span>
-                            <span>Metrics to track and milestones to hit</span>
+                            <span>{{ __('Metrics to track and milestones to hit') }}</span>
                         </li>
                         <li class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-400">
                             <span class="text-blue-600 dark:text-blue-400 mt-0.5">✓</span>
-                            <span>Real case studies from 100+ launches</span>
+                            <span>{{ __('Real case studies from 100+ launches') }}</span>
                         </li>
                     </ul>
                 </div>
@@ -657,9 +657,9 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </div>
-                        <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Hands-on research</h4>
+                        <h4 class="text-sm font-semibold text-slate-900 dark:text-white">{{ __('Hands-on research') }}</h4>
                         <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">
-                            Every recommendation is tested and validated before publication. No speculation, no sponsored content.
+                            {{ __('Every recommendation is tested and validated before publication. No speculation, no sponsored content.') }}
                         </p>
                     </div>
                     <div class="text-center">
@@ -668,9 +668,9 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.856-1.487M15 6a3 3 0 11-6 0 3 3 0 016 0zM16 16a5 5 0 01-8 0"/>
                             </svg>
                         </div>
-                        <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Built by operators</h4>
+                        <h4 class="text-sm font-semibold text-slate-900 dark:text-white">{{ __('Built by operators') }}</h4>
                         <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">
-                            Written by founders, product leaders, and engineers who've shipped at scale. Real experience, real insights.
+                            {{ __('Written by founders, product leaders, and engineers who\'ve shipped at scale. Real experience, real insights.') }}
                         </p>
                     </div>
                     <div class="text-center">
@@ -679,9 +679,9 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
                             </svg>
                         </div>
-                        <h4 class="text-sm font-semibold text-slate-900 dark:text-white">Constantly updated</h4>
+                        <h4 class="text-sm font-semibold text-slate-900 dark:text-white">{{ __('Constantly updated') }}</h4>
                         <p class="mt-2 text-xs text-slate-600 dark:text-slate-400">
-                            New drops every week. Playbooks refresh quarterly. Tools tracked in real-time as they evolve.
+                            {{ __('New drops every week. Playbooks refresh quarterly. Tools tracked in real-time as they evolve.') }}
                         </p>
                     </div>
                 </div>
@@ -692,31 +692,31 @@
     <section id="policies" class="py-16 bg-slate-100 dark:bg-slate-900/40">
         <div class="px-6 mx-auto max-w-6xl">
             <div class="max-w-3xl ngb-io">
-                <p class="ngb-eyebrow text-xs uppercase">Trust &amp; compliance</p>
-                <h2 class="mt-3 text-4xl text-slate-900 dark:text-white">Clear policies and secure billing.</h2>
-                <p class="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">All purchases are processed securely over HTTPS with LemonSqueezy. Review our policies any time or reach the team directly at {{ 'support@' . str_replace(['http://', 'https://', 'www.'], '', config('app.url', 'https://nextgenbeing.com')) }}.</p>
+                <p class="ngb-eyebrow text-xs uppercase">{{ __('Trust & compliance') }}</p>
+                <h2 class="mt-3 text-4xl text-slate-900 dark:text-white">{{ __('Clear policies and secure billing.') }}</h2>
+                <p class="mt-4 text-base leading-7 text-slate-600 dark:text-slate-300">{{ __('All purchases are processed securely over HTTPS with LemonSqueezy. Review our policies any time or reach the team directly at :email.', ['email' => 'support@' . str_replace(['http://', 'https://', 'www.'], '', config('app.url', 'https://nextgenbeing.com'))]) }}</p>
             </div>
             <div class="grid gap-6 mt-10 md:grid-cols-3 ngb-io ngb-io-2">
                 <a href="{{ route('terms') }}" class="group block rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-500 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Terms &amp; Conditions</h3>
+                        <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('Terms & Conditions') }}</h3>
                         <svg class="h-5 w-5 text-blue-500 transition group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </div>
-                    <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Understand usage rights, subscription terms, and account responsibilities.</p>
+                    <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ __('Understand usage rights, subscription terms, and account responsibilities.') }}</p>
                 </a>
                 <a href="{{ route('privacy') }}" class="group block rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-500 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Privacy Policy</h3>
+                        <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('Privacy Policy') }}</h3>
                         <svg class="h-5 w-5 text-blue-500 transition group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </div>
-                    <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">See how we handle personal data, security controls, and GDPR compliance.</p>
+                    <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ __('See how we handle personal data, security controls, and GDPR compliance.') }}</p>
                 </a>
                 <a href="{{ route('refund') }}" class="group block rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-blue-500 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Refund Policy</h3>
+                        <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('Refund Policy') }}</h3>
                         <svg class="h-5 w-5 text-blue-500 transition group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     </div>
-                    <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Review trial periods, cancellation windows, and how to request refunds.</p>
+                    <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{{ __('Review trial periods, cancellation windows, and how to request refunds.') }}</p>
                 </a>
             </div>
         </div>
@@ -727,11 +727,11 @@
         <div x-show="showSubscribeModal" x-transition class="w-full max-w-md p-6 bg-white rounded-2xl shadow-2xl dark:bg-slate-900 border border-slate-200/70 dark:border-slate-700" @click.away="closeModal()">
             <div class="flex items-start justify-between">
                 <div>
-                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Get the weekly drop</h3>
-                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">One email, once a week. High-signal rundowns, zero noise.</p>
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('Get the weekly drop') }}</h3>
+                    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">{{ __('One email, once a week. High-signal rundowns, zero noise.') }}</p>
                 </div>
                 <button type="button" class="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200" @click="closeModal()">
-                    <span class="sr-only">Close</span>
+                    <span class="sr-only">{{ __('Close') }}</span>
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
@@ -739,7 +739,7 @@
             <form method="POST" action="{{ route('landing.subscribe') }}" class="mt-6" x-data="{ loading: false }" @submit="loading = true">
                 @csrf
                 <div class="space-y-3">
-                    <label for="modal-email" class="text-sm font-medium text-slate-700 dark:text-slate-200">Email</label>
+                    <label for="modal-email" class="text-sm font-medium text-slate-700 dark:text-slate-200">{{ __('Email') }}</label>
                     <input
                         id="modal-email"
                         type="email"
@@ -755,10 +755,10 @@
                     @enderror
                 </div>
                 <button type="submit" class="w-full flex items-center justify-center gap-2 mt-6 px-4 py-3 text-sm font-semibold text-white transition rounded-xl bg-blue-500 hover:bg-blue-400 disabled:opacity-70" :disabled="loading">
-                    <span x-show="!loading">Subscribe</span>
+                    <span x-show="!loading">{{ __('Subscribe') }}</span>
                     <span x-show="loading" class="inline-flex items-center gap-2" x-cloak>
                         <svg class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle class="opacity-25" cx="12" cy="12" r="10" stroke-width="4"></circle><path class="opacity-75" d="M4 12a8 8 0 018-8" stroke-width="4" stroke-linecap="round"></path></svg>
-                        Sending
+                        {{ __('Sending') }}
                     </span>
                 </button>
             </form>

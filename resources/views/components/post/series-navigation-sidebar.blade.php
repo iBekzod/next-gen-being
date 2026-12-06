@@ -43,7 +43,7 @@
                 <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                     <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/>
                 </svg>
-                <span class="text-xs font-semibold tracking-wide text-white uppercase">Tutorial Series</span>
+                <span class="text-xs font-semibold tracking-wide text-white uppercase">{{ __('Tutorial Series') }}</span>
             </div>
             <h3 class="text-base font-bold text-white line-clamp-2">{{ $post->series_title }}</h3>
 
@@ -51,11 +51,11 @@
             <div class="flex items-center justify-between mt-3">
                 <div class="text-white">
                     <div class="text-lg font-bold">{{ $completedCount }}/{{ $totalParts }}</div>
-                    <div class="text-[10px] text-blue-100">Parts Complete</div>
+                    <div class="text-[10px] text-blue-100">{{ __('Parts Complete') }}</div>
                 </div>
                 <div class="text-right text-white">
                     <div class="text-lg font-bold">{{ $progress }}%</div>
-                    <div class="text-[10px] text-blue-100">Progress</div>
+                    <div class="text-[10px] text-blue-100">{{ __('Progress') }}</div>
                 </div>
             </div>
 
@@ -100,21 +100,21 @@
                     <!-- Part Info -->
                     <div class="flex-1 min-w-0">
                         @if($isCurrent)
-                            <span class="inline-block px-1.5 py-0.5 mb-1 text-[10px] font-bold text-blue-500 bg-white rounded">You are here</span>
+                            <span class="inline-block px-1.5 py-0.5 mb-1 text-[10px] font-bold text-blue-500 bg-white rounded">{{ __('You are here') }}</span>
                         @endif
                         <h4 class="text-xs font-semibold {{ $isCurrent ? 'text-white' : 'text-gray-900 dark:text-gray-100' }} line-clamp-2 leading-snug">
                             {{ $seriesPost->title }}
                         </h4>
                         <div class="flex items-center gap-2 mt-1">
                             <span class="text-[10px] {{ $isCurrent ? 'text-blue-100' : 'text-gray-500 dark:text-gray-400' }}">
-                                {{ $seriesPost->read_time }} min
+                                {{ __(':n min', ['n' => $seriesPost->read_time]) }}
                             </span>
                             @if($seriesPost->is_premium)
                             <span class="inline-flex items-center gap-0.5 px-1 py-0.5 text-[10px] font-medium text-yellow-700 bg-yellow-100 rounded dark:bg-yellow-900/30 dark:text-yellow-400">
                                 <svg class="w-2 h-2" fill="currentColor" viewBox="0 0 20 20">
                                     <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
                                 </svg>
-                                Premium
+                                {{ __('Premium') }}
                             </span>
                             @endif
                             @if($isLocked)
@@ -146,7 +146,7 @@
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                 </svg>
-                Previous
+                {{ __('Previous') }}
             </a>
             @else
             <div class="flex-1"></div>
@@ -155,7 +155,7 @@
             @if($post->nextInSeries())
             <a href="{{ route('posts.show', $post->nextInSeries()->slug) }}"
                class="flex items-center justify-center flex-1 gap-1.5 px-3 py-2 text-xs font-medium text-white transition-all bg-gradient-to-r from-blue-500 to-indigo-600 rounded-lg hover:shadow-md">
-                Next
+                {{ __('Next') }}
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                 </svg>
@@ -165,7 +165,7 @@
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                 </svg>
-                Complete!
+                {{ __('Complete!') }}
             </div>
             @endif
         </div>
@@ -173,7 +173,7 @@
         <!-- View All Series Link -->
         <div class="px-3 py-2 text-center border-t border-blue-500/20">
             <a href="{{ route('tutorials.index') }}" class="text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
-                View All Tutorial Series →
+                {{ __('View All Tutorial Series →') }}
             </a>
         </div>
     </div>

@@ -23,13 +23,13 @@ $breadcrumbItems = [
     [
         '@type' => 'ListItem',
         'position' => 1,
-        'name' => 'Home',
+        'name' => __('Home'),
         'item' => route('home'),
     ],
     [
         '@type' => 'ListItem',
         'position' => 2,
-        'name' => 'Articles',
+        'name' => __('Articles'),
         'item' => route('posts.index'),
     ],
     [
@@ -59,7 +59,7 @@ $tagPosts = $tag->publishedPosts()->latest()->limit(10)->get();
     '@context' => 'https://schema.org',
     '@type' => 'CollectionPage',
     'name' => $tag->name,
-    'description' => 'Articles tagged with ' . $tag->name,
+    'description' => __('Articles tagged with :name', ['name' => $tag->name]),
     'url' => $canonicalUrl,
     'mainEntity' => array_map(fn($post) => [
         '@type' => 'Article',
@@ -82,9 +82,9 @@ $tagPosts = $tag->publishedPosts()->latest()->limit(10)->get();
 <!-- Tag Header -->
 <section class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-16 px-4 sm:px-6 lg:px-8">
     <div class="max-w-4xl mx-auto">
-        <span class="inline-block px-3 py-1 mb-4 text-sm font-semibold tracking-wide uppercase rounded-full bg-white/20">Tag</span>
+        <span class="inline-block px-3 py-1 mb-4 text-sm font-semibold tracking-wide uppercase rounded-full bg-white/20">{{ __('Tag') }}</span>
         <h1 class="text-4xl font-bold">{{ $tag->name }}</h1>
-        <p class="mt-4 text-lg text-emerald-100">{{ $tagPosts->count() }} {{ $tagPosts->count() === 1 ? 'article' : 'articles' }} tagged with <strong>#{{ $tag->name }}</strong></p>
+        <p class="mt-4 text-lg text-emerald-100">{!! trans_choice(':n article tagged with :tag|:n articles tagged with :tag', $tagPosts->count(), ['n' => $tagPosts->count(), 'tag' => '<strong>#' . e($tag->name) . '</strong>']) !!}</p>
     </div>
 </section>
 
@@ -103,7 +103,7 @@ $tagPosts = $tag->publishedPosts()->latest()->limit(10)->get();
                                 {{ $post->category->name }}
                             </a>
                             @if($post->read_time)
-                                <span class="text-xs text-gray-500 dark:text-gray-400">{{ $post->read_time }} min read</span>
+                                <span class="text-xs text-gray-500 dark:text-gray-400">{{ __(':n min read', ['n' => $post->read_time]) }}</span>
                             @endif
                         </div>
                         <h3 class="text-xl font-bold mb-2 text-gray-900 dark:text-white">
@@ -124,14 +124,14 @@ $tagPosts = $tag->publishedPosts()->latest()->limit(10)->get();
                                 {{ optional($post->published_at)->format('M d, Y') }}
                             </div>
                             <a href="{{ route('posts.show', $post->slug) }}" class="inline-flex items-center text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-semibold transition-colors">
-                                Read more →
+                                {{ __('Read more →') }}
                             </a>
                         </div>
                     </div>
                 </article>
             @empty
                 <div class="col-span-full text-center py-12">
-                    <p class="text-gray-600 dark:text-gray-400 text-lg">No articles found with this tag yet.</p>
+                    <p class="text-gray-600 dark:text-gray-400 text-lg">{{ __('No articles found with this tag yet.') }}</p>
                 </div>
             @endforelse
         </div>
@@ -140,7 +140,7 @@ $tagPosts = $tag->publishedPosts()->latest()->limit(10)->get();
         @if($tagPosts->count() > 0)
             <div class="text-center mt-12">
                 <a href="{{ route('posts.index') }}?tag={{ $tag->slug }}" class="inline-flex items-center px-8 py-3 text-lg font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors">
-                    View All #{{ $tag->name }} Articles
+                    {{ __('View All #:name Articles', ['name' => $tag->name]) }}
                     <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                     </svg>
@@ -162,14 +162,14 @@ $tagPosts = $tag->publishedPosts()->latest()->limit(10)->get();
 @if($topAuthors->isNotEmpty())
 <section class="py-12 px-4 sm:px-6 lg:px-8 bg-gray-100 dark:bg-slate-900/50">
     <div class="max-w-7xl mx-auto">
-        <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Top authors writing about #{{ $tag->name }}</h2>
+        <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">{{ __('Top authors writing about #:name', ['name' => $tag->name]) }}</h2>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
             @foreach($topAuthors as $author)
             <a href="{{ $author->slug ? route('authors.show', $author->slug) : '#' }}" class="flex items-center gap-3 p-3 bg-white dark:bg-slate-800 rounded-lg border border-gray-200 dark:border-slate-700 hover:shadow-md transition">
                 <img src="{{ $author->avatar ?? 'https://ui-avatars.com/api/?name=' . urlencode($author->name) . '&background=059669&color=fff' }}" alt="{{ $author->name }}" class="w-10 h-10 rounded-full" loading="lazy">
                 <div class="flex-1 min-w-0">
                     <p class="font-semibold text-gray-900 dark:text-white truncate">{{ $author->name }}</p>
-                    <p class="text-xs text-gray-500">{{ $author->posts_count }} {{ \Illuminate\Support\Str::plural('post', $author->posts_count) }}</p>
+                    <p class="text-xs text-gray-500">{{ trans_choice(':n post|:n posts', $author->posts_count, ['n' => $author->posts_count]) }}</p>
                 </div>
             </a>
             @endforeach
@@ -181,7 +181,7 @@ $tagPosts = $tag->publishedPosts()->latest()->limit(10)->get();
 <!-- Related Tags -->
 <section class="py-12 px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-800">
     <div class="max-w-7xl mx-auto">
-        <h2 class="text-3xl font-bold mb-8 text-gray-900 dark:text-white">Related Tags</h2>
+        <h2 class="text-3xl font-bold mb-8 text-gray-900 dark:text-white">{{ __('Related Tags') }}</h2>
         <div class="flex flex-wrap gap-3">
             @forelse(\App\Models\Tag::active()->popular(20)->where('id', '!=', $tag->id)->get() as $relatedTag)
                 <a href="{{ route('tags.show', $relatedTag->slug) }}" class="inline-block px-4 py-2 rounded-full border-2 border-gray-200 dark:border-slate-700 hover:border-emerald-600 dark:hover:border-emerald-400 text-gray-900 dark:text-white hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors font-semibold">

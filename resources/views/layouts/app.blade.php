@@ -503,7 +503,7 @@
                                             <!-- Bloggers Section -->
                                             <div x-show="results.bloggers.length > 0">
                                                 <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800">
-                                                    <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">Bloggers</h3>
+                                                    <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">{{ __('Bloggers') }}</h3>
                                                 </div>
                                                 <div class="grid grid-cols-3 gap-3 p-4">
                                                     <template x-for="blogger in results.bloggers">
@@ -521,7 +521,7 @@
                                             <!-- No Results Message -->
                                             <div x-show="searchQuery && !isLoading && results.posts.length === 0 && results.tutorials.length === 0 && results.bloggers.length === 0"
                                                 class="p-8 text-center">
-                                                <p class="text-gray-600 dark:text-gray-400">No results found for "<span x-text="searchQuery"></span>"</p>
+                                                <p class="text-gray-600 dark:text-gray-400">{{ __('No results found for') }} "<span x-text="searchQuery"></span>"</p>
                                             </div>
 
                                             <!-- Show More Button -->
@@ -529,7 +529,7 @@
                                                 class="border-t border-gray-200 dark:border-gray-700 p-4">
                                                 <a :href="`{{ route('search') }}?q=${encodeURIComponent(searchQuery)}`" @click="close()"
                                                     class="block w-full px-4 py-2 text-center text-sm font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-gray-800 rounded-lg transition-colors">
-                                                    View all results for "<span x-text="searchQuery"></span>"
+                                                    {{ __('View all results for') }} "<span x-text="searchQuery"></span>"
                                                 </a>
                                             </div>
                                         </div>
@@ -542,7 +542,7 @@
                         <div class="hidden md:block"><x-lang-switcher :items="$i18nSwitch" /></div>
 
                         <!-- Dark Mode Toggle -->
-                        <button @click="toggle()" aria-label="Toggle dark mode" class="p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
+                        <button @click="toggle()" aria-label="{{ __('Toggle dark mode') }}" class="p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
                             <svg x-show="!darkMode" x-cloak class="w-5 h-5" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -601,7 +601,7 @@
                         @endauth
 
                         <!-- Mobile menu button -->
-                        <button @click="mobileMenuOpen = !mobileMenuOpen" aria-label="Toggle menu" :aria-expanded="mobileMenuOpen"
+                        <button @click="mobileMenuOpen = !mobileMenuOpen" aria-label="{{ __('Toggle menu') }}" :aria-expanded="mobileMenuOpen"
                             class="p-2 text-gray-400 md:hidden hover:text-gray-500 dark:hover:text-gray-300">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round"
@@ -679,7 +679,7 @@
 
         <!-- Help/Report Button -->
         <div class="fixed z-40 bottom-6 right-6">
-            <button @click="$dispatch('show-help-modal')" aria-label="Help or report a problem"
+            <button @click="$dispatch('show-help-modal')" aria-label="{{ __('Help or report a problem') }}"
                 class="p-3 text-white transition-all bg-blue-500 rounded-full shadow focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 hover:bg-blue-500/90">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

@@ -6,8 +6,8 @@
                     <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                 </svg>
                 <div>
-                    <p class="font-semibold text-green-800 dark:text-green-200">Almost there!</p>
-                    <p class="text-sm text-green-700 dark:text-green-300">Check your email to confirm your subscription.</p>
+                    <p class="font-semibold text-green-800 dark:text-green-200">{{ __('Almost there!') }}</p>
+                    <p class="text-sm text-green-700 dark:text-green-300">{{ __('Check your email to confirm your subscription.') }}</p>
                 </div>
             </div>
         </div>
@@ -15,17 +15,17 @@
         @if(!$compact)
             <div class="mb-4">
                 <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
-                    Get the Best Articles in Your Inbox
+                    {{ __('Get the Best Articles in Your Inbox') }}
                 </h3>
                 <p class="text-gray-600 dark:text-gray-400 text-sm">
-                    Get new articles in your inbox. No spam, unsubscribe anytime.
+                    {{ __('Get new articles in your inbox. No spam, unsubscribe anytime.') }}
                 </p>
             </div>
         @endif
 
         @if($error && !is_array($error))
             <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 mb-4">
-                <p class="text-sm text-red-600 dark:text-red-400">{{ is_string($error) ? $error : '' }}</p>
+                <p class="text-sm text-red-600 dark:text-red-400">{{ is_string($error) ? __($error) : '' }}</p>
             </div>
         @endif
 
@@ -46,12 +46,12 @@
             @if(!$compact)
                 <div>
                     <select
-                        wire:model.defer="frequency" aria-label="Email frequency"
+                        wire:model.defer="frequency" aria-label="{{ __('Email frequency') }}"
                         class="w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
                     >
-                        <option value="weekly">Weekly Digest</option>
-                        <option value="monthly">Monthly Roundup</option>
-                        <option value="daily">Daily Updates</option>
+                        <option value="weekly">{{ __('Weekly Digest') }}</option>
+                        <option value="monthly">{{ __('Monthly Roundup') }}</option>
+                        <option value="daily">{{ __('Daily Updates') }}</option>
                     </select>
                 </div>
             @endif
@@ -62,7 +62,7 @@
                 wire:loading.attr="disabled"
             >
                 <span wire:loading.remove>
-                    Subscribe Now
+                    {{ __('Subscribe Now') }}
                 </span>
                 <span wire:loading>
                     <svg class="animate-spin h-5 w-5 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -73,7 +73,7 @@
             </button>
 
             <p class="text-xs text-gray-500 dark:text-gray-400 text-center">
-                By subscribing, you agree to our Privacy Policy.
+                {{ __('By subscribing, you agree to our Privacy Policy.') }}
             </p>
         </form>
     @endif

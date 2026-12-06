@@ -1,4 +1,4 @@
-@props(['icon' => '📭', 'title' => 'No data yet', 'description' => null, 'actions' => [], 'size' => 'md'])
+@props(['icon' => '📭', 'title' => __('No data yet'), 'description' => null, 'actions' => [], 'size' => 'md'])
 
 @php
     $iconSizeClass = match($size) {
@@ -25,12 +25,12 @@
     </div>
 
     <!-- Title -->
-    <h3 class="mt-2 text-lg font-semibold text-gray-900 dark:text-white">{{ $title }}</h3>
+    <h3 class="mt-2 text-lg font-semibold text-gray-900 dark:text-white">{{ __($title) }}</h3>
 
     <!-- Description -->
     @if($description)
     <p class="mt-1 text-sm text-gray-600 dark:text-gray-400 max-w-xs text-center">
-        {{ $description }}
+        {{ __($description) }}
     </p>
     @endif
 
@@ -49,7 +49,7 @@
             @if(isset($action['icon']))
                 <span>{{ $action['icon'] }}</span>
             @endif
-            {{ $action['label'] }}
+            {{ __($action['label']) }}
         </a>
         @endforeach
     </div>

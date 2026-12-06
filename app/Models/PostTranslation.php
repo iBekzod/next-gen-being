@@ -34,8 +34,15 @@ class PostTranslation extends Model
         return $this->belongsTo(Post::class);
     }
 
+    /**
+     * Fingerprint of the English text a translation was made from. Uses the
+     * model's CURRENT raw attributes (not getRawOriginal): inside Eloquent's
+     * `saved` event the original has not been synced yet.
+     */
     public static function hashFor(Post $post): string
     {
-        return sha1($post->getRawOriginal('title') . '|' . $post->getRawOriginal('excerpt') . '|' . $post->getRawOriginal('content'));
+        $a = $post->getAttributes();
+
+        return sha1(($a['title'] ?? '') . '|' . ($a['excerpt'] ?? '') . '|' . ($a['content'] ?? ''));
     }
 }

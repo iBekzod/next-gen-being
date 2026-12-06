@@ -25,4 +25,20 @@ return [
     // in ru/uz. Category/tag/series/tutorial/search pages in ru/uz are
     // UI-translated but list mostly English posts, so they are noindex,follow.
     'indexable' => '#^/(?:|posts|posts/(?!create$)[^/]+|affiliate-disclosure)$#',
+
+    // Automatic translation of new posts (queue job on its own connection).
+    'translate' => [
+        'enabled' => (bool) env('I18N_AUTO_TRANSLATE', true),
+        'locales' => ['ru', 'uz'],
+        'connection' => env('I18N_QUEUE_CONNECTION', 'redis_long'),
+        'queue' => 'translations',
+        'model' => env('I18N_MODEL', 'claude-sonnet-5-5'),
+        'verifier_model' => env('I18N_VERIFIER_MODEL', env('I18N_MODEL', 'claude-sonnet-5-5')),
+        'http_timeout' => 600,
+        // Only posts published on/after this date are picked up automatically
+        // (older ones are translated on demand: php artisan i18n:translate-pending --post=ID).
+        'since' => env('I18N_AUTO_SINCE', '2026-12-07'),
+        'daily_cap' => (int) env('I18N_DAILY_CAP', 6),
+        'max_chars' => 45000,
+    ],
 ];
