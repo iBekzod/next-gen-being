@@ -11,6 +11,16 @@ use Livewire\Livewire;
 use Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException;
 use Tests\TestCase;
 
+class TypedPropertyProbe extends \Livewire\Component
+{
+    public string $type = 'all';
+
+    public function render(): string
+    {
+        return '<div></div>';
+    }
+}
+
 class LivewireProbeResponsesTest extends TestCase
 {
     public function test_upload_probe_on_component_without_uploads_throws_missing_trait(): void
@@ -45,6 +55,26 @@ class LivewireProbeResponsesTest extends TestCase
 
         $mapped = (fn () => $this->mapException($e))->call($handler);
         $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
+    }
+
+    public function test_wrong_type_property_update_is_400_and_not_reported(): void
+    {
+        $this->withoutVite();
+
+        try {
+            Livewire::test(TypedPropertyProbe::class)->set('type', ['x']);
+            $this->fail('Expected a TypeError');
+        } catch (\TypeError $e) {
+            $this->assertProbeIs400AndIgnored($e);
+        }
+    }
+
+    public function test_ordinary_type_error_stays_500_and_is_reported(): void
+    {
+        $e = new \TypeError('Cannot assign array to property Foo::$bar of type string');
+        $handler = app(ExceptionHandler::class);
+
+        $this->assertSame($e, (fn () => $this->mapException($e))->call($handler));
     }
 
     private function assertProbeIs400AndIgnored(\Throwable $e): void

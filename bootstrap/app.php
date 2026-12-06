@@ -45,6 +45,17 @@ return Application::configure(basePath: dirname(__DIR__))
                 fn ($e) => new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e),
             );
         }
+        // A client sending the wrong type for a typed property (an array for a
+        // string) fails inside Livewire's own assignment: 400. Any other
+        // TypeError is a real bug and passes through unchanged.
+        $exceptions->map(\TypeError::class, function (\TypeError $e) {
+            $frame = $e->getTrace()[0] ?? [];
+
+            return ($frame['class'] ?? null) === \Livewire\Mechanisms\HandleComponents\HandleComponents::class
+                && ($frame['function'] ?? null) === 'setComponentPropertyAwareOfTypes'
+                    ? new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e)
+                    : $e;
+        });
         // Snapshot checksum mismatch (tampered request, or a tab left open
         // across an APP_KEY change): 419 makes Livewire offer a page refresh.
         $exceptions->map(
