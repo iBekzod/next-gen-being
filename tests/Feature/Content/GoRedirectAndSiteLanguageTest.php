@@ -64,9 +64,11 @@ class GoRedirectAndSiteLanguageTest extends TestCase
         $this->assertStringNotContainsString('href="https://example.com" rel="sponsored', $html);
     }
 
-    public function test_uz_section_is_retired_with_a_permanent_redirect(): void
+    public function test_uz_prefix_is_the_uzbek_translation_not_a_redirect(): void
     {
-        $this->get('/uz')->assertStatus(301)->assertRedirect('/');
+        // 2026-12-06 (#837): /uz is now the official Uzbek section.
+        $this->withoutVite();
+        $this->get('/uz')->assertOk()->assertSee('lang="uz"', false);
     }
 
     public function test_retired_post_slugs_redirect_permanently(): void

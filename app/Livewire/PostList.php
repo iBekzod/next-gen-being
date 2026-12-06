@@ -72,6 +72,11 @@ class PostList extends Component
             ->with(['author', 'category', 'tags'])
             ->withCount(['likes', 'comments' => fn($q) => $q->approved()]);
 
+        // /ru and /uz list only the posts that have a published translation.
+        if (\App\Support\I18n::active()) {
+            $query->whereIn('posts.id', array_keys(\App\Support\I18n::meta(app()->getLocale())) ?: [0]);
+        }
+
         // Search
         if ($this->search) {
             $query->where(function ($q) {

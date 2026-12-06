@@ -28,6 +28,7 @@
     @endif
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script>window.NGB_LANG_PREFIX = @json(\App\Support\I18n::prefix());</script>
 
     <!-- Set CSRF token for AJAX requests -->
     <script>
@@ -181,12 +182,19 @@
         $pageKeywords = trim($__decode($__env->yieldContent('keywords', setting('default_meta_keywords', 'NextGenBeing, AI workflows, startup playbooks'))));
         $pageAuthor = trim($__decode($__env->yieldContent('author', setting('company_name', $siteName))));
         $pageType = trim($__env->yieldContent('og_type', 'website'));
-        $robots = trim($__env->yieldContent('robots', 'index, follow'));
+        $robots = trim($__env->yieldContent('robots', \App\Support\I18n::defaultRobots(request()->getPathInfo())));
         $shareImage = $__env->yieldContent('share_image', setting('default_meta_image', setting('site_logo', asset('uploads/logo.png'))));
         $canonical = $__env->yieldContent('canonical', url()->current());
         $locale = trim($__env->yieldContent('html_lang', str_replace('_', '-', app()->getLocale())));
         // og:locale wants language_TERRITORY; Uzbek pages (lang="uz") are uz_UZ.
-        $ogLocale = $locale === 'uz' ? 'uz_UZ' : str_replace('-', '_', $locale);
+        $ogLocale = config('i18n.locales.' . app()->getLocale() . '.og', str_replace('-', '_', $locale));
+        // hreflang alternates + language switcher (task #837). Posts only list
+        // the languages they are actually translated into.
+        $__i18nPost = (request()->route()?->getName() === 'posts.show' && isset($post) && $post instanceof \App\Models\Post) ? $post : null;
+        $__i18nPath = request()->getPathInfo();
+        $hreflangAlternates = \App\Support\I18n::alternates($__i18nPath, $__i18nPost);
+        $i18nSwitch = \App\Support\I18n::switchUrls($__i18nPath, (string) request()->getQueryString(), $__i18nPost);
+        $__i18nLocale = app()->getLocale();
         $twitterHandle = ltrim((string) setting('social_twitter_handle'), '@');
         $socialLinks = setting('social_links', []);
         $sameAs = [];
@@ -262,6 +270,17 @@
     <meta name="author" content="{{ $pageAuthor }}">
     <meta name="robots" content="{{ $robots }}">
     <link rel="canonical" href="{{ $canonical }}">
+    @foreach ($hreflangAlternates as $__l => $__u)
+        <link rel="alternate" hreflang="{{ config('i18n.locales.' . $__l . '.hreflang', $__l) }}" href="{{ $__u }}">
+    @endforeach
+    @if (! empty($hreflangAlternates))
+        <link rel="alternate" hreflang="x-default" href="{{ $hreflangAlternates[config('i18n.default')] }}">
+        @foreach ($hreflangAlternates as $__l => $__u)
+            @if ($__l !== $__i18nLocale)
+                <meta property="og:locale:alternate" content="{{ config('i18n.locales.' . $__l . '.og') }}">
+            @endif
+        @endforeach
+    @endif
     @if ($rssUrl)
         <link rel="alternate" type="application/rss+xml" title="{{ $siteName }} RSS Feed" href="{{ $rssUrl }}">
     @endif
@@ -337,21 +356,21 @@
                             <!-- Articles -->
                             <a href="{{ route('posts.index') }}"
                                 class="inline-flex items-center px-3 py-2 text-sm font-semibold text-gray-700 transition-colors border-b-2 border-transparent dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600">
-                                Articles
+                                {{ __('Articles') }}
                             </a>
 
 
                             <!-- Marketplace -->
                             <a href="{{ route('marketplace.index') }}"
                                 class="inline-flex items-center px-3 py-2 text-sm font-semibold text-gray-700 transition-colors border-b-2 border-transparent dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600">
-                                Marketplace
+                                {{ __('Marketplace') }}
                             </a>
 
                             <!-- Topics -->
                             <div class="relative" x-data="{ open: false }">
                                 <button @click="open = !open"
                                     class="inline-flex items-center px-3 py-2 text-sm font-semibold text-gray-700 transition-colors border-b-2 border-transparent dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600">
-                                    Topics
+                                    {{ __('Topics') }}
                                     <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M19 9l-7 7-7-7"></path>
@@ -360,7 +379,7 @@
                                 <div x-show="open" @click.outside="open = false" x-transition
                                     class="absolute left-0 z-50 w-56 py-2 mt-1 bg-white rounded-lg shadow-xl dark:bg-gray-800 border border-gray-300 dark:border-gray-700">
                                     <div class="px-3 py-2 border-b border-gray-300 dark:border-gray-700">
-                                        <p class="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">Browse Topics</p>
+                                        <p class="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">{{ __('Browse Topics') }}</p>
                                     </div>
                                     @foreach ($navCategories as $category)
                                         <a href="{{ route('categories.show', $category->slug) }}"
@@ -374,26 +393,26 @@
                             <!-- Tutorials -->
                             <a href="{{ route('tutorials.index') }}"
                                 class="inline-flex items-center px-3 py-2 text-sm font-semibold text-gray-700 transition-colors border-b-2 border-transparent dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600">
-                                Tutorials
+                                {{ __('Tutorials') }}
                             </a>
 
                             <!-- Authors -->
                             <a href="{{ route('authors.index') }}"
                                 class="inline-flex items-center px-3 py-2 text-sm font-semibold text-gray-700 transition-colors border-b-2 border-transparent dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600">
-                                Authors
+                                {{ __('Authors') }}
                             </a>
 
                             <!-- Paths -->
                             <a href="{{ route('learning-paths.index') }}"
                                 class="inline-flex items-center px-3 py-2 text-sm font-semibold text-gray-700 transition-colors border-b-2 border-transparent dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600">
-                                Paths
+                                {{ __('Paths') }}
                             </a>
 
                             <!-- Pricing -->
                             @if (setting('enable_subscriptions'))
                                 <a href="{{ route('subscription.plans') }}"
                                     class="inline-flex items-center px-3 py-2 text-sm font-semibold text-gray-700 transition-colors border-b-2 border-transparent dark:text-gray-200 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-600">
-                                    Pricing
+                                    {{ __('Pricing') }}
                                 </a>
                             @endif
 
@@ -403,7 +422,7 @@
                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                                 </svg>
-                                Write
+                                {{ __('Write') }}
                             </a>
                         </div>
                     </div>
@@ -412,7 +431,7 @@
                     <div class="flex items-center space-x-2 sm:space-x-4">
                         <!-- Search - Enhanced -->
                         <div class="relative hidden md:block" x-data="searchModal()">
-                            <button @click="open" class="p-2 text-gray-500 transition-colors hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400" title="Search articles">
+                            <button @click="open" class="p-2 text-gray-500 transition-colors hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400" title="{{ __('Search articles') }}">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                                 </svg>
@@ -432,7 +451,7 @@
                                                 </svg>
                                                 <input x-ref="searchField"
                                                     type="text"
-                                                    placeholder="Search articles, tutorials, bloggers..."
+                                                    placeholder="{{ __('Search articles, tutorials, bloggers...') }}"
                                                     x-model="searchQuery"
                                                     @input.debounce.300="performSearch()"
                                                     class="flex-1 text-lg text-gray-900 placeholder-gray-500 bg-transparent border-0 dark:text-white focus:ring-0"
@@ -450,10 +469,10 @@
                                             <!-- Posts Section -->
                                             <div x-show="results.posts.length > 0" class="border-b border-gray-200 dark:border-gray-700">
                                                 <div class="px-4 py-3 bg-gray-50 dark:bg-gray-800">
-                                                    <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">Articles</h3>
+                                                    <h3 class="text-xs font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400">{{ __('Articles') }}</h3>
                                                 </div>
                                                 <template x-for="post in results.posts">
-                                                    <a :href="`/posts/${post.slug}`" @click="close()" class="flex gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors border-b border-gray-100 dark:border-gray-800 last:border-0">
+                                                    <a :href="`${window.NGB_LANG_PREFIX || ''}/posts/${post.slug}`" @click="close()" class="flex gap-3 px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors border-b border-gray-100 dark:border-gray-800 last:border-0">
                                                         <img x-show="post.featured_image" :src="post.featured_image" :alt="post.title" class="w-12 h-12 rounded object-cover flex-shrink-0">
                                                         <div class="flex-1 min-w-0">
                                                             <h4 class="text-sm font-semibold text-gray-900 dark:text-white line-clamp-1" x-text="post.title"></h4>
@@ -519,6 +538,9 @@
                             </template>
                         </div>
 
+                        <!-- Language switcher (task #837) -->
+                        <div class="hidden md:block"><x-lang-switcher :items="$i18nSwitch" /></div>
+
                         <!-- Dark Mode Toggle -->
                         <button @click="toggle()" aria-label="Toggle dark mode" class="p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
                             <svg x-show="!darkMode" x-cloak class="w-5 h-5" fill="none" stroke="currentColor"
@@ -550,31 +572,31 @@
                                 <div x-show="open" @click.outside="open = false" x-transition
                                     class="absolute right-0 z-50 w-48 py-1 mt-2 bg-white rounded-md shadow-lg dark:bg-gray-800 border border-gray-300 dark:border-gray-700">
                                     <a href="{{ route('dashboard') }}"
-                                        class="block px-4 py-3 text-sm text-gray-900 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">Dashboard</a>
+                                        class="block px-4 py-3 text-sm text-gray-900 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">{{ __('Dashboard') }}</a>
                                     @if (auth()->user()->hasAnyRole(['admin', 'content_manager', 'blogger']))
                                         <a href="{{ route('posts.create') }}"
-                                            class="block px-4 py-3 text-sm text-gray-900 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">Write Article</a>
+                                            class="block px-4 py-3 text-sm text-gray-900 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">{{ __('Write Article') }}</a>
                                     @endif
                                     @if (auth()->user()->hasAnyRole(['admin', 'content_manager']))
                                         <a href="/admin"
                                             class="block px-4 py-3 text-sm text-gray-900 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">Admin Panel</a>
                                     @endif
                                     <a href="{{ route('dashboard.settings') }}"
-                                        class="block px-4 py-3 text-sm text-gray-900 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">Settings</a>
+                                        class="block px-4 py-3 text-sm text-gray-900 dark:text-gray-200 hover:bg-blue-100 dark:hover:bg-gray-700 hover:text-blue-700 dark:hover:text-blue-300 transition-colors">{{ __('Settings') }}</a>
                                     <hr class="my-1 border-gray-300 dark:border-gray-700">
                                     <form method="POST" action="{{ route('logout') }}">
                                         @csrf
                                         <button type="submit"
-                                            class="block w-full px-4 py-3 text-sm text-left text-gray-900 dark:text-gray-200 hover:bg-red-100 dark:hover:bg-gray-700 hover:text-red-700 dark:hover:text-red-300 transition-colors">Sign out</button>
+                                            class="block w-full px-4 py-3 text-sm text-left text-gray-900 dark:text-gray-200 hover:bg-red-100 dark:hover:bg-gray-700 hover:text-red-700 dark:hover:text-red-300 transition-colors">{{ __('Sign out') }}</button>
                                     </form>
                                 </div>
                             </div>
                         @else
                             <div class="flex items-center space-x-2 sm:space-x-3">
                                 <a href="{{ route('login') }}"
-                                    class="hidden sm:inline-block px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Sign in</a>
+                                    class="hidden sm:inline-block px-3 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">{{ __('Sign in') }}</a>
                                 <a href="{{ route('register') }}"
-                                    class="px-4 py-2 text-sm font-semibold text-white transition-all bg-blue-600 rounded-lg hover:bg-blue-700 hover:shadow-lg">Get Started</a>
+                                    class="px-4 py-2 text-sm font-semibold text-white transition-all bg-blue-600 rounded-lg hover:bg-blue-700 hover:shadow-lg">{{ __('Get Started') }}</a>
                             </div>
                         @endauth
 
@@ -597,21 +619,22 @@
                 class="bg-white border-t border-gray-200 md:hidden dark:bg-gray-800 dark:border-gray-700"
                 style="display: none;">
                 <div class="pt-2 pb-3 space-y-1">
+                    <x-lang-switcher variant="mobile" :items="$i18nSwitch" />
                     @guest
                     <a href="{{ route('login') }}"
-                        class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">Sign in</a>
+                        class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">{{ __('Sign in') }}</a>
                     @endguest
                     <!-- Articles -->
                     <a href="{{ route('posts.index') }}"
-                        class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">Articles</a>
+                        class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">{{ __('Articles') }}</a>
 
                     <!-- Marketplace -->
                     <a href="{{ route('marketplace.index') }}"
-                        class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">Marketplace</a>
+                        class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">{{ __('Marketplace') }}</a>
 
                     <!-- Topics Section -->
                     <div class="border-t border-gray-200 dark:border-gray-700 mt-2 pt-2">
-                        <p class="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">Topics</p>
+                        <p class="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ __('Topics') }}</p>
                         @foreach ($navCategories->take(8) as $category)
                             <a href="{{ route('categories.show', $category->slug) }}"
                                 class="block py-2 pl-6 pr-4 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">{{ $category->name }}</a>
@@ -621,18 +644,18 @@
                     <!-- Tutorials -->
                     <div class="border-t border-gray-200 dark:border-gray-700 mt-2 pt-2">
                         <a href="{{ route('tutorials.index') }}"
-                            class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">Tutorials</a>
+                            class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">{{ __('Tutorials') }}</a>
                     </div>
 
 
                     <!-- Authors -->
                     <a href="{{ route('authors.index') }}"
-                            class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">Authors</a>
+                            class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">{{ __('Authors') }}</a>
 
                     <!-- Pricing -->
                     @if (setting('enable_subscriptions'))
                         <a href="{{ route('subscription.plans') }}"
-                            class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">Pricing</a>
+                            class="block py-2 pl-3 pr-4 text-base font-semibold text-gray-700 dark:text-gray-200 hover:bg-blue-50 dark:hover:bg-gray-700 hover:text-blue-600 dark:hover:text-blue-400">{{ __('Pricing') }}</a>
                     @endif
 
                     <!-- Write -->
@@ -642,7 +665,7 @@
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                             </svg>
-                            Write
+                            {{ __('Write') }}
                         </span>
                     </a>
                 </div>
@@ -751,25 +774,22 @@
                     <!-- Quick Links -->
                     <div>
                         <h3 class="mb-4 text-sm font-semibold tracking-wider text-gray-900 uppercase dark:text-white">
-                            Content</h3>
+                            {{ __('Content') }}</h3>
                         <ul class="space-y-3">
                             <li><a href="{{ route('posts.index') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">All
-                                    Articles</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('All Articles') }}</a></li>
                             <li><a href="{{ route('marketplace.index') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Marketplace</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Marketplace') }}</a></li>
                             <li><a href="{{ route('tutorials.index') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Tutorial
-                                    Series</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Tutorial Series') }}</a></li>
                             <li><a href="{{ route('authors.index') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Authors</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Authors') }}</a></li>
                             <li><a href="{{ route('learning-paths.index') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Learning Paths</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Learning Paths') }}</a></li>
                             <li><a href="{{ route('tutorial-collections.index') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Collections</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Collections') }}</a></li>
                             <li><a href="{{ route('about') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">About
-                                    Us</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('About Us') }}</a></li>
                             @foreach ($navCategories->take(2) as $category)
                                 <li><a href="{{ route('categories.show', $category->slug) }}"
                                         class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ $category->name }}</a>
@@ -781,38 +801,34 @@
                     <!-- Support -->
                     <div>
                         <h3 class="mb-4 text-sm font-semibold tracking-wider text-gray-900 uppercase dark:text-white">
-                            Support</h3>
+                            {{ __('Support') }}</h3>
                         <ul class="space-y-3">
                             <li><a href="{{ route('contact') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Contact Us</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Contact Us') }}</a></li>
                             @if (setting('enable_subscriptions'))
                                 <li><a href="{{ route('subscription.plans') }}"
-                                        class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Pricing</a>
+                                        class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Pricing') }}</a>
                                 </li>
                             @endif
                             @auth
                                 <li><a href="{{ route('subscription.manage') }}"
-                                        class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Manage
-                                        Subscription</a></li>
+                                        class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Manage Subscription') }}</a></li>
                             @endauth
                             <li><a href="{{ route('privacy') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Privacy
-                                    Policy</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Privacy Policy') }}</a></li>
                             <li><a href="{{ route('refund') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Refund
-                                    Policy</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Refund Policy') }}</a></li>
                             <li><a href="{{ route('terms') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Terms &amp; Conditions</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Terms & Conditions') }}</a></li>
                             <li><a href="{{ route('affiliate.disclosure') }}"
-                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Affiliate Disclosure</a></li>
+                                    class="text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">{{ __('Affiliate Disclosure') }}</a></li>
                         </ul>
                     </div>
                 </div>
 
                 <div class="pt-8 mt-8 border-t border-gray-200 dark:border-gray-700">
                     <p class="text-sm text-center text-gray-500 dark:text-gray-400">
-                        &copy; {{ date('Y') }} {{ setting('site_name') }}. All rights reserved. Built with Laravel &
-                        Filament.
+                        &copy; {{ date('Y') }} {{ setting('site_name') }}. {{ __('All rights reserved.') }}@if (app()->getLocale() === 'en') Built with Laravel &amp; Filament.@endif
                     </p>
                 </div>
             </div>

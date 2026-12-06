@@ -6,6 +6,7 @@ use App\Models\Post;
 use App\Models\Category;
 use App\Models\Tag;
 use App\Models\MarketplaceListing;
+use App\Support\I18n;
 use Illuminate\Support\Facades\Route;
 use Spatie\Sitemap\Sitemap;
 use Spatie\Sitemap\Tags\Url;
@@ -18,34 +19,17 @@ class SeoService
     {
         $sitemap = Sitemap::create();
 
-        // Add homepage
-        $sitemap->add(
-            Url::create(route('home'))
-                ->setLastModificationDate(now())
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
-                ->setPriority(1.0)
-        );
-
-        // Add posts index
-        $sitemap->add(
-            Url::create(route('posts.index'))
-                ->setLastModificationDate(now())
-                ->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY)
-                ->setPriority(0.9)
-        );
+        // Add homepage + posts index (each in every language, with hreflang alternates)
+        $this->addLocalizedUrls($sitemap, '/', null, now(), Url::CHANGE_FREQUENCY_DAILY, 1.0);
+        $this->addLocalizedUrls($sitemap, '/posts', null, now(), Url::CHANGE_FREQUENCY_DAILY, 0.9);
 
         // Add published posts (exclude noindex'd ones — they shouldn't be in the sitemap)
         Post::published()
             ->where('noindex', false)
-            ->select(['slug', 'updated_at'])
+            ->select(['id', 'slug', 'updated_at'])
             ->chunk(1000, function ($posts) use ($sitemap) {
                 foreach ($posts as $post) {
-                    $sitemap->add(
-                        Url::create(route('posts.show', $post->slug))
-                            ->setLastModificationDate($post->updated_at)
-                            ->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY)
-                            ->setPriority(0.8)
-                    );
+                    $this->addLocalizedUrls($sitemap, '/posts/' . $post->slug, $post, $post->updated_at, Url::CHANGE_FREQUENCY_WEEKLY, 0.8);
                 }
             });
 
@@ -99,6 +83,31 @@ class SeoService
 
         // Write sitemap
         $sitemap->writeToFile(public_path('sitemap.xml'));
+    }
+
+    /**
+     * One <url> per language variant, each carrying the full hreflang set
+     * (itself included) and x-default. Pages with one language: a plain url.
+     */
+    protected function addLocalizedUrls(Sitemap $sitemap, string $path, ?Post $post, $lastMod, string $freq, float $priority): void
+    {
+        $alternates = I18n::alternates($path, $post);
+        if (! $alternates) {
+            $sitemap->add(
+                Url::create(I18n::urlFor($path, I18n::default()))
+                    ->setLastModificationDate($lastMod)->setChangeFrequency($freq)->setPriority($priority)
+            );
+
+            return;
+        }
+        foreach ($alternates as $url) {
+            $tag = Url::create($url)->setLastModificationDate($lastMod)->setChangeFrequency($freq)->setPriority($priority);
+            foreach ($alternates as $locale => $altUrl) {
+                $tag->addAlternate($altUrl, config("i18n.locales.$locale.hreflang", $locale));
+            }
+            $tag->addAlternate($alternates[I18n::default()], 'x-default');
+            $sitemap->add($tag);
+        }
     }
 
     public function generateRssFeed(): string

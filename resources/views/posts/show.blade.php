@@ -4,7 +4,7 @@
 @section('description', $post->getSeoDescription())
 @section('keywords', $post->getSeoKeywords())
 @section('og_type', 'article')
-@section('html_lang', $post->base_language ?: 'en')
+@section('html_lang', app()->getLocale())
 
 @php
     $shareImage = $post->featured_image ? url($post->featured_image) : setting('default_meta_image', setting('site_logo', asset('uploads/logo.png')));

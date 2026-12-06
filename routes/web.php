@@ -25,9 +25,9 @@ Route::get('/about', function () {
     return view('pages.about');
 })->name('about');
 
-// The /uz section was removed on 2026-10-07 (the site is English-only;
-// its four posts were replaced by English ones). 301 keeps old links alive.
-Route::permanentRedirect('/uz', '/');
+// /ru and /uz are official translations (task #837, 2026-12-06): handled by
+// App\Http\Middleware\DetectLocale, which strips the prefix before routing.
+// (The old /uz section was removed 2026-10-07 and 301'd to /; that redirect is gone.)
 // Retired post URLs -> their replacements (config/redirects.php). Must be
 // registered before posts.show, which would otherwise 404 on them.
 foreach (config('redirects.posts', []) as $from => $to) {

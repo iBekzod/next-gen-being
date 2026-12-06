@@ -193,6 +193,31 @@ class Post extends Model implements HasMedia
         return $this->renderedCache = ['html' => $html, 'toc' => $toc];
     }
 
+    // --- /ru and /uz overlay (task #837) -----------------------------------
+    // While a localized page is served (I18n::active()), reading these three
+    // fields returns the published translation when one exists. Writes and
+    // getRawOriginal() are untouched, so saving a model never persists text
+    // in the wrong language.
+    public function getTitleAttribute($value)
+    {
+        return \App\Support\I18n::field($this, 'title') ?? $value;
+    }
+
+    public function getExcerptAttribute($value)
+    {
+        return \App\Support\I18n::field($this, 'excerpt') ?? $value;
+    }
+
+    public function getContentAttribute($value)
+    {
+        return \App\Support\I18n::field($this, 'content') ?? $value;
+    }
+
+    public function translations()
+    {
+        return $this->hasMany(PostTranslation::class);
+    }
+
     public function getRenderedContentAttribute(): string
     {
         return $this->renderContentInternal()['html'];
@@ -1106,12 +1131,14 @@ class Post extends Model implements HasMedia
      */
     public function getSeoTitle(): string
     {
-        return $this->seo_meta['meta_title'] ?? $this->title;
+        return \App\Support\I18n::field($this, 'meta_title')
+            ?? ($this->seo_meta['meta_title'] ?? $this->title);
     }
 
     public function getSeoDescription(): string
     {
-        return $this->seo_meta['description'] ?? $this->excerpt;
+        return \App\Support\I18n::field($this, 'meta_description')
+            ?? ($this->seo_meta['description'] ?? $this->excerpt);
     }
 
     public function getSeoKeywords(): string
