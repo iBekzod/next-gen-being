@@ -51,6 +51,19 @@ return Application::configure(basePath: dirname(__DIR__))
             \Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException::class,
             fn ($e) => new \Symfony\Component\HttpKernel\Exception\HttpException(419, $e->getMessage(), $e),
         );
+        // An array posted into a scalar-typed Livewire property (e.g. a bool
+        // toggle) is a tampered update: 400. Only the TypeError thrown by
+        // Livewire's own property assignment; other TypeErrors stay reported.
+        $exceptions->map(\TypeError::class, function (\TypeError $e) {
+            $fromUpdate = str_ends_with(
+                str_replace('\\', '/', $e->getFile()),
+                'livewire/src/Mechanisms/HandleComponents/HandleComponents.php',
+            ) && str_starts_with($e->getMessage(), 'Cannot assign array to property ');
+
+            return $fromUpdate
+                ? new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e)
+                : $e;
+        });
         $exceptions->reportable(function (\Throwable $e): void {
             app(\App\Services\Telemetry\ErrorReporter::class)->report($e);
         });

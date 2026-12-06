@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\NewsletterSubscribe;
 use App\Services\Telemetry\ErrorReporter;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Livewire\Component;
 use Livewire\Exceptions\MethodNotFoundException;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
 use Livewire\Livewire;
@@ -47,6 +48,37 @@ class LivewireProbeResponsesTest extends TestCase
         $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
     }
 
+    public function test_array_sent_to_typed_property_is_400_and_not_reported(): void
+    {
+        $this->withoutVite();
+
+        $handler = app(ExceptionHandler::class);
+        $caught = null;
+
+        try {
+            Livewire::test(BoolPropertyComponent::class)->set('flag', ['x']);
+        } catch (\TypeError $e) {
+            $caught = $e;
+        } finally {
+            // Livewire's test broker does not restore the handler when it throws.
+            app()->instance(ExceptionHandler::class, $handler);
+        }
+
+        $this->assertNotNull($caught);
+        $this->assertProbeIs400AndIgnored($caught);
+    }
+
+    public function test_other_type_errors_are_still_reported(): void
+    {
+        $handler = app(ExceptionHandler::class);
+        $e = new \TypeError('Cannot assign array to property App\\Foo::$bar of type bool');
+
+        $mapped = (fn () => $this->mapException($e))->call($handler);
+
+        $this->assertSame($e, $mapped);
+        $this->assertTrue(app(ErrorReporter::class)->shouldReport($mapped));
+    }
+
     private function assertProbeIs400AndIgnored(\Throwable $e): void
     {
         $handler = app(ExceptionHandler::class);
@@ -57,5 +89,15 @@ class LivewireProbeResponsesTest extends TestCase
         // What the handler actually reports is the mapped exception.
         $mapped = (fn () => $this->mapException($e))->call($handler);
         $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
+    }
+}
+
+class BoolPropertyComponent extends Component
+{
+    public bool $flag = false;
+
+    public function render()
+    {
+        return '<div></div>';
     }
 }
