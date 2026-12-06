@@ -24,7 +24,7 @@ class AdvancedSearch extends Component
     public int $maxViews = 0;
     public bool $isPremium = false;
     public bool $showFilters = false;
-    public int $perPage = 15;
+    protected int $perPage = 15;
 
     public array $availableFilters = [];
     public array $searchStats = [];
