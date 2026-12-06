@@ -22,6 +22,18 @@ class RelatedPosts
     /** Program slug this post sends readers to most often (live programs only), or null. */
     public function affiliateSlug(Post $post): ?string
     {
+        // Memoized per request (the view and the related-posts query both ask).
+        static $memo = [];
+        $key = $post->id . '|' . strlen((string) $post->content) . '|' . md5((string) json_encode(array_map(fn ($l) => $l['url'] ?? '', config('affiliate.links', []))));
+        if ($post->id && array_key_exists($key, $memo)) {
+            return $memo[$key];
+        }
+
+        return $post->id ? ($memo[$key] = $this->detectSlug($post)) : $this->detectSlug($post);
+    }
+
+    private function detectSlug(Post $post): ?string
+    {
         $content = (string) $post->content;
         if ($content === '' || ! str_contains($content, '/go/')) {
             return null;

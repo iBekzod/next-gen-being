@@ -24,7 +24,7 @@ class UnlinkGoLinksCommand extends Command
         $alt = implode('|', array_map(fn ($s) => preg_quote($s, '#'), $slugs));
         $count = 0;
         $out = preg_replace_callback(
-            '#\[([^\]]+)\]\(\s*(?:https?://[^/\s)]+)?/go/(?:' . $alt . ')(?![A-Za-z0-9_-])[^)\s]*\s*\)#',
+            '#(?<!!)\[([^\]]+)\]\(\s*(?:https?://[^/\s)]+)?/go/(?:' . $alt . ')(?![A-Za-z0-9_-])[^)\s]*\s*\)#',
             function ($m) use (&$count) {
                 $count++;
 
