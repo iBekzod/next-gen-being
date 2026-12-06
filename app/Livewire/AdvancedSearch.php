@@ -26,7 +26,6 @@ class AdvancedSearch extends Component
     public bool $showFilters = false;
     public int $perPage = 15;
 
-    public array $availableFilters = [];
     public array $searchStats = [];
 
     protected $queryString = [
@@ -38,7 +37,6 @@ class AdvancedSearch extends Component
 
     public function mount()
     {
-        $this->availableFilters = app(SearchService::class)->getAvailableFilters();
         $this->performSearch();
     }
 
@@ -137,7 +135,8 @@ class AdvancedSearch extends Component
     {
         return view('livewire.advanced-search', [
             'results' => $this->getResults(),
-            'availableFilters' => $this->availableFilters,
+            // Public holat emas: Livewire roundtrip'da kolleksiyalar massivga aylanadi
+            'availableFilters' => app(SearchService::class)->getAvailableFilters(),
             'activeFilters' => $this->getActiveFiltersCount(),
         ]);
     }
