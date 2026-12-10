@@ -51,6 +51,16 @@ return Application::configure(basePath: dirname(__DIR__))
             \Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException::class,
             fn ($e) => new \Symfony\Component\HttpKernel\Exception\HttpException(419, $e->getMessage(), $e),
         );
+        // Tampered Livewire update: a client sends an array for a typed
+        // scalar property (e.g. Filament mountedInfolistActionsComponent ?string).
+        // PHP raises a TypeError; it is a malformed request, so 400, not 500.
+        $exceptions->map(function (\TypeError $e) {
+            if (str_starts_with($e->getMessage(), 'Cannot assign ')
+                && str_contains($e->getTraceAsString(), 'HandleComponents')) {
+                return new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e);
+            }
+            return $e;
+        });
         $exceptions->reportable(function (\Throwable $e): void {
             app(\App\Services\Telemetry\ErrorReporter::class)->report($e);
         });
