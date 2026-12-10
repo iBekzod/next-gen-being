@@ -2,11 +2,13 @@
 
 namespace App\Livewire;
 
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 
 class SubscriptionPlans extends Component
 {
+    #[Locked]
     public array $plans = [
         'free' => [
             'name' => 'Free',
