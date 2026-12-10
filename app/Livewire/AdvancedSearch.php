@@ -17,7 +17,8 @@ class AdvancedSearch extends Component
     public string $contentType = '';
     public string $engagement = '';
     public string $readTime = '';
-    public string $sortBy = 'relevant';
+    // Turi ataylab yo'q: klient massiv yuborsa Livewire TypeError (500) beradi; normalizedSortBy() tozalaydi
+    public $sortBy = 'relevant';
     public string $dateFrom = '';
     public string $dateTo = '';
     public int $minViews = 0;
@@ -86,8 +87,14 @@ class AdvancedSearch extends Component
         $this->resetPage();
     }
 
+    protected function normalizedSortBy(): string
+    {
+        return is_string($this->sortBy) && $this->sortBy !== '' ? $this->sortBy : 'relevant';
+    }
+
     public function updatedSortBy()
     {
+        $this->sortBy = $this->normalizedSortBy();
         $this->resetPage();
     }
 
@@ -123,7 +130,7 @@ class AdvancedSearch extends Component
             'content_type' => $this->contentType ?: null,
             'engagement' => $this->engagement ?: null,
             'read_time' => $this->readTime ?: null,
-            'sort_by' => $this->sortBy,
+            'sort_by' => $this->normalizedSortBy(),
             'date_from' => $this->dateFrom ?: null,
             'date_to' => $this->dateTo ?: null,
             'min_views' => $this->minViews ?: null,
