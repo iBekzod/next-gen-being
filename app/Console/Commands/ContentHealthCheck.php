@@ -23,7 +23,9 @@ use Illuminate\Support\Facades\Mail;
  */
 class ContentHealthCheck extends Command
 {
-    protected $signature = 'content:health-check {--dry-run : Faqat hisobot, xat yuborilmaydi}';
+    protected $signature = 'content:health-check
+        {--dry-run : Faqat hisobot, xat yuborilmaydi}
+        {--report : Muammoni sababi bilan xato hisobotiga yozadi va 0 bilan tugaydi (jadval uchun)}';
     protected $description = 'Kontent quvuri sog\'ligini tekshiradi va jimlikni aniqlaydi';
 
     private const MIN_PUBLISHABLE_BACKLOG = 3;
@@ -187,6 +189,22 @@ class ContentHealthCheck extends Command
 
         if (! $this->option('dry-run')) {
             $this->notify($problems);
+        }
+
+        // Jadvalda exit 1 ni scheduler sababsiz "failed with exit code [1]"
+        // istisnosiga aylantiradi. Shuning uchun sababni o'zimiz yuboramiz.
+        // Kalitlar matn boshida: barmoq izi muammo turiga qarab guruhlanadi.
+        if ($this->option('report') && ! $this->option('dry-run')) {
+            $details = [];
+            foreach ($problems as $key => $detail) {
+                $details[] = "{$key}: {$detail}";
+            }
+
+            report(new \RuntimeException(
+                'Kontent quvuri: ' . implode(', ', array_keys($problems)) . ' | ' . implode(' | ', $details)
+            ));
+
+            return self::SUCCESS;
         }
 
         return self::FAILURE;

@@ -384,7 +384,7 @@ Schedule::command('cache:prewarm', ['--limit=10'])
     ->runInBackground();
 
 // Kontent quvuri salomatligi — 2026-08 dagi to'rt haftalik jimlik takrorlanmasligi uchun.
-Schedule::command('content:health-check')
+Schedule::command('content:health-check --report')
     ->dailyAt('19:00')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();

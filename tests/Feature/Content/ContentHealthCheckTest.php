@@ -44,6 +44,21 @@ class ContentHealthCheckTest extends TestCase
             ->assertExitCode(1);
     }
 
+    // Jadvaldagi ishga tushirish: topilma xato hisobotiga sababi bilan boradi,
+    // exit 1 esa scheduler'ning sababsiz "failed with exit code [1]" xatosini bermasin.
+    public function test_report_rejimi_sababni_hisobotga_yozadi(): void
+    {
+        \Illuminate\Support\Facades\Exceptions::fake();
+
+        $this->artisan('content:health-check --report')
+            ->expectsOutputToContain('no_active_sources')
+            ->assertExitCode(0);
+
+        \Illuminate\Support\Facades\Exceptions::assertReported(
+            fn (\RuntimeException $e) => str_contains($e->getMessage(), 'no_active_sources')
+        );
+    }
+
     public function test_nashrga_tayyor_draft_yoqligi_ogohlantiradi(): void
     {
         Post::factory()->create([
