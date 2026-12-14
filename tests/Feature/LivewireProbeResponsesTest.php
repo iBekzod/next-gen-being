@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\NewsletterSubscribe;
 use App\Services\Telemetry\ErrorReporter;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Livewire\Component;
 use Livewire\Exceptions\MethodNotFoundException;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
 use Livewire\Livewire;
@@ -34,6 +35,28 @@ class LivewireProbeResponsesTest extends TestCase
         $this->assertProbeIs400AndIgnored(new MethodNotFoundException('_xNonExist'));
     }
 
+    public function test_array_into_string_property_is_400_and_not_reported(): void
+    {
+        $this->withoutVite();
+
+        try {
+            Livewire::test(StringPropertyProbe::class)->set('readTime', ['short']);
+            $this->fail('Expected a TypeError');
+        } catch (\TypeError $e) {
+            $this->assertProbeIs400AndIgnored($e);
+        }
+    }
+
+    public function test_type_error_in_app_code_is_still_reported(): void
+    {
+        $handler = app(ExceptionHandler::class);
+        $e = new \TypeError('Cannot assign array to property App\Foo::$bar of type string');
+
+        $mapped = (fn () => $this->mapException($e))->call($handler);
+
+        $this->assertSame($e, $mapped);
+    }
+
     public function test_corrupt_snapshot_is_419_and_not_reported(): void
     {
         $this->withoutVite();
@@ -57,5 +80,15 @@ class LivewireProbeResponsesTest extends TestCase
         // What the handler actually reports is the mapped exception.
         $mapped = (fn () => $this->mapException($e))->call($handler);
         $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
+    }
+}
+
+class StringPropertyProbe extends Component
+{
+    public string $readTime = '';
+
+    public function render(): string
+    {
+        return '<div></div>';
     }
 }
