@@ -51,6 +51,18 @@ return Application::configure(basePath: dirname(__DIR__))
             \Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException::class,
             fn ($e) => new \Symfony\Component\HttpKernel\Exception\HttpException(419, $e->getMessage(), $e),
         );
+        // Wrong-type value in a Livewire update (e.g. an array posted to an int
+        // property): client input, so 400. Only TypeErrors raised while applying
+        // the update; TypeErrors from application code stay reported as 500.
+        $exceptions->map(\TypeError::class, function (\TypeError $e) {
+            $fromClientUpdate = str_starts_with($e->getMessage(), 'Cannot assign ')
+                && str_ends_with($e->getFile(), 'HandleComponents.php')
+                && in_array('updateProperty', array_column($e->getTrace(), 'function'), true);
+
+            return $fromClientUpdate
+                ? new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e)
+                : $e;
+        });
         $exceptions->reportable(function (\Throwable $e): void {
             app(\App\Services\Telemetry\ErrorReporter::class)->report($e);
         });

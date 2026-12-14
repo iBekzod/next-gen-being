@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Livewire\NewsletterSubscribe;
 use App\Services\Telemetry\ErrorReporter;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Livewire\Component;
 use Livewire\Exceptions\MethodNotFoundException;
 use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
 use Livewire\Livewire;
@@ -45,6 +46,37 @@ class LivewireProbeResponsesTest extends TestCase
 
         $mapped = (fn () => $this->mapException($e))->call($handler);
         $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
+    }
+
+    public function test_wrong_type_update_is_400_and_not_reported(): void
+    {
+        $this->withoutVite();
+
+        $component = new class extends Component {
+            public int $maxViews = 0;
+
+            public function render(): string
+            {
+                return '<div></div>';
+            }
+        };
+
+        try {
+            Livewire::test($component)->set('maxViews', []);
+            $this->fail('Expected a TypeError');
+        } catch (\TypeError $e) {
+            $this->assertProbeIs400AndIgnored($e);
+        }
+    }
+
+    public function test_type_error_from_application_code_is_not_remapped(): void
+    {
+        $e = new \TypeError('Cannot assign array to property Foo::$bar of type int');
+
+        $handler = app(ExceptionHandler::class);
+        $mapped = (fn () => $this->mapException($e))->call($handler);
+
+        $this->assertSame($e, $mapped);
     }
 
     private function assertProbeIs400AndIgnored(\Throwable $e): void
