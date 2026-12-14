@@ -34,6 +34,26 @@ class LivewireProbeResponsesTest extends TestCase
         $this->assertProbeIs400AndIgnored(new MethodNotFoundException('_xNonExist'));
     }
 
+    public function test_array_into_string_property_is_400_and_not_reported(): void
+    {
+        $this->withoutVite();
+
+        try {
+            Livewire::test(NewsletterSubscribe::class)->set('error', ['x']);
+            $this->fail('Expected a TypeError');
+        } catch (\TypeError $e) {
+            $this->assertProbeIs400AndIgnored($e);
+        }
+    }
+
+    public function test_unrelated_type_error_stays_500(): void
+    {
+        $handler = app(ExceptionHandler::class);
+        $e = new \TypeError('Cannot assign array to property Foo::$bar of type string');
+
+        $this->assertSame($e, (fn () => $this->mapException($e))->call($handler));
+    }
+
     public function test_corrupt_snapshot_is_419_and_not_reported(): void
     {
         $this->withoutVite();
