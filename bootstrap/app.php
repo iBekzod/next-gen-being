@@ -51,6 +51,16 @@ return Application::configure(basePath: dirname(__DIR__))
             \Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException::class,
             fn ($e) => new \Symfony\Component\HttpKernel\Exception\HttpException(419, $e->getMessage(), $e),
         );
+        // Wrong type posted for a typed public property (array into bool): the
+        // TypeError comes from Livewire's own assignment, so it is a malformed
+        // client request (400). TypeErrors from anywhere else stay 500.
+        $exceptions->map(
+            \TypeError::class,
+            fn (\TypeError $e) => str_starts_with($e->getMessage(), 'Cannot assign ')
+                && str_ends_with(str_replace('\\', '/', $e->getFile()), 'Mechanisms/HandleComponents/HandleComponents.php')
+                    ? new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e)
+                    : $e,
+        );
         $exceptions->reportable(function (\Throwable $e): void {
             app(\App\Services\Telemetry\ErrorReporter::class)->report($e);
         });
