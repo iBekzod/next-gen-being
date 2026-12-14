@@ -6,6 +6,7 @@ use App\Models\Comment;
 use App\Services\RecommendationService;
 use App\Services\Tutorial\TutorialProgressService;
 use Livewire\Component;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -15,6 +16,9 @@ class PostShow extends Component
     protected ?RecommendationService $recommendationService = null;
 
     public Post $post;
+
+    // No client code writes this; locked so tampered updates get 403, not a TypeError 500.
+    #[Locked]
     public bool $showComments = true;
 
     #[Validate('required|min:10|max:1000')]

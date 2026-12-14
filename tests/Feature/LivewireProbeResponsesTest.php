@@ -47,6 +47,13 @@ class LivewireProbeResponsesTest extends TestCase
         $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
     }
 
+    public function test_post_show_unused_comments_flag_is_locked(): void
+    {
+        $property = new \ReflectionProperty(\App\Livewire\PostShow::class, 'showComments');
+
+        $this->assertNotEmpty($property->getAttributes(\Livewire\Attributes\Locked::class));
+    }
+
     private function assertProbeIs400AndIgnored(\Throwable $e): void
     {
         $handler = app(ExceptionHandler::class);
