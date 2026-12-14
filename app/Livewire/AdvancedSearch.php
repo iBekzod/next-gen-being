@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Services\SearchService;
@@ -23,10 +24,17 @@ class AdvancedSearch extends Component
     public int $minViews = 0;
     public int $maxViews = 0;
     public bool $isPremium = false;
+
+    // Server-only state: the client changes showFilters through toggleFilters().
+    // Locked so a tampered update answers 403, not a TypeError 500.
+    #[Locked]
     public bool $showFilters = false;
+    #[Locked]
     public int $perPage = 15;
 
+    #[Locked]
     public array $availableFilters = [];
+    #[Locked]
     public array $searchStats = [];
 
     protected $queryString = [
