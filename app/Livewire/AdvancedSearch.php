@@ -42,6 +42,17 @@ class AdvancedSearch extends Component
         $this->performSearch();
     }
 
+    // A tampered request can post an array for a scalar property; answer 400
+    // instead of letting the typed assignment throw a TypeError (500).
+    public function updating($name, $value): void
+    {
+        if (is_array($value)
+            && property_exists($this, $name)
+            && (string) (new \ReflectionProperty($this, $name))->getType() !== 'array') {
+            abort(400);
+        }
+    }
+
     public function performSearch()
     {
         $this->resetPage();
