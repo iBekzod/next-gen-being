@@ -112,6 +112,10 @@ final class ErrorReporter
             }
         }
 
+        if (self::isLivewireArrayProbe($e)) {
+            return false;
+        }
+
         if ($e instanceof HttpExceptionInterface) {
             $status = $e->getStatusCode();
 
@@ -126,6 +130,21 @@ final class ErrorReporter
         }
 
         return true;
+    }
+
+    /**
+     * Soxta `livewire/update` so'rovi: skalyar xossaga massiv yuborilgan
+     * (masalan `dateFrom: []`). Faqat Livewire'ning o'z tayinlash joyidan
+     * chiqqan TypeError — ilova kodidagi shunday xato yashirilmaydi.
+     */
+    public static function isLivewireArrayProbe(Throwable $e): bool
+    {
+        return $e instanceof \TypeError
+            && str_ends_with(
+                str_replace('\\', '/', $e->getFile()),
+                'livewire/src/Mechanisms/HandleComponents/HandleComponents.php',
+            )
+            && preg_match('/^Cannot assign array to property \S+ of type \??(string|int|float|bool)$/', $e->getMessage()) === 1;
     }
 
     public function enabled(): bool
