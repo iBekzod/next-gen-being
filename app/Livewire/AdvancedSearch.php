@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\CoercesTextInput;
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Services\SearchService;
@@ -10,19 +11,25 @@ class AdvancedSearch extends Component
 {
     use WithPagination;
 
-    public string $query = '';
-    public array $selectedCategories = [];
-    public array $selectedTags = [];
-    public array $selectedAuthors = [];
-    public string $contentType = '';
-    public string $engagement = '';
-    public string $readTime = '';
-    public string $sortBy = 'relevant';
-    public string $dateFrom = '';
-    public string $dateTo = '';
-    public int $minViews = 0;
-    public int $maxViews = 0;
-    public bool $isPremium = false;
+    use CoercesTextInput;
+
+    // Filter inputs are untyped on purpose: a crafted Livewire request or query
+    // string can post arrays, and a typed property would throw a TypeError (500).
+    // normalizeFilters() coerces every value back to its expected type.
+    public $query = '';
+    public $selectedCategories = [];
+    public $selectedTags = [];
+    public $selectedAuthors = [];
+    public $contentType = '';
+    public $engagement = '';
+    public $readTime = '';
+    public $sortBy = 'relevant';
+    public $dateFrom = '';
+    public $dateTo = '';
+    public $minViews = 0;
+    public $maxViews = 0;
+    public $isPremium = false;
+
     public bool $showFilters = false;
     public int $perPage = 15;
 
@@ -36,8 +43,32 @@ class AdvancedSearch extends Component
         'sortBy' => ['except' => 'relevant'],
     ];
 
+    // Runs before the property-specific updated* hooks below.
+    public function updated(): void
+    {
+        $this->normalizeFilters();
+    }
+
+    private function normalizeFilters(): void
+    {
+        foreach (['query', 'contentType', 'engagement', 'readTime', 'dateFrom', 'dateTo'] as $name) {
+            $this->$name = self::toText($this->$name);
+        }
+
+        $this->sortBy = self::toText($this->sortBy, 'relevant');
+        $this->minViews = (int) self::toText($this->minViews);
+        $this->maxViews = (int) self::toText($this->maxViews);
+        $this->isPremium = (bool) self::toText($this->isPremium);
+
+        // Keys are kept: Livewire addresses checkbox array items by index.
+        foreach (['selectedCategories', 'selectedTags', 'selectedAuthors'] as $name) {
+            $this->$name = array_filter((array) $this->$name, 'is_scalar');
+        }
+    }
+
     public function mount()
     {
+        $this->normalizeFilters();
         $this->availableFilters = app(SearchService::class)->getAvailableFilters();
         $this->performSearch();
     }
