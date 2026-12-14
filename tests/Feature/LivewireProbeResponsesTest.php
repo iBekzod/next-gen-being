@@ -47,6 +47,39 @@ class LivewireProbeResponsesTest extends TestCase
         $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
     }
 
+    public function test_array_into_string_property_probe_is_400_and_not_reported(): void
+    {
+        $this->withoutVite();
+
+        $component = new class extends \Livewire\Component
+        {
+            public string $value = '';
+
+            public function render()
+            {
+                return '<div></div>';
+            }
+        };
+
+        try {
+            Livewire::test($component)->set('value', ['x']);
+            $this->fail('Expected a TypeError');
+        } catch (\TypeError $e) {
+            $this->assertProbeIs400AndIgnored($e);
+        }
+    }
+
+    public function test_type_error_from_application_code_is_still_reported(): void
+    {
+        $handler = app(ExceptionHandler::class);
+        $e = new \TypeError('Cannot assign array to property App\Livewire\AdvancedSearch::$engagement of type string');
+
+        $mapped = (fn () => $this->mapException($e))->call($handler);
+
+        $this->assertSame($e, $mapped);
+        $this->assertTrue(app(ErrorReporter::class)->shouldReport($mapped));
+    }
+
     private function assertProbeIs400AndIgnored(\Throwable $e): void
     {
         $handler = app(ExceptionHandler::class);
