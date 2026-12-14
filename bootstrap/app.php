@@ -51,6 +51,21 @@ return Application::configure(basePath: dirname(__DIR__))
             \Livewire\Mechanisms\HandleComponents\CorruptComponentPayloadException::class,
             fn ($e) => new \Symfony\Component\HttpKernel\Exception\HttpException(419, $e->getMessage(), $e),
         );
+        // Bot probes: a value of the wrong type sent for a typed component
+        // property (e.g. an array for Filament's ?string
+        // $mountedInfolistActionsInfolist). Only the TypeError raised while
+        // Livewire assigns the client's update is mapped to 400; every other
+        // TypeError stays a reported 500.
+        $exceptions->map(\TypeError::class, function (\TypeError $e) {
+            $frame = $e->getTrace()[0] ?? [];
+            $fromClientUpdate = str_starts_with($e->getMessage(), 'Cannot assign ')
+                && ($frame['class'] ?? null) === \Livewire\Mechanisms\HandleComponents\HandleComponents::class
+                && ($frame['function'] ?? null) === 'setComponentPropertyAwareOfTypes';
+
+            return $fromClientUpdate
+                ? new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e)
+                : $e;
+        });
         $exceptions->reportable(function (\Throwable $e): void {
             app(\App\Services\Telemetry\ErrorReporter::class)->report($e);
         });
