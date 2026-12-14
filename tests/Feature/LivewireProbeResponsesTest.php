@@ -47,6 +47,27 @@ class LivewireProbeResponsesTest extends TestCase
         $this->assertFalse(app(ErrorReporter::class)->shouldReport($mapped));
     }
 
+    public function test_array_sent_to_typed_property_is_400_and_not_reported(): void
+    {
+        $this->withoutVite();
+
+        try {
+            Livewire::test(NewsletterSubscribe::class)->set('error', ['x']);
+            $this->fail('Expected a TypeError');
+        } catch (\TypeError $e) {
+            $this->assertProbeIs400AndIgnored($e);
+        }
+    }
+
+    public function test_unrelated_type_error_is_still_reported(): void
+    {
+        $handler = app(ExceptionHandler::class);
+        $e = new \TypeError('Cannot assign array to property App\\Livewire\\AdvancedSearch::$dateTo of type string');
+
+        // Same message, but thrown from our own code rather than by Livewire's update step.
+        $this->assertSame($e, (fn () => $this->mapException($e))->call($handler));
+    }
+
     private function assertProbeIs400AndIgnored(\Throwable $e): void
     {
         $handler = app(ExceptionHandler::class);
