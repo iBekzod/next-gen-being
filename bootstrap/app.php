@@ -45,6 +45,16 @@ return Application::configure(basePath: dirname(__DIR__))
                 fn ($e) => new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e),
             );
         }
+        // Bot probes: an array posted into a scalar Livewire property (query[]=x).
+        // Only the TypeError raised by Livewire's own property update counts;
+        // any other TypeError is a real bug and stays a reported 500.
+        $exceptions->map(
+            \TypeError::class,
+            fn (\TypeError $e) => str_starts_with($e->getMessage(), 'Cannot assign array to property App\\Livewire\\')
+                && basename($e->getFile()) === 'HandleComponents.php'
+                    ? new \Symfony\Component\HttpKernel\Exception\BadRequestHttpException($e->getMessage(), $e)
+                    : $e,
+        );
         // Snapshot checksum mismatch (tampered request, or a tab left open
         // across an APP_KEY change): 419 makes Livewire offer a page refresh.
         $exceptions->map(
