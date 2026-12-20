@@ -5,6 +5,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 use LemonSqueezy\Laravel\Billable;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -13,7 +14,7 @@ use Filament\Panel;
 
 class User extends Authenticatable implements HasMedia, FilamentUser
 {
-    use HasFactory, Notifiable, Billable, InteractsWithMedia;
+    use HasFactory, Notifiable, Billable, InteractsWithMedia, HasApiTokens;
 
     protected $fillable = [
         'name', 'slug', 'email', 'password', 'avatar', 'bio', 'website',
