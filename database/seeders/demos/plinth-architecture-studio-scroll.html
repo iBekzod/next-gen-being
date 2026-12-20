@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plinth - Architecture and Furniture Studio (line-drawing scroll website)</title>
+<meta name="description" content="Plinth is a fictional architecture and furniture studio. A building elevation draws itself and fills with material colour as you scroll, a pinned project reel swaps plans and sections, and a catalogue draws each chair.">
+<meta property="og:title" content="Plinth - Architecture and Furniture Studio">
+<meta property="og:description" content="Pure SVG line drawings that build up on scroll: elevation, plans, furniture, materials.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3eee1;--bone:#e8e1d0;--ink:#15130f;--clay:#b5462a;--stone:#cfc6b0;--oak:#c49a62;--sage:#aab3a6;
+  --sans:'Archivo','Helvetica Neue',Arial,sans-serif;--mono:'Fragment Mono','Courier New',monospace;--gut:clamp(18px,4vw,64px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+.mono,.cap{font:400 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.cap{opacity:.7}
+/* nav */
+nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px var(--gut);background:var(--paper);border-bottom:1px solid var(--ink)}
+.logo{font:800 20px/1 var(--sans);font-stretch:125%;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:14px;height:14px;background:var(--clay);display:block}
+nav ul{display:flex;gap:28px;list-style:none}
+nav a.l{text-decoration:none}nav a.l:hover{color:var(--clay)}
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--clay);transform:scaleX(0);transform-origin:0 0;z-index:60}
+/* shared svg */
+svg{display:block;max-width:100%}
+figure{margin:0}
+.dr{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:miter}
+.wl{stroke-width:3.2}.th{stroke-width:.9}.ac{stroke:var(--clay)}
+.tx{font:400 11px var(--mono);fill:var(--ink);letter-spacing:.05em}
+.c-stone{fill:var(--stone)}.c-clay{fill:var(--clay)}.c-oak{fill:var(--oak)}.c-sage{fill:var(--sage)}.c-ink{fill:var(--ink)}.c-bone{fill:var(--bone)}
+.fl{stroke:none}
+.anim .dr{stroke-dasharray:1;stroke-dashoffset:1}
+/* hero */
+.hero{min-height:100vh;min-height:100svh;padding:110px var(--gut) 28px;display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px;grid-template-rows:1fr auto;border-bottom:1px solid var(--ink)}
+.hero h1{grid-column:1/9;align-self:center;font:800 clamp(46px,8.3vw,150px)/.88 var(--sans);font-stretch:100%;text-transform:uppercase;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;color:var(--clay)}
+.hl{display:block;overflow:hidden;padding-bottom:.04em}.hl span{display:block}
+.hfig{grid-column:9/13;grid-row:1;align-self:center;position:relative}
+.hfig svg{width:100%;height:auto;max-height:68vh}
+.hfig .cap{display:block;margin-top:8px;border-top:1px solid var(--ink);padding-top:6px}
+.hintro{grid-column:1/8;max-width:560px;margin-top:28px;font-size:18px}
+.hbar{grid-column:1/13;display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px;border-top:1px solid var(--ink);padding-top:12px;margin-top:26px;align-items:start}
+.hbar span:nth-child(1){grid-column:1/4}.hbar span:nth-child(2){grid-column:4/7}.hbar span:nth-child(3){grid-column:7/10}.hbar span:nth-child(4){grid-column:10/13;text-align:right}
+.hero>div.hcopy{grid-column:1/9;grid-row:1;align-self:center}
+.hero>div.hcopy h1{grid-column:auto}
+/* manifesto */
+.mf{padding:clamp(90px,14vw,200px) var(--gut);display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px;background:var(--bone);border-bottom:1px solid var(--ink)}
+.mf .cap{grid-column:1/4;padding-top:10px}
+.mf p.big{grid-column:4/13;font:700 clamp(26px,4.2vw,66px)/1.05 var(--sans);font-stretch:90%;letter-spacing:-.025em}
+.mf .w{opacity:1}.anim .mf .w{opacity:.16}
+.idx{grid-column:1/13;margin-top:clamp(60px,9vw,130px);list-style:none;border-top:1px solid var(--ink)}
+.idx li{display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px;padding:22px 0;border-bottom:1px solid var(--ink);align-items:baseline;transition:padding .3s}
+.idx li:hover{padding-left:14px;background:linear-gradient(90deg,rgba(181,70,42,.1),transparent)}
+.idx b{grid-column:1/3;font:400 12px var(--mono);color:var(--clay)}
+.idx h3{grid-column:3/8;font:800 clamp(28px,3.5vw,52px)/1 var(--sans);font-stretch:110%;text-transform:uppercase;letter-spacing:-.03em}
+.idx p{grid-column:8/13;max-width:420px}
+/* scene 1: elevation */
+.scene{background:var(--paper);border-bottom:1px solid var(--ink);padding:90px var(--gut) 40px;display:grid;grid-template-columns:3fr 9fr;column-gap:28px;align-items:center}
+.anim .scene{height:100vh;height:100svh;padding-bottom:30px;overflow:hidden}
+.scene h2,.cat h2,.mat h2{font:800 clamp(30px,4vw,58px)/.95 var(--sans);font-stretch:100%;text-transform:uppercase;letter-spacing:-.03em;margin:10px 0 24px}
+.steps{list-style:none;border-top:1px solid var(--ink)}
+.steps li{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--ink);opacity:.35;transition:opacity .3s,color .3s}
+.steps li.on{opacity:1;color:var(--clay)}
+.steps li b{font:400 12px var(--mono);padding-top:3px}
+.steps li span{font-weight:600}
+.steps li small{display:block;font-weight:400;font-size:14px;color:var(--ink);opacity:.8}
+.pct{margin-top:18px;display:flex;align-items:baseline;gap:10px}.pct b{font:800 54px/1 var(--sans);font-stretch:110%;letter-spacing:-.04em}
+#elev{width:100%;height:auto;max-height:76vh;border:1px solid var(--ink);background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(21,19,15,.07) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(21,19,15,.07) 39px 40px)}
+/* work */
+.work{background:var(--ink);color:var(--paper);position:relative}
+.work .dr{stroke:var(--paper)}.work .tx{fill:var(--paper)}
+.work .c-ink{fill:var(--paper)}
+.work .c-stone{fill:#5a5547}.work .c-bone{fill:#2b2822}
+.proj{display:grid;grid-template-columns:5fr 7fr;column-gap:40px;padding:110px var(--gut) 60px;align-items:center;border-bottom:1px solid rgba(243,238,225,.25)}
+.anim .work{height:100vh;height:100svh;overflow:hidden}
+.anim .proj{position:absolute;inset:0;border:0;visibility:hidden}
+.anim .proj:first-of-type{visibility:visible}
+.proj .no{font:800 clamp(80px,13vw,220px)/.8 var(--sans);font-stretch:62%;color:var(--clay);letter-spacing:-.03em;display:block;margin-bottom:12px}
+.proj h3{font:800 clamp(32px,4.6vw,78px)/.92 var(--sans);font-stretch:100%;text-transform:uppercase;letter-spacing:-.035em}
+.pt{display:block;overflow:hidden;padding-bottom:.05em}.pt span{display:block}
+.pm{list-style:none;margin:22px 0 14px;border-top:1px solid rgba(243,238,225,.4);max-width:430px}
+.pm li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(243,238,225,.25)}
+.proj p.d{max-width:430px;opacity:.82;font-size:16px}
+.pfig{border:1px solid rgba(243,238,225,.4);background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(243,238,225,.06) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(243,238,225,.06) 39px 40px)}
+.pfig svg{width:100%;height:auto;max-height:70vh}
+.pfig .cap{display:block;padding:8px 12px;border-top:1px solid rgba(243,238,225,.4)}
+.ticks{position:absolute;right:var(--gut);top:78px;display:flex;gap:6px;z-index:5;list-style:none}
+.ticks li{width:34px;height:4px;background:rgba(243,238,225,.3)}.ticks li.on{background:var(--clay)}
+.anim .ticks{display:flex}.ticks{display:none}
+/* catalogue */
+.cat{padding:clamp(80px,10vw,150px) var(--gut);display:grid;grid-template-columns:7fr 5fr;column-gap:48px;border-bottom:1px solid var(--ink)}
+.cat header{grid-column:1/3;display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:36px}
+.cat header p{max-width:360px}
+.rows{list-style:none;border-top:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:48px 1fr auto;gap:14px;align-items:baseline;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ink);padding:22px 0;color:inherit;font:inherit;cursor:pointer;transition:padding .3s,background .3s}
+.row b{font:400 12px var(--mono)}
+.row h3{font:800 clamp(26px,3.4vw,48px)/1 var(--sans);font-stretch:105%;text-transform:uppercase;letter-spacing:-.03em}
+.row small{display:block;font:400 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;opacity:.7;margin-top:6px}
+.row .dm{font:400 12px var(--mono);text-align:right;opacity:.7}
+.row.on{padding-left:16px;background:var(--ink);color:var(--paper)}.row.on b{color:var(--clay)}
+.view{position:sticky;top:96px;align-self:start;height:min(66vh,540px);border:1px solid var(--ink);background:var(--bone)}
+.view svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s}.view svg.on{opacity:1}
+.view .cap{position:absolute;left:12px;bottom:10px;z-index:2}
+.cat .rail{grid-column:1/2}
+/* materials */
+.mat{padding:clamp(80px,10vw,150px) 0 0;background:var(--bone);border-bottom:1px solid var(--ink)}
+.mat .hd{padding:0 var(--gut);display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:36px}
+.mat .hd p{max-width:380px}
+.strip{display:flex;height:min(64vh,560px);border-top:1px solid var(--ink)}
+.sw{flex:1;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:16px;border-right:1px solid var(--ink);transition:flex .5s cubic-bezier(.2,.8,.2,1);transform-origin:50% 100%;overflow:hidden;cursor:default}
+.sw:last-child{border-right:0}.sw:hover,.sw:focus-visible{flex:2.6}
+.sw h3{font:800 clamp(18px,1.7vw,28px)/1 var(--sans);font-stretch:100%;text-transform:uppercase;letter-spacing:-.02em;margin-bottom:6px}
+.sw p{font-size:14px;line-height:1.35;max-width:220px;opacity:0;transition:opacity .4s}.sw:hover p,.sw:focus-visible p{opacity:1}
+.sw.dk{color:var(--paper)}
+.sw .cap{opacity:.85}
+/* contact */
+.contact{background:var(--ink);color:var(--paper);padding:clamp(80px,11vw,170px) var(--gut) 30px;display:grid;grid-template-columns:repeat(12,1fr);column-gap:20px}
+.contact h2{grid-column:1/11;font:800 clamp(38px,7.2vw,128px)/.88 var(--sans);font-stretch:100%;text-transform:uppercase;letter-spacing:-.035em}
+.contact h2 em{font-style:normal;color:var(--clay)}
+form{grid-column:1/8;margin-top:56px;display:flex;border:1px solid var(--paper)}
+form input{flex:1;min-width:0;background:transparent;border:0;color:var(--paper);font:400 18px var(--sans);padding:18px 18px}
+form input::placeholder{color:rgba(243,238,225,.55)}
+form button{background:var(--clay);color:var(--paper);border:0;padding:0 28px;font:400 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+form button:hover{background:var(--paper);color:var(--ink)}
+.note{grid-column:1/8;margin-top:12px;min-height:20px;opacity:.7}
+.addr{grid-column:9/13;grid-row:2/5;align-self:end;display:grid;gap:18px}
+.addr p{border-top:1px solid rgba(243,238,225,.4);padding-top:8px}
+footer{grid-column:1/13;margin-top:90px;border-top:1px solid rgba(243,238,225,.4);padding-top:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.rv{opacity:1}.anim .rv{opacity:0;transform:translateY(26px)}
+@media(max-width:860px){
+  body{font-size:16px}
+  nav ul li:not(:last-child){display:none}
+  .hero{display:block;padding-top:84px}
+  .hero h1{font-size:clamp(42px,13.4vw,80px);margin-top:10px}
+  .hfig{margin-top:8px;max-width:250px;margin-left:auto}.hfig svg{max-height:34vh}
+  .hintro{margin-top:20px;font-size:16px}
+  .hbar{display:flex;flex-wrap:wrap;gap:6px 18px}.hbar span:nth-child(4){display:none}
+  .mf{display:block}.mf .cap{display:block;margin-bottom:18px}.mf p.big{font-size:27px}
+  .idx li{display:block}.idx h3{margin:4px 0 8px;font-size:34px}
+  .scene{display:flex;flex-direction:column;align-items:stretch;padding-top:76px}
+  .anim .scene{padding-top:72px;justify-content:center}
+  .anim .steps li.on small{display:block;font-size:13px}
+  .scene h2{margin:6px 0 12px;font-size:30px}.steps{display:none}
+  .anim .steps{display:block}.anim .steps li:not(.on){display:none}.steps li small{display:none}.anim .steps li{padding:7px 0}
+  .pct{margin-top:10px}.pct b{font-size:34px}
+  #elev{margin-top:14px;max-height:none}
+  .anim .scene{height:100svh}
+  .proj{display:flex;flex-direction:column-reverse;justify-content:flex-end;padding-top:78px;gap:14px}
+  .anim .proj{justify-content:flex-end;gap:10px;padding-top:84px}
+  .proj .no{font-size:70px;margin-bottom:4px}.proj h3{font-size:30px}.pm{margin:10px 0 6px}.pm li{padding:4px 0;font-size:14px}.proj p.d{font-size:14px;line-height:1.35}
+  .pfig svg{max-height:32vh}
+  .anim .ticks{top:70px}
+  .cat{display:flex;flex-direction:column}.cat header{display:block;margin-bottom:22px;order:-2}.cat header p{margin-top:8px}
+  .view{top:58px;z-index:5;height:34vh;margin-bottom:6px;order:-1;align-self:stretch}
+  .row{grid-template-columns:34px 1fr;padding:16px 0}.row .dm{display:none}.row.on{padding-left:10px}
+  .mat .hd{display:block}.mat .hd p{margin-top:8px}
+  .strip{flex-direction:column;height:auto}.sw{flex:none;min-height:84px;flex-direction:row;align-items:center;border-right:0;border-bottom:1px solid var(--ink);padding:12px 16px}
+  .sw:hover,.sw:focus-visible{flex:none}.sw p{display:none}
+  .contact{display:block}form{margin-top:36px}.note{margin-top:10px}.addr{margin-top:46px}
+  .contact h2{font-size:clamp(36px,11.5vw,70px)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.row,.idx li{transition:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav aria-label="Main">
+  <a class="logo" href="#top"><i></i>Plinth</a>
+  <ul class="mono"><li><a class="l" href="#work">Work</a></li><li><a class="l" href="#catalogue">Catalogue</a></li><li><a class="l" href="#materials">Materials</a></li><li><a class="l" href="#contact">Contact</a></li></ul>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hcopy">
+    <h1 aria-label="Buildings, then the chairs inside them."><span class="hl"><span>Buildings,</span></span><span class="hl"><span>then the</span></span><span class="hl"><span><em>chairs</em> inside</span></span><span class="hl"><span>them.</span></span></h1>
+    <p class="hintro rv">Plinth is a six-person studio that designs houses, small public rooms and the furniture that goes in them. One drawing set, from the foundation to the lamp.</p>
+  </div>
+  <figure class="hfig">
+    <svg viewBox="0 0 480 520" role="img" aria-label="Line drawing of a stepped plinth rising to a tall wall with a doorway">
+      <path class="fl c-stone" d="M40 470V410H110V350H180V290H250V230H320V130H420V470Z"/>
+      <rect class="fl c-clay" x="345" y="210" width="50" height="120"/>
+      <path class="dr" d="M0 470H480"/>
+      <path class="dr wl" d="M40 470V410H110V350H180V290H250V230H320V130H420V470"/>
+      <rect class="dr" x="345" y="210" width="50" height="120"/>
+      <path class="dr th" d="M60 470L110 410M130 470L180 350M200 470L250 290M270 470L320 230M340 470L420 390M370 470L420 420"/>
+      <path class="dr th" d="M450 130V470M442 130H458M442 470H458"/>
+      <path class="dr th ac" d="M20 230H320M20 224V236"/>
+      <text class="tx" x="440" y="320" transform="rotate(-90 440 320)">3 400</text>
+      <text class="tx" x="20" y="218">+1.20</text>
+    </svg>
+    <span class="cap">Fig. 01 - Section through plinth and stair, 1:50</span>
+  </figure>
+  <div class="hbar mono"><span>01 Architecture</span><span>02 Interiors</span><span>03 Furniture</span><span>Scroll to draw</span></div>
+</header>
+
+<section class="mf" aria-labelledby="mf-h">
+  <p class="cap" id="mf-h">The practice</p>
+  <p class="big" id="mfText">We do not hand a building to someone else for its insides. The stair, the shelf, the bench in the hall and the lamp over it come from one set of drawings, checked against one set of materials.</p>
+  <ul class="idx">
+    <li class="rv"><b>01</b><h3>Architecture</h3><p>Houses, small public rooms and housing courts. Every junction is drawn at 1:5 before anyone orders brick.</p></li>
+    <li class="rv"><b>02</b><h3>Interiors</h3><p>Fit-outs where the wall, the shelf and the light are one drawing instead of three suppliers.</p></li>
+    <li class="rv"><b>03</b><h3>Furniture</h3><p>Chairs, tables and benches made in small batches in oak, blackened steel and stone.</p></li>
+  </ul>
+</section>
+
+<section class="scene" id="draw" aria-labelledby="sc-h">
+  <div>
+    <p class="cap">Method</p>
+    <h2 id="sc-h">Kiln House<br>South elevation</h2>
+    <ol class="steps" id="steps">
+      <li class="on"><b>01</b><span>Line<small>Ground, plinth, datum.</small></span></li>
+      <li><b>02</b><span>Mass<small>Brick, timber, stair tower.</small></span></li>
+      <li><b>03</b><span>Openings<small>Glazing, slats, door.</small></span></li>
+      <li><b>04</b><span>Material<small>Flat colour, as it will be built.</small></span></li>
+    </ol>
+    <div class="pct"><b id="pct">100</b><span class="cap">% drawn</span></div>
+  </div>
+  <svg id="elev" viewBox="0 0 900 540" role="img" aria-label="Building elevation: brick volume under a timber-slatted upper floor, with a stone stair tower">
+    <g id="fills">
+      <rect class="fl c-bone" x="0" y="450" width="900" height="40"/>
+      <rect class="fl c-stone" x="110" y="420" width="700" height="30"/>
+      <rect class="fl c-clay" x="150" y="210" width="420" height="210"/>
+      <rect class="fl c-stone" x="590" y="130" width="110" height="290"/>
+      <rect class="fl c-oak" x="250" y="100" width="330" height="110"/>
+      <rect class="fl c-sage" x="262" y="138" width="306" height="44"/>
+      <rect class="fl c-sage" x="190" y="270" width="70" height="110"/>
+      <rect class="fl c-sage" x="290" y="270" width="70" height="110"/>
+      <rect class="fl c-ink" x="420" y="300" width="90" height="120"/>
+      <rect class="fl c-ink" x="635" y="170" width="20" height="150"/>
+      <rect class="fl c-ink" x="236" y="86" width="358" height="14"/>
+      <rect class="fl c-ink" x="580" y="116" width="130" height="14"/>
+    </g>
+    <path class="dr wl g1" d="M10 450H890"/>
+    <rect class="dr g1" x="110" y="420" width="700" height="30"/>
+    <rect class="dr g2" x="150" y="210" width="420" height="210"/>
+    <rect class="dr g2" x="590" y="130" width="110" height="290"/>
+    <rect class="dr g2" x="250" y="100" width="330" height="110"/>
+    <rect class="dr g2" x="236" y="86" width="358" height="14"/>
+    <rect class="dr g2" x="580" y="116" width="130" height="14"/>
+    <rect class="dr g3" x="262" y="138" width="306" height="44"/>
+    <path class="dr th g3" id="slats" d=""/>
+    <rect class="dr g3" x="190" y="270" width="70" height="110"/>
+    <rect class="dr g3" x="290" y="270" width="70" height="110"/>
+    <rect class="dr g3" x="420" y="300" width="90" height="120"/>
+    <rect class="dr g3" x="635" y="170" width="20" height="150"/>
+    <path class="dr th g3" d="M150 245H570M150 280H190M360 280H570M150 315H190"/>
+    <path class="dr th ac g4" d="M150 490H700M150 482V498M700 482V498M410 482V498"/>
+    <path class="dr th g4" d="M30 450H110M60 210H150M60 100H236"/>
+    <g class="lab"><text class="tx" x="30" y="444">+0.00</text><text class="tx" x="60" y="204">+4.10</text><text class="tx" x="60" y="94">+7.40</text>
+    <text class="tx" x="258" y="510">5 500</text><text class="tx" x="500" y="510">2 900 tower</text></g>
+  </svg>
+</section>
+
+<section class="work" id="work" aria-label="Selected projects">
+  <ul class="ticks" id="ticks" aria-hidden="true"><li class="on"></li><li></li><li></li><li></li></ul>
+  <article class="proj">
+    <div><span class="no" aria-hidden="true">01</span><h3><span class="pt"><span>House on a</span></span><span class="pt"><span>Kiln Wall</span></span></h3>
+      <ul class="pm mono"><li><span>Type</span><span>Private house</span></li><li><span>Area</span><span>212 m2</span></li><li><span>Walls</span><span>Rammed earth, oak</span></li></ul>
+      <p class="d">A single-storey plan wrapped around a kiln wall that stores the day's heat. Bedrooms sit on the cool north edge; the long room opens to the yard.</p></div>
+    <figure class="pfig"><svg viewBox="0 0 600 460" role="img" aria-label="Floor plan of a house with a thick central wall">
+      <rect class="cf c-bone dr" x="72" y="92" width="228" height="158"/>
+      <rect class="cf c-stone dr" x="300" y="92" width="228" height="158"/>
+      <rect class="cf c-clay dr" x="420" y="250" width="108" height="138"/>
+      <rect class="dr wl" x="60" y="80" width="480" height="320"/><rect class="dr" x="72" y="92" width="456" height="296"/>
+      <path class="dr wl" d="M300 92V250M72 250H200M240 250H420M420 250V388"/>
+      <path class="dr th" d="M200 250A40 40 0 0 1 240 210M300 170H340"/>
+      <rect class="dr cf c-oak" x="110" y="290" width="180" height="60"/><circle class="dr cf c-ink" cx="350" cy="320" r="26"/>
+      <path class="dr th ac" d="M60 430H540M60 422V438M300 422V438M540 422V438"/>
+      <text class="tx" x="150" y="450">6 000</text><text class="tx" x="380" y="450">6 000</text><text class="tx" x="86" y="112">Bed 1</text><text class="tx" x="314" y="112">Bed 2</text><text class="tx" x="120" y="282">Long room</text>
+    </svg><span class="cap mono">Plan, ground floor, 1:100</span></figure>
+  </article>
+  <article class="proj">
+    <div><span class="no" aria-hidden="true">02</span><h3><span class="pt"><span>Pump Room</span></span><span class="pt"><span>Library</span></span></h3>
+      <ul class="pm mono"><li><span>Type</span><span>Conversion, public</span></li><li><span>Area</span><span>640 m2</span></li><li><span>Walls</span><span>Brick, steel, oak</span></li></ul>
+      <p class="d">An old pump hall keeps its roof and gains two oak mezzanines. Shelving is the structure; the reading steps climb the long wall.</p></div>
+    <figure class="pfig"><svg viewBox="0 0 600 460" role="img" aria-label="Section through a hall with two mezzanine floors">
+      <path class="cf c-bone dr" d="M60 400V160L300 70L540 160V400Z"/>
+      <rect class="cf c-oak dr" x="60" y="300" width="240" height="14"/><rect class="cf c-oak dr" x="60" y="230" width="130" height="14"/>
+      <path class="dr wl" d="M60 400V160L300 70L540 160V400M20 400H580"/>
+      <path class="dr" d="M300 70V400M190 244V300M190 314V400M130 160L300 100L470 160"/>
+      <path class="dr cf c-clay" d="M300 400L340 400L340 380L380 380L380 360L420 360L420 340L460 340L460 400Z"/>
+      <path class="dr th" d="M80 244V230M100 244V230M120 244V230M80 314V300M110 314V300M140 314V300M170 314V300M200 314V300M230 314V300M260 314V300"/>
+      <path class="dr th ac" d="M560 70V400M552 70H568M552 400H568"/>
+      <text class="tx" x="572" y="240" transform="rotate(-90 572 240)">9 200</text><text class="tx" x="70" y="426">Reading steps, mezzanines +2.4 / +3.9</text>
+    </svg><span class="cap mono">Long section, 1:100</span></figure>
+  </article>
+  <article class="proj">
+    <div><span class="no" aria-hidden="true">03</span><h3><span class="pt"><span>Stair Court</span></span><span class="pt"><span>Housing</span></span></h3>
+      <ul class="pm mono"><li><span>Type</span><span>18 flats</span></li><li><span>Area</span><span>1 480 m2</span></li><li><span>Walls</span><span>Brick, lime plaster</span></li></ul>
+      <p class="d">Eighteen flats share one open stair in a walled court. Every front door faces the tree, and no corridor is longer than the stair is high.</p></div>
+    <figure class="pfig"><svg viewBox="0 0 600 460" role="img" aria-label="Plan of housing around a courtyard with a tree">
+      <rect class="cf c-bone dr" x="50" y="60" width="500" height="340"/>
+      <rect class="cf c-stone dr" x="170" y="150" width="260" height="160"/>
+      <circle class="cf c-clay dr" cx="300" cy="230" r="40"/>
+      <rect class="dr wl" x="50" y="60" width="500" height="340"/><rect class="dr wl" x="170" y="150" width="260" height="160"/>
+      <path class="dr" d="M50 150H170M50 240H170M50 310H170M430 150H550M430 240H550M430 310H550M170 60V150M300 60V150M430 60V150M170 310V400M300 310V400M430 310V400"/>
+      <path class="dr th" d="M180 310L180 330M190 310V330M200 310V330M210 310V330M220 310V330M230 310V330M240 310V330M250 310V330"/>
+      <path class="dr th ac" d="M50 430H550M50 422V438M550 422V438"/>
+      <text class="tx" x="255" y="437">24 000</text><text class="tx" x="270" y="234">Tree</text><text class="tx" x="58" y="82">A1</text><text class="tx" x="178" y="82">A2</text><text class="tx" x="308" y="82">A3</text>
+    </svg><span class="cap mono">Plan, level 02, 1:200</span></figure>
+  </article>
+  <article class="proj">
+    <div><span class="no" aria-hidden="true">04</span><h3><span class="pt"><span>Long Table</span></span><span class="pt"><span>Canteen</span></span></h3>
+      <ul class="pm mono"><li><span>Type</span><span>Interior, staff canteen</span></li><li><span>Area</span><span>90 m2</span></li><li><span>Made</span><span>Oak, blackened steel</span></li></ul>
+      <p class="d">One 6.4 m table, twenty-four chairs, no side tables. The room is a plan you can sit inside, with light cut in at the head of the table.</p></div>
+    <figure class="pfig"><svg viewBox="0 0 600 460" role="img" aria-label="Plan of a canteen with one long table and chairs">
+      <rect class="cf c-bone dr" x="50" y="70" width="500" height="320"/>
+      <rect class="cf c-oak dr" x="100" y="200" width="380" height="64"/>
+      <rect class="cf c-ink dr" x="490" y="90" width="50" height="280"/>
+      <rect class="dr wl" x="50" y="70" width="500" height="320"/>
+      <path class="dr" id="chairs" d=""/>
+      <path class="dr th" d="M50 150H70M50 310H70"/>
+      <path class="dr th ac" d="M100 420H480M100 412V428M480 412V428"/>
+      <text class="tx" x="250" y="416">6 400</text><text class="tx" x="498" y="232" transform="rotate(-90 498 232)">Counter</text>
+    </svg><span class="cap mono">Furniture plan, 1:50</span></figure>
+  </article>
+</section>
+
+<section class="cat" id="catalogue" aria-labelledby="cat-h">
+  <header><div><p class="cap">Catalogue / batch of twelve</p><h2 id="cat-h">Six pieces<br>we keep in stock</h2></div><p>Drawn for our own buildings first. Hover, focus or scroll a row and the piece is drawn in elevation.</p></header>
+  <ul class="rows" id="rows">
+    <li><button class="row on" data-i="0"><b>F-01</b><span><h3>Kiln Chair</h3><small>Oak, oiled</small></span><span class="dm">W 480 / D 510 / H 820</span></button></li>
+    <li><button class="row" data-i="1"><b>F-02</b><span><h3>Cairn Stool</h3><small>Limestone seat, steel legs</small></span><span class="dm">D 360 / H 450</span></button></li>
+    <li><button class="row" data-i="2"><b>F-03</b><span><h3>Long Table</h3><small>Oak top, blackened trestle</small></span><span class="dm">L 3200 / D 900 / H 740</span></button></li>
+    <li><button class="row" data-i="3"><b>F-04</b><span><h3>Datum Shelf</h3><small>Steel frame, clay back</small></span><span class="dm">W 1100 / D 320 / H 2100</span></button></li>
+    <li><button class="row" data-i="4"><b>F-05</b><span><h3>Plumb Lamp</h3><small>Painted steel, cord switch</small></span><span class="dm">D 380 / H 700</span></button></li>
+    <li><button class="row" data-i="5"><b>F-06</b><span><h3>Ashlar Bench</h3><small>Two stone blocks, oak seat</small></span><span class="dm">L 1800 / D 400 / H 450</span></button></li>
+  </ul>
+  <div class="view" id="view" aria-live="polite">
+    <svg class="on" viewBox="0 0 400 340" aria-label="Kiln Chair elevation">
+      <path class="dr" d="M20 300H380"/>
+      <rect class="dr cf c-oak" x="108" y="70" width="14" height="136"/><rect class="dr cf c-oak" x="278" y="70" width="14" height="136"/>
+      <rect class="dr cf c-oak" x="100" y="190" width="200" height="16"/><rect class="dr cf c-oak" x="108" y="206" width="14" height="94"/><rect class="dr cf c-oak" x="278" y="206" width="14" height="94"/>
+      <rect class="dr cf c-oak" x="100" y="70" width="200" height="22"/><path class="dr th" d="M150 92V190M180 92V190M210 92V190M240 92V190M123 250H278"/>
+    </svg>
+    <svg viewBox="0 0 400 340" aria-label="Cairn Stool elevation">
+      <path class="dr" d="M20 300H380"/>
+      <rect class="dr cf c-stone" x="110" y="160" width="180" height="26"/><path class="dr" d="M130 186L112 300M200 186V300M270 186L288 300"/>
+      <rect class="dr cf c-ink" x="150" y="238" width="100" height="8"/>
+    </svg>
+    <svg viewBox="0 0 400 340" aria-label="Long Table elevation">
+      <path class="dr" d="M10 300H390"/>
+      <rect class="dr cf c-oak" x="30" y="150" width="340" height="22"/><path class="dr cf c-ink" d="M96 172L66 300H126ZM304 172L274 300H334Z"/>
+      <rect class="dr cf c-ink" x="100" y="246" width="200" height="10"/>
+    </svg>
+    <svg viewBox="0 0 400 340" aria-label="Datum Shelf elevation">
+      <path class="dr" d="M20 300H380"/>
+      <rect class="dr cf c-clay" x="110" y="30" width="180" height="270"/>
+      <path class="dr wl" d="M110 30V300M290 30V300M110 30H290M110 110H290M110 190H290M110 250H290"/>
+      <path class="dr th" d="M200 110V190"/><rect class="dr cf c-stone" x="130" y="76" width="40" height="34"/><rect class="dr cf c-oak" x="224" y="150" width="50" height="40"/>
+    </svg>
+    <svg viewBox="0 0 400 340" aria-label="Plumb Lamp elevation">
+      <path class="dr" d="M20 300H380"/>
+      <rect class="dr cf c-ink" x="160" y="280" width="80" height="20"/><rect class="dr cf c-ink" x="196" y="110" width="8" height="170"/>
+      <path class="dr cf c-clay" d="M130 130H270L240 50H160Z"/><path class="dr th" d="M200 130V150"/>
+    </svg>
+    <svg viewBox="0 0 400 340" aria-label="Ashlar Bench elevation">
+      <path class="dr" d="M10 300H390"/>
+      <rect class="dr cf c-stone" x="70" y="230" width="70" height="70"/><rect class="dr cf c-stone" x="260" y="230" width="70" height="70"/>
+      <rect class="dr cf c-oak" x="40" y="206" width="320" height="24"/><path class="dr th" d="M70 265H140M260 265H330"/>
+    </svg>
+    <span class="cap mono" id="viewCap">F-01 Kiln Chair, front elevation</span>
+  </div>
+</section>
+
+<section class="mat" id="materials" aria-labelledby="mat-h">
+  <div class="hd"><div><p class="cap">Palette / seven materials</p><h2 id="mat-h">Everything we use<br>fits in one strip</h2></div><p>The same few materials appear in the walls, the floor and the furniture. Hover or focus a band for the note.</p></div>
+  <div class="strip" id="strip">
+    <div class="sw" tabindex="0" style="background:#d6ceb9"><span class="cap">M-01 / #D6CEB9</span><div><h3>Limestone</h3><p>Honed blocks for plinths, benches and stair treads.</p></div></div>
+    <div class="sw dk" tabindex="0" style="background:#a43f25"><span class="cap">M-02 / #A43F25</span><div><h3>Fired brick</h3><p>Handmade, laid in stretcher bond with a lime mortar.</p></div></div>
+    <div class="sw" tabindex="0" style="background:#c49a62"><span class="cap">M-03 / #C49A62</span><div><h3>Oak</h3><p>Air-dried, oiled once, left to go grey at the edges.</p></div></div>
+    <div class="sw dk" tabindex="0" style="background:#15130f"><span class="cap">M-04 / #15130F</span><div><h3>Blackened steel</h3><p>Wax-finished plate for frames, trestles and handrails.</p></div></div>
+    <div class="sw" tabindex="0" style="background:#efe9d8"><span class="cap">M-05 / #EFE9D8</span><div><h3>Lime plaster</h3><p>Three coats, trowelled flat, no paint on top.</p></div></div>
+    <div class="sw" tabindex="0" style="background:#aab3a6"><span class="cap">M-06 / #AAB3A6</span><div><h3>Sage glass</h3><p>Low-iron glass with a green-grey tint in the fixed lights.</p></div></div>
+    <div class="sw" tabindex="0" style="background:radial-gradient(circle at 18% 22%,#b5462a 0 9px,transparent 10px),radial-gradient(circle at 70% 30%,#15130f 0 6px,transparent 7px),radial-gradient(circle at 40% 52%,#c49a62 0 11px,transparent 12px),radial-gradient(circle at 82% 60%,#b5462a 0 7px,transparent 8px),radial-gradient(circle at 12% 66%,#15130f 0 5px,transparent 6px),#e2dac6"><span class="cap">M-07 / terrazzo</span><div><h3>Terrazzo</h3><p>Cast on site from brick and oak offcuts, floors and sills.</p></div></div>
+  </div>
+</section>
+
+<section class="contact" id="contact" aria-labelledby="ct-h">
+  <h2 id="ct-h">Send us a plot, a brief or a chair that <em>wobbles.</em></h2>
+  <form id="form" novalidate><label for="em" class="mono" style="position:absolute;left:-9999px">Email</label><input id="em" type="email" placeholder="you@example.com" autocomplete="email" required><button type="submit">Send brief</button></form>
+  <p class="note mono" id="note">Placeholder form: nothing is sent or stored.</p>
+  <div class="addr"><p class="mono">Studio<br>14 Kiln Row, Placeholder City</p><p class="mono">Visits<br>By appointment, Tue - Fri</p><p class="mono">Write<br>hello@plinth.example</p></div>
+  <footer class="mono"><span>Plinth is a fictional studio. All names, figures and addresses are placeholders.</span><span>&copy; <span id="yr">2026</span> Plinth</span></footer>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  var Q=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasG=!!(window.gsap&&window.ScrollTrigger), STATIC=reduce||!hasG, root=document.documentElement;
+  Q('#yr')[0].textContent=new Date().getFullYear();
+  // generated geometry: timber slats and canteen chairs
+  var d='';for(var x=262;x<=568;x+=14)d+='M'+x+' 100V210';Q('#slats')[0].setAttribute('d',d);
+  var c='';[128,176,224,272,320,368,416,456].forEach(function(x){c+='M'+x+' 168h26v24h-26zM'+x+' 272h26v24h-26z'});Q('#chairs')[0].setAttribute('d',c);
+  Q('.dr').forEach(function(e){e.setAttribute('pathLength','1')});
+  if(matchMedia('(max-width:860px)').matches)Q('#elev')[0].setAttribute('viewBox','70 60 760 460');
+  Q('.cf').forEach(function(e){e.classList.add('c')});
+  // form
+  Q('#form')[0].addEventListener('submit',function(e){e.preventDefault();var n=Q('#note')[0],v=Q('#em')[0].value;
+    n.textContent=/.+@.+\..+/.test(v)?'Thank you. This is a demo form, so nothing was sent.':'Enter an email address to try the form (nothing is sent).'});
+  // catalogue state
+  var rows=Q('.row'),views=Q('#view svg'),names=['Kiln Chair','Cairn Stool','Long Table','Datum Shelf','Plumb Lamp','Ashlar Bench'],cur=0;
+  function show(i,fromScroll){
+    if(i===cur&&fromScroll!==2)return;cur=i;
+    rows.forEach(function(r,k){r.classList.toggle('on',k===i)});
+    views.forEach(function(v,k){v.classList.toggle('on',k===i)});
+    Q('#viewCap')[0].textContent='F-0'+(i+1)+' '+names[i]+', front elevation';
+    if(!STATIC){var v=views[i],l=Q('.dr',v),f=Q('.c',v);gsap.killTweensOf(l.concat(f));
+      gsap.fromTo(l,{strokeDashoffset:1},{strokeDashoffset:0,duration:.9,ease:'power2.out',stagger:.05});
+      gsap.fromTo(f,{fillOpacity:0},{fillOpacity:1,duration:.5,delay:.55,ease:'none'})}
+  }
+  rows.forEach(function(r,i){r.addEventListener('click',function(){show(i)});r.addEventListener('focus',function(){show(i)});r.addEventListener('mouseenter',function(){if(matchMedia('(hover:hover)').matches)show(i)})});
+  if(STATIC)return;
+  root.classList.add('anim');
+  gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
+  var clamp=gsap.utils.clamp(0,1);
+  // progress bar + nav
+  gsap.to('#bar',{scaleX:1,ease:'none',scrollTrigger:{trigger:document.body,start:'top top',end:'bottom bottom',scrub:.2}});
+  // hero intro
+  var hi=gsap.timeline({defaults:{ease:'power3.out'}});
+  hi.from('.hl span',{yPercent:110,duration:.9,stagger:.09})
+    .fromTo('.hfig .dr',{strokeDashoffset:1},{strokeDashoffset:0,duration:1.3,ease:'power2.inOut',stagger:.07},.2)
+    .from('.hfig .fl',{opacity:0,duration:.8,stagger:.15},1)
+    .to('.hintro',{opacity:1,y:0,duration:.8},.5);
+  // manifesto word highlight
+  var mf=Q('#mfText')[0],words=mf.textContent.split(' ');mf.innerHTML=words.map(function(w){return '<span class="w">'+w+'</span> '}).join('');
+  gsap.to('.mf .w',{opacity:1,ease:'none',stagger:.5,scrollTrigger:{trigger:mf,start:'top 82%',end:'bottom 45%',scrub:true}});
+  ScrollTrigger.batch('.rv:not(.hintro)',{start:'top 90%',once:true,onEnter:function(b){gsap.to(b,{opacity:1,y:0,duration:.8,stagger:.1,ease:'power3.out'})}});
+  // catalogue: scroll selects row
+  rows.forEach(function(r,i){ScrollTrigger.create({trigger:r,start:'top 62%',end:'bottom 62%',onToggle:function(s){if(s.isActive)show(i,1)}});});
+  // materials
+  gsap.from('.sw',{scaleY:0,duration:.9,ease:'power3.out',stagger:.08,scrollTrigger:{trigger:'#strip',start:'top 80%',once:true}});
+  show(0,2);
+  // pinned scenes, built per breakpoint
+  var mm=gsap.matchMedia();
+  function build(mult,mobile){
+    // 1. elevation draws, then fills
+    var tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#draw',start:'top top',end:function(){return '+='+innerHeight*mult},pin:true,refreshPriority:1,scrub:.6,anticipatePin:1,invalidateOnRefresh:true,
+      onUpdate:function(s){var p=s.progress,k=p<.2?0:p<.45?1:p<.66?2:3;Q('#steps li').forEach(function(li,i){li.classList.toggle('on',i===k)});Q('#pct')[0].textContent=Math.round(p*100)}}});
+    function ln(sel,at,dur,amt){tl.fromTo(Q(sel,Q('#elev')[0]),{strokeDashoffset:1},{strokeDashoffset:0,duration:dur,stagger:{amount:amt}},at)}
+    ln('.g1',0,1.2,.5);ln('.g2',1.5,1.8,1.2);ln('.g3',3.6,1.6,1.4);ln('.g4',5.4,1,.5);
+    tl.fromTo('#elev .lab text',{opacity:0},{opacity:1,duration:.6,stagger:.1},5.6);
+    Q('#fills .fl').forEach(function(r,i){var y=+r.getAttribute('y'),h=+r.getAttribute('height');
+      tl.fromTo(r,{attr:{y:y+h,height:0}},{attr:{y:y,height:h},duration:.9,ease:'power2.out'},6.4+i*.22)});
+    // 2. project reel: each article stacks, text clips in, plan draws, then fills
+    var arts=Q('.proj'),ticks=Q('#ticks li');
+    var wt=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#work',start:'top top',end:function(){return '+='+innerHeight*(mult-.6)},pin:true,refreshPriority:1,scrub:.6,anticipatePin:1,invalidateOnRefresh:true,
+      onUpdate:function(s){var k=Math.min(3,Math.floor(s.progress*4));ticks.forEach(function(t,i){t.classList.toggle('on',i===k)})}}});
+    arts.forEach(function(a,i){
+      if(i>0)wt.fromTo(a,{autoAlpha:0},{autoAlpha:1,duration:.06},i);
+      wt.fromTo(Q('.pt span',a),{yPercent:110},{yPercent:0,duration:.14,stagger:.04,ease:'power3.out'},i+.02)
+        .fromTo(Q('.no,.pm li,p.d',a),{opacity:0,y:18},{opacity:1,y:0,duration:.14,stagger:.03},i+.06)
+        .fromTo(Q('.dr',a),{strokeDashoffset:1},{strokeDashoffset:0,duration:.38,stagger:{amount:.2}},i+.06)
+        .fromTo(Q('.c',a),{fillOpacity:0},{fillOpacity:1,duration:.2,stagger:.03},i+.5);
+      if(i<3)wt.to(a,{autoAlpha:0,duration:.08},i+.9);
+    });
+  }
+  mm.add('(min-width:861px)',function(){build(5.2)});
+  mm.add('(max-width:860px)',function(){build(4.2,true)});
+  window.addEventListener('load',function(){ScrollTrigger.refresh()});
+})();
+</script>
+</body>
+</html>

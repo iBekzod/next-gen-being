@@ -238,5 +238,59 @@
     "price_prompt": 0,
     "price_design": 14,
     "price_bundle": 18
+  },
+  {
+    "slug": "ledgerline-fintech-card-scroll",
+    "title": "Ledgerline - Fintech Card Dashboard Scroll",
+    "tagline": "Scroll prints a card, then the dashboard builds around it.",
+    "description": "A dark graphite and acid-lime scroll story for a card and money app. A pinned scene prints a payment card, then assembles the dashboard around it: counting balance, spend ring, a streaming ledger, a working freeze switch with a declined payment, and an FX and stablecoin conversion strip. Also a rates tape, a ruled feature table, three card tiers, a security section with a rotating dial and audit log, FAQ and a waitlist form.\n\nOne HTML file, no build step, no images: the card, ring and dial are SVG and CSS. GSAP and ScrollTrigger load from cdnjs; if they fail, all content shows without animation. Reduced-motion is respected (finished dashboard, no pinning). Familjen Grotesk and Martian Mono from Google Fonts, responsive down to 390 px with a separate stacked mobile layout. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. All names, rates, balances and prices are placeholders, and the email form sends nothing.",
+    "category": "landing",
+    "tags": [
+      "fintech",
+      "crypto card",
+      "dashboard",
+      "scroll story",
+      "dark",
+      "gsap"
+    ],
+    "price_prompt": 0,
+    "price_design": 14,
+    "price_bundle": 18
+  },
+  {
+    "slug": "tidemark-ocean-voyage-scroll",
+    "title": "Tidemark - Ocean Voyage Scroll Website",
+    "tagline": "A layered SVG seascape that descends as you scroll, with a pinned voyage rail, a self-drawing route and a departure board.",
+    "description": "Tidemark is a fictional small-ship expedition company. The page holds a pinned sunrise-to-seabed descent built from eleven parallax SVG layers with a depth gauge, a pinned horizontal rail of five voyages, a route map whose line draws itself with strokeDashoffset while a ship marker follows it, a flip-style departure board, an enquiry form and a footer. The look is deep ink-teal and sand with one coral accent, set in Instrument Serif, Schibsted Grotesk and IBM Plex Mono.\n\nOne HTML file, no build step, no images: every picture is SVG or CSS. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they fail, the page falls back to a static layout with all content visible. prefers-reduced-motion is respected, fonts come from Google Fonts, and the layout is responsive down to 390 px. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. All names, ships, dates, berths and fares are placeholders, and the enquiry form sends nothing.",
+    "category": "landing",
+    "tags": [
+      "scroll",
+      "ocean",
+      "travel",
+      "svg-parallax",
+      "horizontal-scroll",
+      "gsap"
+    ],
+    "price_prompt": 0,
+    "price_design": 14,
+    "price_bundle": 18
+  },
+  {
+    "slug": "plinth-architecture-studio-scroll",
+    "title": "Plinth - Architecture & Furniture Studio Scroll Website",
+    "tagline": "A building elevation draws itself and fills with material colour as you scroll.",
+    "description": "A line-drawing scroll site for an architecture and furniture studio. A SVG elevation draws stroke by stroke, then fills with flat material colour. A pinned project reel swaps plans and sections with masked text reveals. It also has a furniture catalogue that draws each piece on hover or scroll, a materials palette strip, a manifesto and a contact section. The palette is bone paper, near-black and one burnt-clay accent, set in Archivo and Fragment Mono.\n\nOne HTML file, no build step, no images: every drawing is inline SVG. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they fail, all content shows without animation, and reduced-motion shows the finished drawings. Fonts come from Google Fonts. The layout is responsive down to 390px, with its own mobile pinned scenes. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. All names, figures and addresses are placeholders.",
+    "category": "landing",
+    "tags": [
+      "architecture",
+      "furniture",
+      "interior design",
+      "svg line drawing",
+      "scroll animation",
+      "brutalist"
+    ],
+    "price_prompt": 0,
+    "price_design": 14,
+    "price_bundle": 18
   }
 ]

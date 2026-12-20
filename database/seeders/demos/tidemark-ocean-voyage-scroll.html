@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tidemark Expeditions - ocean voyage scroll website</title>
+<meta name="description" content="Tidemark is a fictional small-ship expedition company. Scroll to descend from sunrise surface to the deep, ride a pinned itinerary rail, watch a route draw itself and read a departure board.">
+<meta property="og:title" content="Tidemark Expeditions - sail where the chart goes quiet">
+<meta property="og:description" content="A layered SVG seascape that descends as you scroll, a horizontal voyage rail, a drawn route map and a departure board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#06262b;--abyss:#031418;--sand:#eadfc8;--sand2:#d6c7a3;--teal:#15606a;--coral:#ff6b45;--cd:#b8341a;--serif:'Instrument Serif',Georgia,serif;--sans:'Schibsted Grotesk',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--abyss);color:var(--sand);font:400 17px/1.55 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--coral);outline-offset:3px;border-radius:2px}
+.sr{position:absolute;left:-9999px}
+.sr:focus{left:12px;top:12px;z-index:99;background:var(--sand);color:var(--ink);padding:8px 14px}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--coral)}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:.98}
+em{font-style:italic;color:var(--coral)}
+.rail em,.enq em{color:var(--cd)}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--coral);color:var(--abyss);font:600 15px/1 var(--sans);padding:15px 24px;border:0;border-radius:99px;text-decoration:none;cursor:pointer;transition:transform .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:none;color:var(--sand);box-shadow:inset 0 0 0 1px rgba(234,223,200,.4)}
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:14px 4vw;background:rgba(3,20,24,.82)}
+.brand{font:400 26px/1 var(--serif);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand svg{width:26px;height:26px}
+nav ul{display:flex;gap:30px;list-style:none;font-size:14px}
+nav ul a{text-decoration:none;opacity:.8}nav ul a:hover{opacity:1;color:var(--coral)}
+nav .btn{padding:11px 18px;font-size:14px}
+/* descent */
+.descent{position:relative;background:var(--abyss)}
+.stage{position:relative;height:100vh;min-height:620px;overflow:hidden;background:linear-gradient(180deg,#1f8790 0%,#0f5059 34%,#062a31 68%,#031418 100%)}
+.ly{position:absolute;inset:0;will-change:transform}
+.ly svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#seaM svg,#seaN svg{width:calc(100% + 120px);left:-60px;animation:drift 9s ease-in-out infinite alternate}
+#seaN svg{animation-duration:6s;animation-direction:alternate-reverse}
+@keyframes drift{to{transform:translateX(60px)}}
+.dim{position:absolute;inset:0;background:#020b0e;opacity:0;pointer-events:none}
+.fx{position:absolute;inset:0;pointer-events:none;opacity:0}
+.pulse{animation:pulse 3.2s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.55}to{opacity:1}}
+.hero{position:absolute;inset:0;z-index:5;padding:112px 5vw 6vh;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.hero>*{pointer-events:auto}
+.hero h1{font-size:clamp(52px,7.6vw,118px);max-width:17ch;letter-spacing:-.015em;text-shadow:0 2px 30px rgba(3,20,24,.35)}
+.hero .low{max-width:460px}
+.hero .low p{font-size:18px;margin-bottom:22px;color:#f1e8d4}
+.hero .row{display:flex;gap:12px;flex-wrap:wrap}
+.cue{display:none;position:absolute;right:5vw;bottom:6vh;font:500 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;writing-mode:vertical-rl;opacity:.75}
+.caps{padding:70px 5vw;display:grid;gap:50px;background:var(--abyss)}
+.cap{max-width:520px;text-shadow:0 1px 16px rgba(3,20,24,.85),0 0 4px rgba(3,20,24,.6)}
+.cap .eyebrow{display:block;margin-bottom:14px}
+.cap h2{font-size:clamp(40px,5.4vw,84px);margin-bottom:16px}
+.cap p{font-size:18px;color:#d8ceb6}
+.gauge{display:none}
+/* anim mode for descent */
+.anim .caps{position:absolute;inset:0;padding:0;background:none;display:block;pointer-events:none;z-index:6}
+.anim .cap{position:absolute;opacity:0;bottom:11vh;left:5vw}
+.anim .cap:nth-child(even){left:auto;right:12vw;bottom:auto;top:24vh}
+.anim .cue{display:block}
+.anim .gauge{display:block;position:absolute;right:3.2vw;top:96px;bottom:6vh;width:50px;z-index:7;font:500 11px/1 var(--mono);color:var(--sand)}
+.gauge i{position:absolute;right:16px;top:0;bottom:0;width:1px;background:rgba(234,223,200,.35)}
+.gauge b{position:absolute;right:11px;top:0;width:11px;height:11px;border-radius:50%;background:var(--coral);font-weight:500}
+.gauge span{position:absolute;right:30px;top:-6px;white-space:nowrap}
+/* voyages rail */
+.edge{display:block;width:100%;height:60px;margin-bottom:-1px;background:var(--abyss)}
+.rail{background:var(--sand);color:var(--ink);position:relative}
+.rail-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:70px 5vw 30px}
+.rail-head h2{font-size:clamp(40px,5.4vw,84px);max-width:13ch}
+.rail-head .eyebrow{color:var(--cd);display:block;margin-bottom:14px}
+.cnt{font:500 13px/1 var(--mono);text-align:right;min-width:150px}
+.cnt .bar{height:2px;background:rgba(6,38,43,.2);margin-top:12px}
+.cnt .bar i{display:block;height:100%;background:var(--cd);transform-origin:0 50%;transform:scaleX(.2)}
+.rail-view{overflow-x:auto;padding-bottom:70px}
+.track{display:flex;gap:30px;padding:0 5vw;width:max-content;align-items:flex-start}
+.v{flex:none;width:min(88vw,430px);border:1px solid rgba(6,38,43,.28);padding:26px 28px 24px;position:relative;background:var(--sand)}
+.v:nth-child(2n){margin-top:44px}
+.v:nth-child(1){width:min(88vw,520px)}.v:nth-child(3){width:min(88vw,560px);background:var(--ink);color:var(--sand);border-color:var(--ink)}
+.vn{font:italic 400 92px/.8 var(--serif);color:var(--cd);position:absolute;right:24px;top:20px}
+.v:nth-child(3) .vn,.v:nth-child(3) .rt{color:var(--coral)}
+.mo{width:200px;height:74px;display:block;margin-bottom:22px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round}
+.v h3{font-size:42px;margin-bottom:8px;max-width:11ch}
+.rt{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--cd);margin-bottom:14px}
+.v p.d{font-size:15.5px;opacity:.88;max-width:44ch}
+.v dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:4px 28px;margin:18px 0 16px;padding-top:14px;border-top:1px solid currentColor;border-color:rgba(127,127,127,.35)}
+.v dt{font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+.v dd{font:400 22px/1.1 var(--serif)}
+.pr{font:500 13px/1 var(--mono)}.pr small{opacity:.6;font-size:11px;margin-left:8px}
+.anim .rail{height:100vh;overflow:hidden}
+.anim .rail-view{overflow:visible;padding-top:2vh}
+.anim .rail-head{padding-top:84px;padding-bottom:20px}
+.anim .rail-head h2{font-size:clamp(36px,4.4vw,68px)}
+/* route map */
+.route{background:var(--ink);padding:100px 5vw;position:relative}
+.route-in{display:grid;grid-template-columns:5fr 7fr;gap:5vw;align-items:center;min-height:calc(100vh - 200px)}
+.route h2{font-size:clamp(40px,5vw,78px);margin:14px 0 22px}
+.route p.l{color:#c9d3cc;max-width:42ch;margin-bottom:28px}
+.legs{list-style:none;border-top:1px solid rgba(234,223,200,.22)}
+.legs li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;padding:13px 0;border-bottom:1px solid rgba(234,223,200,.22);font-size:15px;opacity:.5;transition:opacity .4s}
+.legs li.on{opacity:1}
+.legs li b{font:500 12px/1.6 var(--mono);color:var(--coral)}
+.legs li span{font:400 12px/1.7 var(--mono);opacity:.75}
+.map{width:100%;height:auto;max-height:78vh;display:block}
+.map text{font:500 12px var(--mono);fill:var(--sand);letter-spacing:.06em}
+.map .wp circle{fill:var(--ink);stroke:var(--sand);stroke-width:1.5;transition:fill .3s}
+.map .wp.on circle{fill:var(--coral);stroke:var(--coral)}
+.map .wp text{opacity:.55;transition:opacity .3s}.map .wp.on text{opacity:1}
+/* departure board */
+.board{background:var(--abyss);padding:110px 5vw 100px}
+.board h2{font-size:clamp(40px,5vw,78px);margin:14px 0 36px}
+.bt{font-family:var(--mono);font-size:14px;border-top:2px solid var(--sand)}
+.br{display:grid;grid-template-columns:1.1fr 2.4fr 1.4fr 1.8fr .8fr 1.3fr;gap:14px;padding:17px 4px;border-bottom:1px solid rgba(234,223,200,.18);align-items:center;text-transform:uppercase;letter-spacing:.05em}
+.br.h{font-size:11px;opacity:.55;padding:11px 4px}
+.br:not(.h):hover{background:rgba(234,223,200,.05)}
+.st{display:inline-flex;align-items:center;gap:8px}
+.st:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sand);opacity:.5}
+.st.few{color:var(--coral)}.st.few:before{background:var(--coral);opacity:1}
+.st.open:before{background:#8fd0a8;opacity:1}
+.note{margin-top:22px;font:400 12px/1.6 var(--mono);opacity:.55;max-width:70ch}
+/* enquiry */
+.enq{background:var(--sand);color:var(--ink);padding:110px 5vw}
+.enq-in{display:grid;grid-template-columns:6fr 5fr;gap:6vw;align-items:start}
+.enq h2{font-size:clamp(46px,6.4vw,104px);margin:16px 0 22px}
+.enq .eyebrow{color:var(--cd)}
+.enq .big{font-size:19px;max-width:40ch}
+.enq form{display:grid;gap:18px}
+.f label{display:block;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+.f input,.f select,.f textarea{width:100%;font:400 17px/1.4 var(--sans);color:var(--ink);background:rgba(255,255,255,.35);border:0;border-bottom:1.5px solid var(--ink);padding:12px 10px;border-radius:0}
+.f textarea{min-height:92px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.enq .btn{background:var(--ink);color:var(--sand);justify-self:start}
+#msg{font:500 13px/1.5 var(--mono);min-height:20px;color:var(--cd)}
+footer{background:var(--abyss);padding:60px 5vw 40px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:26px;font-size:14px;color:#b9b19d}
+footer .brand{color:var(--sand);margin-bottom:10px}
+footer ul{list-style:none;display:flex;gap:22px;flex-wrap:wrap}
+footer p{max-width:46ch}
+/* reveals + fallback */
+.anim .rv{opacity:0;transform:translateY(26px)}
+@media(max-width:900px){
+ .route-in,.enq-in{grid-template-columns:1fr}
+ .route-in{min-height:0}
+ .br{grid-template-columns:1fr 1fr;gap:6px 14px;padding:16px 2px}
+ .br.h{display:none}
+ .br>:nth-child(2){grid-column:1/-1;font-size:16px;order:-1}
+ .br>:nth-child(3),.br>:nth-child(4){opacity:.7;font-size:12px}
+ .br>:nth-child(5):before{content:"Berths "}
+}
+@media(max-width:760px){
+ body{font-size:16px}
+ nav ul{display:none}
+ .hero{padding-top:92px}
+ .hero h1{font-size:clamp(46px,14vw,70px)}
+ .hero .low p{font-size:16px}
+ .anim .cap,.anim .cap:nth-child(even){left:5vw;right:5vw;top:auto;bottom:9vh;max-width:none}
+ .anim .cap p{font-size:16px}
+ .anim .gauge{right:2vw;top:80px}
+ .cue{display:none!important}
+ .rail-head{flex-direction:column;align-items:flex-start;padding-top:70px}
+ .anim .rail-head{padding-top:76px;padding-bottom:14px}
+ .cnt{text-align:left;width:100%}
+ .v,.v:nth-child(n){width:80vw;margin-top:0;padding:20px 20px 18px}
+ .v h3{font-size:34px}.vn{font-size:68px}
+ .mo{width:150px;height:56px;margin-bottom:12px}
+ .v p.d{font-size:14.5px}
+ .v dl{margin:12px 0 12px;padding-top:10px}
+ .map text{font-size:21px}
+ .route,.board,.enq{padding-top:80px;padding-bottom:80px}
+ .two{grid-template-columns:1fr}
+ .edge{height:34px}
+}
+@media(prefers-reduced-motion:reduce){#seaM svg,#seaN svg,.pulse{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="sr" href="#enquire">Skip to enquiry</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="fish" viewBox="0 0 40 16"><path d="M40 8Q28 -1 12 8Q28 17 40 8Z M14 8L0 1V15Z"/></symbol>
+<symbol id="mark" viewBox="0 0 26 26"><path d="M2 15q5.5-6 11 0t11 0M2 21q5.5-6 11 0t11 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="13" cy="7" r="3.2" fill="#ff6b45"/></symbol>
+</defs></svg>
+
+<nav aria-label="Main">
+ <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Tidemark</a>
+ <ul><li><a href="#voyages">Voyages</a></li><li><a href="#route">Route</a></li><li><a href="#departures">Departures</a></li></ul>
+ <a class="btn" href="#enquire">Enquire</a>
+</nav>
+
+<main id="top">
+<section class="descent" id="descent" aria-label="Descent from the surface to the deep">
+ <div class="stage">
+  <div class="ly" id="sky"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+   <defs>
+    <linearGradient id="gSky" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="700"><stop offset="0" stop-color="#041e23"/><stop offset=".38" stop-color="#16565e"/><stop offset=".62" stop-color="#b98f74"/><stop offset=".82" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ffd6a0"/></linearGradient>
+    <radialGradient id="gSun"><stop offset="0" stop-color="#fff0cf" stop-opacity=".95"/><stop offset=".25" stop-color="#ffb27a" stop-opacity=".55"/><stop offset="1" stop-color="#ff6b45" stop-opacity="0"/></radialGradient>
+   </defs>
+   <rect x="-300" y="-900" width="2200" height="1600" fill="url(#gSky)"/>
+   <circle cx="1130" cy="500" r="420" fill="url(#gSun)"/>
+   <circle cx="1130" cy="500" r="64" fill="#ffe8bf"/>
+   <path d="M120 250h90M230 250h40M820 160h130M1280 220h70M1420 120h110M360 360h110" stroke="#eadfc8" stroke-opacity=".14" stroke-width="3" stroke-linecap="round"/>
+  </svg></div>
+  <div class="ly" id="seaF"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+   <path d="M-100 510V500H120l30-14 40-10 36 10 30 4H380l60-12 50 12 40 8V510z" fill="#54a3a5"/>
+   <path d="M1300 504l40-16 30-24 28 20 46 12 24 8h140v6z" fill="#4c9a9d"/>
+   <path d="M720 504l60-6 20-8 40 8 30 6z" fill="#5aa9a9"/>
+   <path class="wv" data-w="504,3,300,0" fill="#2f858d"/>
+   <path d="M1020 512h220M1050 528h160M1070 546h120M1085 566h90M1095 590h70M1105 616h50" stroke="#ffb27a" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+   <path class="wv" data-w="560,5,340,90" fill="#1f7078"/>
+  </svg></div>
+  <div class="ly" id="seaM"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+   <path d="M60 640l50-96 40-28 30 24 40-52 60 60 40-14 50 62 36 44z" fill="#0d4a52"/>
+   <path d="M1180 640l38-60 30-20 24 30 40-34 46 56 30 28z" fill="#0d4a52"/>
+   <path class="wv" data-w="620,7,420,40" fill="#13616a"/>
+   <path class="wv" data-w="690,9,500,220" fill="#0e4f58"/>
+  </svg></div>
+  <div class="ly" id="seaN"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+   <path class="wv" data-w="760,12,620,0" fill="#093a42"/>
+   <path class="wv" data-w="830,14,720,300" fill="#062c33"/>
+  </svg></div>
+  <div class="fx" id="shafts"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+   <defs><linearGradient id="gSh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eadfc8" stop-opacity=".24"/><stop offset="1" stop-color="#eadfc8" stop-opacity="0"/></linearGradient></defs>
+   <path d="M260 0h150l320 900H300z M720 0h90l360 900H800z M1160 0h200l140 900H1090z" fill="url(#gSh)"/>
+  </svg></div>
+  <div class="ly" id="school"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" fill="#eadfc8" fill-opacity=".8">
+   <use href="#fish" x="0" y="300" width="36" height="14"/><use href="#fish" x="52" y="326" width="32" height="13"/><use href="#fish" x="24" y="352" width="38" height="15"/><use href="#fish" x="96" y="296" width="30" height="12"/><use href="#fish" x="120" y="338" width="34" height="14"/><use href="#fish" x="70" y="372" width="30" height="12"/><use href="#fish" x="154" y="312" width="28" height="11"/><use href="#fish" x="150" y="364" width="32" height="13"/>
+  </svg></div>
+  <div class="ly" id="school2"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" fill="#ff6b45" fill-opacity=".9">
+   <g transform="translate(260 560) scale(-1 1)"><use href="#fish" x="0" y="0" width="30" height="12"/><use href="#fish" x="44" y="24" width="28" height="11"/><use href="#fish" x="18" y="46" width="30" height="12"/><use href="#fish" x="80" y="-6" width="26" height="10"/><use href="#fish" x="86" y="44" width="26" height="10"/></g>
+  </svg></div>
+  <div class="ly" id="reefM"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+   <path class="wv" data-w="800,10,560,0" fill="#0d4d56"/>
+   <g fill="none" stroke="#14707a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path class="cr" data-c="180,830,120,5,3"/><path class="cr" data-c="520,830,150,5,8"/><path class="cr" data-c="880,830,130,5,5"/><path class="cr" data-c="1260,830,150,5,12"/><path class="cr" data-c="1500,830,100,4,9"/>
+   </g>
+   <path d="M330 830a90 70 0 0 1 180 0zM1040 830a110 86 0 0 1 220 0z" fill="#146b75"/>
+   <path d="M360 790h120M1080 770h140M1110 800h80" stroke="#0d4d56" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+  </svg></div>
+  <div class="ly" id="reefN"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+   <path class="wv" data-w="850,9,700,160" fill="#04252b"/>
+   <g fill="none" stroke="#073a43" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path class="cr" data-c="60,880,190,5,21"/><path class="cr" data-c="1380,880,210,5,4"/><path class="cr" data-c="760,890,150,4,15"/>
+   </g>
+   <path class="cr" data-tip="1" data-c="60,880,190,5,21" fill="none" stroke="#ff6b45" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 1"/>
+   <path class="cr" data-tip="1" data-c="1380,880,210,5,4" fill="none" stroke="#ff6b45" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 1"/>
+  </svg></div>
+  <div class="ly" id="bubbles"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" fill="none" stroke="#eadfc8" stroke-opacity=".5">
+   <circle cx="300" cy="700" r="5"/><circle cx="318" cy="640" r="3"/><circle cx="296" cy="590" r="7"/><circle cx="1090" cy="760" r="4"/><circle cx="1104" cy="690" r="6"/><circle cx="1084" cy="610" r="3"/><circle cx="1420" cy="520" r="5"/><circle cx="640" cy="820" r="4"/>
+  </svg></div>
+  <div class="ly" id="snow"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+   <path d="M120 120h0M340 260h0M560 90h0M760 330h0M980 180h0M1210 70h0M1420 300h0M220 480h0M470 600h0M690 520h0M900 690h0M1130 540h0M1350 710h0M1500 120h0M60 740h0M820 40h0" stroke="#eadfc8" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+   <path d="M280 380h0M620 420h0M1040 400h0M1280 450h0M180 640h0M1460 600h0" stroke="#eadfc8" stroke-opacity=".3" stroke-width="6" stroke-linecap="round"/>
+  </svg></div>
+  <div class="dim" id="dim"></div>
+  <div class="ly" id="floor"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+   <defs><radialGradient id="gLure"><stop offset="0" stop-color="#ff6b45" stop-opacity=".9"/><stop offset="1" stop-color="#ff6b45" stop-opacity="0"/></radialGradient></defs>
+   <path d="M-100 900V760l180-30 140 40 200-50 220 60 180-40 240 50 200-60 240 20 200-30v180z" fill="#010809"/>
+   <path d="M-100 900V820l240-20 200 30 260-30 280 24 230-30 250 26 240-20v100z" fill="#000" />
+   <g transform="translate(0 120)">
+   <path d="M1040 770q-10-170 80-250q40-30 90-10" fill="none" stroke="#010809" stroke-width="5"/>
+   <g class="pulse"><circle cx="1210" cy="510" r="130" fill="url(#gLure)"/><circle cx="1210" cy="510" r="9" fill="#ffd2b8"/></g></g>
+   <path d="M300 740q-6-60 14-96M314 744q10-44 36-70" stroke="#05161a" stroke-width="6" fill="none" stroke-linecap="round"/>
+  </svg></div>
+
+  <div class="hero">
+   <div><span class="eyebrow" style="color:#ffd6a0">Small-ship expeditions, 2027 season</span><h1 style="margin-top:18px">Sail where the chart goes <em>quiet.</em></h1></div>
+   <div class="low"><p>Tidemark runs five voyages a year on ships of twelve to twenty-four berths: the Atlantic, the Arctic edge and the Coral Triangle. Scroll and we will take you down.</p>
+    <div class="row"><a class="btn" href="#voyages">Read the voyages</a><a class="btn ghost" href="#departures">Departure board</a></div></div>
+  </div>
+  <span class="cue" aria-hidden="true">Scroll to descend</span>
+  <div class="gauge" aria-hidden="true"><i></i><b id="gk"></b><span id="gv">0 m</span></div>
+ </div>
+ <div class="caps">
+  <div class="cap" data-a=".12" data-b=".34"><span class="eyebrow">08 m / The shelf</span><h2>Anchored, <em>not docked.</em></h2><p>Our ships carry twelve to twenty-four guests and drop anchor off islands that have no pier. Landings are by Zodiac, usually before breakfast, when the light is still low.</p></div>
+  <div class="cap" data-a=".38" data-b=".58"><span class="eyebrow">32 m / The reef</span><h2>A biologist <em>in every briefing.</em></h2><p>Each voyage carries a marine biologist who tells you what you are about to swim over. Snorkel and dive days follow the weather and the tide tables, not the brochure.</p></div>
+  <div class="cap" data-a=".62" data-b=".8"><span class="eyebrow">180 m / The drop-off</span><h2>Night watches, <em>plankton nets.</em></h2><p>After dark we tow a net off the stern, lower a hydrophone and put the kettle on. Guests are welcome on the bridge for the middle watch.</p></div>
+  <div class="cap" data-a=".84" data-b="1"><span class="eyebrow">1,100 m / The bottom</span><h2>The chart <em>ends here.</em></h2><p>Past this point it is just soundings and a lantern fish. Come back up: five voyages are open for the coming season.</p></div>
+ </div>
+</section>
+
+<svg class="edge" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V30q90-34 180 0t180 0 180 0 180 0 180 0 180 0 180 0 180 0V60z" fill="#eadfc8"/></svg>
+
+<section class="rail" id="voyages" aria-label="Voyages">
+ <div class="rail-head">
+  <div><span class="eyebrow">The 2027 season</span><h2>Five voyages, <em>small ships.</em></h2></div>
+  <div class="cnt" aria-hidden="true"><span id="cn">01</span> / 05<div class="bar"><i id="cb"></i></div></div>
+ </div>
+ <div class="rail-view"><div class="track" id="track">
+  <article class="v"><div class="vn">I</div>
+   <svg class="mo" viewBox="0 0 200 74" aria-hidden="true"><ellipse cx="60" cy="40" rx="46" ry="26"/><ellipse cx="60" cy="40" rx="30" ry="16"/><ellipse cx="60" cy="40" rx="14" ry="7"/><ellipse cx="150" cy="30" rx="30" ry="16"/><ellipse cx="150" cy="30" rx="14" ry="7"/></svg>
+   <h3>Azores Crossing</h3><div class="rt">Ponta Delgada to Horta</div>
+   <p class="d">Sperm and blue whales pass the western islands in spring. We follow them between volcanic calderas, with dawn Zodiac landings and a hydrophone hung over the stern.</p>
+   <dl><div><dt>Nights</dt><dd>9</dd></div><div><dt>Berths</dt><dd>18</dd></div><div><dt>Ship</dt><dd>Kittiwake</dd></div></dl>
+   <div class="pr">From EUR 4,200 pp<small>placeholder</small></div></article>
+  <article class="v"><div class="vn">II</div>
+   <svg class="mo" viewBox="0 0 200 74" aria-hidden="true"><path d="M10 70l24-52 12 18 14-34 16 40 12-16 22 44M120 70l18-30 14 14 18-40 20 56"/><path d="M6 70h190"/><path d="M96 14l6-4 6 4M150 22l5-3 5 3"/></svg>
+   <h3>St Kilda and the Outer Hebrides</h3><div class="rt">Oban to Hirta and back</div>
+   <p class="d">Sea stacks, puffin ledges and a night at anchor under Hirta. The weather writes the route; our plan is a list of options, not a promise.</p>
+   <dl><div><dt>Nights</dt><dd>7</dd></div><div><dt>Berths</dt><dd>12</dd></div><div><dt>Ship</dt><dd>Sorrel Wren</dd></div></dl>
+   <div class="pr">From EUR 3,400 pp<small>placeholder</small></div></article>
+  <article class="v"><div class="vn">III</div>
+   <svg class="mo" viewBox="0 0 200 74" aria-hidden="true"><ellipse cx="34" cy="30" rx="22" ry="9"/><ellipse cx="86" cy="44" rx="16" ry="7"/><ellipse cx="132" cy="26" rx="26" ry="10"/><ellipse cx="176" cy="46" rx="14" ry="6"/><path d="M4 62q24-8 48 0t48 0 48 0 48 0"/></svg>
+   <h3>Raja Ampat Reef Passage</h3><div class="rt">Sorong, West Papua, and the islets</div>
+   <p class="d">A timber pinisi through the Coral Triangle. Two dives or snorkels a day, a reef briefing before each one, and evenings anchored off empty beaches.</p>
+   <dl><div><dt>Nights</dt><dd>12</dd></div><div><dt>Berths</dt><dd>22</dd></div><div><dt>Ship</dt><dd>Lontar</dd></div></dl>
+   <div class="pr">From EUR 6,900 pp<small>placeholder</small></div></article>
+  <article class="v"><div class="vn">IV</div>
+   <svg class="mo" viewBox="0 0 200 74" aria-hidden="true"><path d="M10 66L44 14l26 36 20-26 28 42zM108 66l26-40 22 22 18-30 20 48z"/><path d="M4 70h192"/></svg>
+   <h3>Svalbard Ice Edge</h3><div class="rt">Longyearbyen, north and back</div>
+   <p class="d">Walrus haul-outs, drifting pack and the long July light. Landings are led by polar guides, and the ship turns around where the ice says so.</p>
+   <dl><div><dt>Nights</dt><dd>10</dd></div><div><dt>Berths</dt><dd>24</dd></div><div><dt>Ship</dt><dd>Skerry Hind</dd></div></dl>
+   <div class="pr">From EUR 7,800 pp<small>placeholder</small></div></article>
+  <article class="v"><div class="vn">V</div>
+   <svg class="mo" viewBox="0 0 200 74" aria-hidden="true"><path d="M70 6v50l34-8zM66 14L30 52l36 4z"/><path d="M40 62h80l-10 8H52zM130 20h60M120 34h70M138 48h52"/></svg>
+   <h3>Cape Verde Trade-Wind Sail</h3><div class="rt">Lisbon to Praia, via Madeira</div>
+   <p class="d">Fourteen nights down the north-east trades. Guests stand watches if they like, learn to read a sky chart and cook one dinner for the whole ship.</p>
+   <dl><div><dt>Nights</dt><dd>14</dd></div><div><dt>Berths</dt><dd>16</dd></div><div><dt>Ship</dt><dd>Alisio</dd></div></dl>
+   <div class="pr">From EUR 5,600 pp<small>placeholder</small></div></article>
+ </div></div>
+</section>
+
+<section class="route" id="route" aria-label="Route of voyage five">
+ <div class="route-in">
+  <div class="rv"><span class="eyebrow">Voyage V, leg by leg</span><h2>Down the <em>trade winds.</em></h2>
+   <p class="l">Lisbon to Praia is about 1,900 nautical miles. We keep to the sailing ship's old line: out past the capes, south along the Madeira and Canary chain, then across to Cape Verde.</p>
+   <ol class="legs" id="legs">
+    <li><b>01</b>Lisbon<span>day 0</span></li><li><b>02</b>Madeira, Funchal<span>day 3</span></li><li><b>03</b>Tenerife<span>day 5</span></li><li><b>04</b>Mindelo, Sao Vicente<span>day 11</span></li><li><b>05</b>Praia, Santiago<span>day 14</span></li>
+   </ol></div>
+  <svg class="map" viewBox="0 0 700 600" role="img" aria-label="Chart of the route from Lisbon to Praia via Madeira, Tenerife and Mindelo">
+   <g stroke="#eadfc8" stroke-opacity=".1" fill="none"><path d="M0 100H700M0 200H700M0 300H700M0 400H700M0 500H700M100 0V600M200 0V600M300 0V600M400 0V600M500 0V600M600 0V600"/></g>
+   <path d="M700 0H492L497 40 490 78 482 98 540 100 700 92Z" fill="#0f4047" stroke="#eadfc8" stroke-opacity=".5"/>
+   <path d="M700 110L564 116 476 217 397 271 362 300 330 370 303 394 300 440 294 512 330 540 350 600H700Z" fill="#0f4047" stroke="#eadfc8" stroke-opacity=".5"/>
+   <g fill="#0f4047" stroke="#eadfc8" stroke-opacity=".5"><ellipse cx="306" cy="173" rx="12" ry="5"/><ellipse cx="324" cy="252" rx="10" ry="6"/><ellipse cx="364" cy="262" rx="6" ry="4"/><ellipse cx="340" cy="270" rx="5" ry="3"/><ellipse cx="117" cy="470" rx="9" ry="6"/><ellipse cx="150" cy="506" rx="8" ry="12"/><ellipse cx="190" cy="530" rx="7" ry="6"/><ellipse cx="94" cy="440" rx="5" ry="5"/></g>
+   <path id="rt" d="M490 82C430 112 350 140 306 173S330 240 322 255S150 390 117 470L150 506" fill="none" stroke="#ff6b45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+   <g id="wps">
+    <g class="wp on"><circle cx="490" cy="82" r="6"/><text x="506" y="86">LISBON</text></g>
+    <g class="wp on"><circle cx="306" cy="173" r="6"/><text x="326" y="170">FUNCHAL</text></g>
+    <g class="wp on"><circle cx="322" cy="255" r="6"/><text x="342" y="226">TENERIFE</text></g>
+    <g class="wp on"><circle cx="117" cy="470" r="6"/><text x="136" y="462">MINDELO</text></g>
+    <g class="wp on"><circle cx="150" cy="506" r="6"/><text x="172" y="504">PRAIA</text></g>
+   </g>
+   <g id="ship" fill="#eadfc8"><path d="M-9 4L0-9L9 4z"/></g>
+   <text x="24" y="28" style="opacity:.5">28 N / 24 W &#183; SKETCH, NOT FOR NAVIGATION</text>
+  </svg>
+ </div>
+</section>
+
+<section class="board" id="departures" aria-label="Departure board">
+ <span class="eyebrow">Departure board</span><h2 class="rv">Next <em>sailings.</em></h2>
+ <div class="bt rv" role="table" aria-label="Upcoming departures">
+  <div class="br h" role="row"><span>Date</span><span>Voyage</span><span>Ship</span><span>From</span><span>Berths</span><span>Status</span></div>
+  <div class="br" role="row"><span data-t="12 APR 27">12 Apr 27</span><span data-t="Azores Crossing">Azores Crossing</span><span data-t="Kittiwake">Kittiwake</span><span data-t="Ponta Delgada">Ponta Delgada</span><span data-t="06">06</span><span class="st few" data-t="Few berths">Few berths</span></div>
+  <div class="br" role="row"><span data-t="02 JUN 27">02 Jun 27</span><span data-t="St Kilda and the Hebrides">St Kilda and the Hebrides</span><span data-t="Sorrel Wren">Sorrel Wren</span><span data-t="Oban">Oban</span><span data-t="04">04</span><span class="st open" data-t="Open">Open</span></div>
+  <div class="br" role="row"><span data-t="09 JUL 27">09 Jul 27</span><span data-t="Svalbard Ice Edge">Svalbard Ice Edge</span><span data-t="Skerry Hind">Skerry Hind</span><span data-t="Longyearbyen">Longyearbyen</span><span data-t="11">11</span><span class="st open" data-t="Open">Open</span></div>
+  <div class="br" role="row"><span data-t="26 JUL 27">26 Jul 27</span><span data-t="Svalbard Ice Edge">Svalbard Ice Edge</span><span data-t="Skerry Hind">Skerry Hind</span><span data-t="Longyearbyen">Longyearbyen</span><span data-t="00">00</span><span class="st" data-t="Waitlist">Waitlist</span></div>
+  <div class="br" role="row"><span data-t="14 OCT 27">14 Oct 27</span><span data-t="Raja Ampat Reef Passage">Raja Ampat Reef Passage</span><span data-t="Lontar">Lontar</span><span data-t="Sorong">Sorong</span><span data-t="03">03</span><span class="st few" data-t="Few berths">Few berths</span></div>
+  <div class="br" role="row"><span data-t="08 NOV 27">08 Nov 27</span><span data-t="Raja Ampat Reef Passage">Raja Ampat Reef Passage</span><span data-t="Lontar">Lontar</span><span data-t="Sorong">Sorong</span><span data-t="14">14</span><span class="st open" data-t="Open">Open</span></div>
+  <div class="br" role="row"><span data-t="19 JAN 28">19 Jan 28</span><span data-t="Cape Verde Trade-Wind Sail">Cape Verde Trade-Wind Sail</span><span data-t="Alisio">Alisio</span><span data-t="Lisbon">Lisbon</span><span data-t="09">09</span><span class="st open" data-t="Open">Open</span></div>
+ </div>
+ <p class="note">Dates, berth counts, ships and fares on this page are placeholders for the template. Replace them with your own schedule.</p>
+</section>
+
+<section class="enq" id="enquire" aria-label="Enquiry">
+ <div class="enq-in">
+  <div class="rv"><span class="eyebrow">Enquire</span><h2>Tell us the water you want <em style="color:var(--cd)">to be on.</em></h2>
+   <p class="big">Send a few lines about the voyage, the party and the month. A person on the booking desk answers, with the cabin plan and the packing list attached.</p></div>
+  <form class="rv" id="form" novalidate>
+   <div class="two"><div class="f"><label for="fn">Name</label><input id="fn" name="name" autocomplete="name" placeholder="Your name"></div>
+   <div class="f"><label for="fe">Email</label><input id="fe" name="email" type="email" autocomplete="email" placeholder="you@example.com"></div></div>
+   <div class="two"><div class="f"><label for="fv">Voyage</label><select id="fv"><option>Azores Crossing</option><option>St Kilda and the Hebrides</option><option>Raja Ampat Reef Passage</option><option>Svalbard Ice Edge</option><option>Cape Verde Trade-Wind Sail</option></select></div>
+   <div class="f"><label for="fp">Party size</label><input id="fp" type="number" min="1" max="24" value="2"></div></div>
+   <div class="f"><label for="ft">Anything we should know</label><textarea id="ft" placeholder="Dive experience, dates you can move, someone who dislikes small boats"></textarea></div>
+   <button class="btn" type="submit">Send enquiry</button>
+   <p id="msg" role="status" aria-live="polite"></p>
+  </form>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div><a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>Tidemark</a><p>A fictional expedition company used as a design template. Every name, ship, date, route and fare here is a placeholder.</p></div>
+ <ul><li><a href="#voyages">Voyages</a></li><li><a href="#route">Route</a></li><li><a href="#departures">Departures</a></li><li><a href="#enquire">Enquire</a></li></ul>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ANIM=!!(window.gsap&&window.ScrollTrigger)&&!reduce;
+  if(ANIM)document.documentElement.classList.add('anim');
+
+  /* ===== generated SVG art (waves, coral) ===== */
+  $$('.wv').forEach(function(p,i){
+    var a=p.dataset.w.split(',').map(Number),y=a[0],amp=a[1],len=a[2],ph=a[3];
+    var d='M'+(-300-ph)+','+y+' q'+len/4+','+(-amp)+' '+len/2+',0';
+    for(var x=-300;x<1900;x+=len/2)d+=' t'+len/2+',0';
+    p.setAttribute('d',d+' L1900,1100 L-300,1100Z');
+    var svg=p.ownerSVGElement,id='gw'+i,g=document.createElementNS('http://www.w3.org/2000/svg','linearGradient'),c=p.getAttribute('fill');
+    g.setAttribute('id',id);g.setAttribute('gradientUnits','userSpaceOnUse');g.setAttribute('x1',0);g.setAttribute('x2',0);g.setAttribute('y1',y);g.setAttribute('y2',1100);
+    g.innerHTML='<stop offset="0" stop-color="'+c+'"/><stop offset=".5" stop-color="'+c+'"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/>';
+    svg.insertBefore(g,svg.firstChild);p.setAttribute('fill','url(#'+id+')');
+  });
+  $$('.cr').forEach(function(p){
+    var c=p.dataset.c.split(',').map(Number),s=c[4]*9301+17,out=[],tips=[];
+    var r=function(){s=(s*16807)%2147483647;return s/2147483647};
+    (function t(x,y,len,ang,dep){
+      var x2=x+Math.sin(ang)*len,y2=y-Math.cos(ang)*len;
+      out.push('M'+x.toFixed(0)+' '+y.toFixed(0)+'L'+x2.toFixed(0)+' '+y2.toFixed(0));
+      if(dep>0){t(x2,y2,len*.74,ang-.42-r()*.3,dep-1);t(x2,y2,len*.7,ang+.38+r()*.3,dep-1);if(r()>.62)t(x2,y2,len*.6,ang+(r()-.5)*.3,dep-1)}
+      else tips.push('M'+x2.toFixed(0)+' '+y2.toFixed(0)+'h0');
+    })(c[0],c[1],c[2],0,c[3]);
+    p.setAttribute('d',p.dataset.tip?tips.join(''):out.join(''));
+  });
+
+  /* ===== scene state: one function of progress p (0..1) ===== */
+  var stage=$('.stage');
+  var LAYERS=[ /* id, y0, y1 (vh), x0, x1 (vw), p0, p1 */
+    ['sky',0,-88,0,0,0,.5],['seaF',0,-108,0,0,0,.5],['seaM',0,-128,0,-3,0,.5],['seaN',0,-152,0,4,0,.5],
+    ['reefM',108,-108,0,0,.1,.74],['reefN',122,-146,0,0,.16,.7],['school',4,-8,-30,135,.28,.7],['school2',0,6,120,-50,.4,.82],
+    ['floor',100,0,0,0,.66,.95],['bubbles',30,-70,0,0,.18,1],['snow',34,-50,0,0,.4,1]
+  ].map(function(l){return {el:document.getElementById(l[0]),a:l}});
+  var OPS=[['shafts',[[0,0],[.14,0],[.28,1],[.7,.7],[.95,0]]],['dim',[[0,0],[.4,0],[.75,.55],[1,.8]]],['snow',[[0,0],[.42,0],[.6,1],[1,1]]],['school',[[0,0],[.26,0],[.32,1],[.66,1],[.72,0]]],['school2',[[0,0],[.38,0],[.44,1],[.76,1],[.82,0]]],['bubbles',[[0,0],[.2,0],[.3,.9],[.8,.9],[.95,0]]]];
+  var DEPTH=[[0,0],[.22,8],[.46,32],[.69,180],[1,1100]];
+  function kf(pts,p){for(var i=1;i<pts.length;i++){if(p<=pts[i][0]){var a=pts[i-1],b=pts[i],t=(p-a[0])/(b[0]-a[0]||1);return a[1]+(b[1]-a[1])*t}}return pts[pts.length-1][1]}
+  var caps=$$('.cap'),hero=$('.hero'),gk=$('#gk'),gv=$('#gv');
+  function render(p){
+    var H=stage.clientHeight,W=stage.clientWidth;
+    LAYERS.forEach(function(L){
+      var a=L.a,t=Math.min(1,Math.max(0,(p-a[5])/(a[6]-a[5])));
+      L.el.style.transform='translate3d('+((a[3]+(a[4]-a[3])*t)*W/100).toFixed(1)+'px,'+((a[1]+(a[2]-a[1])*t)*H/100).toFixed(1)+'px,0)';
+    });
+    OPS.forEach(function(o){document.getElementById(o[0]).style.opacity=kf(o[1],p).toFixed(3)});
+    if(!ANIM)return;
+    hero.style.opacity=kf([[0,1],[.07,1],[.15,0]],p);hero.style.pointerEvents=p>.12?'none':'';
+    caps.forEach(function(c){
+      var a=+c.dataset.a,b=+c.dataset.b,o=Math.min(1,Math.max(0,(p-a)/.05));
+      if(b<1)o=Math.min(o,Math.max(0,(b+.04-p)/.05));
+      c.style.opacity=o.toFixed(3);c.style.transform='translateY('+((1-o)*24).toFixed(1)+'px)';
+    });
+    var d=kf(DEPTH,p);gv.textContent=Math.round(d).toLocaleString('en-US')+' m';
+    gk.style.transform='translateY('+(p*($('.gauge').clientHeight-12)).toFixed(1)+'px)';
+  }
+  render(0);
+
+  /* ===== forms (sends nothing) ===== */
+  $('#form').addEventListener('submit',function(e){
+    e.preventDefault();
+    $('#msg').textContent=$('#fe').value&&/\S+@\S+/.test($('#fe').value)?'Template form: nothing was sent. Connect it to your own booking tool.':'Add an email address first. (This template form sends nothing.)';
+  });
+  if(!ANIM){$$('.wp').forEach(function(w){w.classList.add('on')});$$('#legs li').forEach(function(l){l.classList.add('on')});return}
+
+  /* ===== gsap ===== */
+  gsap.registerPlugin(ScrollTrigger);
+  var proxy={p:0},mm=gsap.matchMedia();
+  var ship=$('#ship'),path=$('#rt'),PL=path.getTotalLength(),wps=$$('.wp'),legs=$$('#legs li'),fr=[];
+  wps.forEach(function(w){var c=w.querySelector('circle'),x=+c.getAttribute('cx'),y=+c.getAttribute('cy'),best=0,bd=1e9;
+    for(var l=0;l<=PL;l+=3){var q=path.getPointAtLength(l),dd=Math.hypot(q.x-x,q.y-y);if(dd<bd){bd=dd;best=l}}fr.push(best/PL)});
+  function drawRoute(p){
+    path.style.strokeDashoffset=(PL*(1-p)).toFixed(1);
+    var pt=path.getPointAtLength(PL*p),pb=path.getPointAtLength(Math.min(PL,PL*p+2)),pa=path.getPointAtLength(Math.max(0,PL*p-2));
+    ship.setAttribute('transform','translate('+pt.x.toFixed(1)+' '+pt.y.toFixed(1)+') rotate('+(Math.atan2(pb.y-pa.y,pb.x-pa.x)*180/Math.PI+90).toFixed(1)+')');
+    wps.forEach(function(w,i){var on=p>=fr[i]-.005;w.classList.toggle('on',on);legs[i].classList.toggle('on',on)});
+  }
+  path.style.strokeDasharray=PL;drawRoute(0);
+
+  mm.add({d:'(min-width:761px)',m:'(max-width:760px)'},function(ctx){
+    var mob=ctx.conditions.m;
+    /* 1. descent: pinned, one progress value drives every layer */
+    ScrollTrigger.create({trigger:'#descent',start:'top top',end:function(){return '+='+Math.round(innerHeight*(mob?4.2:5.2))},pin:true,scrub:true,anticipatePin:1,invalidateOnRefresh:true,
+      onUpdate:function(s){gsap.to(proxy,{p:s.progress,duration:.55,ease:'power2.out',overwrite:true,onUpdate:function(){render(proxy.p)}})}});
+    /* 2. horizontal rail: pin + x scrub with measured distance */
+    var track=$('#track'),cn=$('#cn'),cb=$('#cb');
+    var dist=function(){return Math.max(0,track.scrollWidth-innerWidth+(mob?20:70))};
+    gsap.to(track,{x:function(){return -dist()},ease:'none',scrollTrigger:{trigger:'#voyages',start:'top top',end:function(){return '+='+Math.round(dist()*(mob?1.15:1.05))},pin:true,scrub:.6,anticipatePin:1,invalidateOnRefresh:true,
+      onUpdate:function(s){cb.style.transform='scaleX('+(.2+.8*s.progress).toFixed(3)+')';cn.textContent='0'+1+Math.round(s.progress*4)}}});
+    /* 3. route draws with strokeDashoffset */
+    ScrollTrigger.create({trigger:'#route',start:mob?'top 55%':'top top',end:mob?'bottom 75%':function(){return '+='+Math.round(innerHeight*1.4)},pin:!mob,scrub:.5,anticipatePin:1,invalidateOnRefresh:true,onUpdate:function(s){drawRoute(s.progress)}});
+    return function(){gsap.set(track,{clearProps:'transform'});path.style.strokeDashoffset=PL};
+  });
+
+  /* ===== departure board: flip-scramble text ===== */
+  var CH='ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+  function scramble(el,delay){
+    var t=el.dataset.t,n=t.length,o={v:0};
+    gsap.to(o,{v:1,duration:.5+n*.035,delay:delay,ease:'none',onUpdate:function(){
+      var k=Math.floor(o.v*n),s=t.slice(0,k);for(var i=k;i<n;i++)s+=t[i]===' '?' ':CH[Math.random()*CH.length|0];el.textContent=s},
+      onComplete:function(){el.textContent=t}});
+  }
+  ScrollTrigger.create({trigger:'.bt',start:'top 82%',once:true,onEnter:function(){
+    $$('.br:not(.h)').forEach(function(r,i){$$('[data-t]',r).forEach(function(c,j){c.textContent=c.dataset.t.replace(/[^ ]/g,'-');scramble(c,.12*i+.03*j)})})}});
+
+  /* ===== reveals ===== */
+  $$('.rv').forEach(function(n){gsap.to(n,{opacity:1,y:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:n,start:'top 88%',once:true}})});
+  gsap.from('.hero h1',{yPercent:18,opacity:0,duration:1.3,ease:'power3.out',delay:.1});
+  window.addEventListener('load',function(){ScrollTrigger.refresh()});
+})();
+</script>
+</body>
+</html>
