@@ -5,17 +5,19 @@
 @section('keywords', 'Bekzod Erkinov, Laravel developer, PHP backend engineer, Flutter apps, Telegram bots, AI automation, Tashkent')
 @section('author', 'Bekzod Erkinov')
 @section('og_type', 'profile')
+@section('site_name', 'Next Gen Being')
+@section('share_image', asset('uploads/bekzod-og.png'))
 
 @php
-    // Dates intentionally omitted until the owner confirms them (sources disagree). Order = LinkedIn chronology.
+    // Dates intentionally omitted until the owner confirms them (sources disagree). Order = newest first; only the current role carries a 'Current' label, no dates.
     $eras = [
-        ['Uztelecom', 'Laravel Developer', 'SMS mailing back end and localization.'],
-        ['iOcto', 'PHP Web Developer', null],
-        ['NAPA Automotive', 'Business Partner and PHP Developer', null],
-        ['TINFIS', 'PHP Laravel Developer', 'E-commerce SaaS marketplace, including its translation module.'],
-        ['USOFT', 'Back End Developer', 'Laravel microservices on PostgreSQL, MongoDB, Redis, RabbitMQ and gRPC, shipped in Docker.'],
-        ['Voltiva', 'Chief Technology Officer', null],
-        ['Xonsaroy', 'Back End Developer', 'PHP and Laravel.'],
+        ['Xonsaroy', 'Back End Developer', 'PHP and Laravel.', true],
+        ['Voltiva', 'Chief Technology Officer', null, false],
+        ['USOFT', 'Back End Developer', 'Laravel microservices on PostgreSQL, MongoDB, Redis, RabbitMQ and gRPC, shipped in Docker.', false],
+        ['TINFIS', 'PHP Laravel Developer', 'E-commerce SaaS marketplace, including its translation module.', false],
+        ['NAPA Automotive', 'Business Partner and PHP Developer', null, false],
+        ['iOcto', 'PHP Web Developer', null, false],
+        ['Uztelecom', 'Laravel Developer', 'SMS mailing back end and localization.', false],
     ];
     $products = [
         ['NextGenBeing', 'AI tutorials and builder tools. You are on it.', url('/')],
@@ -119,6 +121,7 @@
         .bk-eb{grid-area:1/1;align-self:end;position:relative;z-index:1;padding:0 clamp(1rem,4vw,4rem) clamp(2rem,8vh,5rem);margin-left:auto;width:min(100%,46rem)}
         .bk-eb h2{margin:0 0 .35rem;font-size:clamp(1.9rem,4.6vw,3.6rem);line-height:1;font-weight:800;font-variation-settings:"wdth" 90,"wght" 800}
         .bk-eb .co{margin:0;font-size:clamp(1.2rem,2.2vw,1.7rem);color:var(--acc);font-weight:600}
+        .bk-eb .cur{display:inline-block;margin-left:.6rem;padding:.1rem .6rem;border:1px solid var(--acc);border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;vertical-align:middle}
         .bk-eb .note{margin:.9rem 0 0;max-width:34rem}
         @supports (animation-timeline:view()){
             .bk-eb>*{animation:bk-rise linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
@@ -127,6 +130,20 @@
         .bk-io .bk-eb>*{opacity:0;transform:translateY(40px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
         .bk-io .bk-eb>*.in{opacity:1;transform:none}
         @media(max-width:767px){.bk-era{min-height:66vh}.bk-eb{margin-left:0}.bk-yr{padding-left:.25rem;font-size:var(--fsm)}.bk-bar nav{display:none}.bk-name{font-size:20.5vw}.bk-tags{display:none}}
+
+        /* Site CSS forces #1a1a1a on div/p/span/li when <html> lacks .dark (light theme, or JS off).
+           This page is always dark, so restore its colors with higher specificity. */
+        html:not(.dark) .bk.bk.bk.bk.bk.bk :is(div,p,span,li,article){color:inherit}
+        html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-iris{color:var(--ink)}
+        html:not(.dark) .bk.bk.bk.bk.bk.bk .co,html:not(.dark) .bk.bk.bk.bk.bk.bk .ar,html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-end a span,html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-name .ln:nth-child(2) .ch{color:var(--acc)}
+        html:not(.dark) .bk.bk.bk.bk.bk.bk .d{color:var(--mute)}
+        html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-yr,html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-mq .tr span{color:transparent}
+        html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-mq .tr span::after{color:var(--acc)}
+        @media(hover:hover) and (pointer:fine){html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-row:hover .n,html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-row:focus-visible .n{color:var(--acc)}}
+
+        /* keep the fixed cookie banner from covering the hero tagline */
+        body:has(#cookie-consent:not(.hidden)) .bk-stage{padding-bottom:9.5rem}
+        @media(max-width:767px){body:has(#cookie-consent:not(.hidden)) .bk-stage{padding-bottom:15rem}}
 
         /* products */
         .bk-prod{padding-block:clamp(4rem,10vw,8rem)}
@@ -205,7 +222,7 @@
     </section>
 
     <section class="bk-eras" id="bk-eras" aria-label="Experience">
-        @foreach ($eras as [$company, $title, $note])
+        @foreach ($eras as [$company, $title, $note, $current])
             @php
                 $words = explode(' ', strtoupper($company));
                 $longest = max(array_map('strlen', $words));
@@ -215,7 +232,7 @@
                 <p class="bk-yr disp" aria-hidden="true">{!! implode('<br>', array_map('e', $words)) !!}</p>
                 <div class="bk-eb">
                     <h2 class="disp">{{ $title }}</h2>
-                    <p class="co">{{ $company }}</p>
+                    <p class="co">{{ $company }}@if ($current) <span class="cur">Current</span>@endif</p>
                     @if ($note)<p class="note">{{ $note }}</p>@endif
                 </div>
             </article>
@@ -254,7 +271,7 @@
             <h3>Education and languages</h3>
             <dl>
                 <dt>Inha University in Tashkent</dt><dd>Bachelor, Computer Software and Hardware Engineering, 2016 - 2020</dd>
-                <dt>Languages</dt><dd>Uzbek (native), Russian (working), English (IELTS 6.0 overall)</dd>
+                <dt>Languages</dt><dd>Uzbek (native), Russian (working), English (IELTS 6.0 overall, self-reported)</dd>
             </dl>
         </div>
     </section>

@@ -170,7 +170,7 @@
     @stack('head')
 
     @php
-        $siteName = setting('site_name', config('app.name'));
+        $siteName = trim($__env->yieldContent('site_name')) ?: setting('site_name', config('app.name'));
         $siteUrl = rtrim(config('app.url', url('/')), '/');
         // @section('x', 'value') stores the value already HTML-escaped; decode it
         // here so {{ }} below escapes exactly once. Without this every apostrophe
