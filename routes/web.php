@@ -24,6 +24,7 @@ Route::get('/', [LandingPageController::class, 'index'])->name('home');
 Route::get('/about', function () {
     return view('pages.about');
 })->name('about');
+Route::view('/bekzod', 'pages.bekzod')->name('bekzod');
 
 // /ru and /uz are official translations (task #837, 2026-12-06): handled by
 // App\Http\Middleware\DetectLocale, which strips the prefix before routing.
