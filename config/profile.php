@@ -6,7 +6,7 @@
 
 return [
     // Host that serves the mobile API (/api/v1/...) and public profile pages.
-    'domain' => env('PROFILE_DOMAIN', 'profile.nextgenbeing.com'),
+    'domain' => env('PROFILE_DOMAIN') ?: 'profile.nextgenbeing.com',
 
     // Key prefix for every cache/redis key and cache store used by this module.
     'cache_prefix' => env('PROFILE_CACHE_PREFIX', 'profile:'),
@@ -18,12 +18,12 @@ return [
     'auth' => [
         'access_ttl_minutes' => (int) env('PROFILE_ACCESS_TTL_MINUTES', 15),
         'refresh_ttl_days' => (int) env('PROFILE_REFRESH_TTL_DAYS', 60),
-        // 0 = strict: any reuse of a rotated refresh token revokes the family.
-        'refresh_reuse_grace_seconds' => (int) env('PROFILE_REFRESH_REUSE_GRACE', 0),
 
         'google' => [
             // Comma separated OAuth client IDs (web + iOS + Android) accepted as `aud`.
             'client_ids' => array_values(array_filter(array_map('trim', explode(',', (string) env('PROFILE_GOOGLE_CLIENT_IDS', ''))))),
+            // Required by default: a stolen id_token cannot be replayed without a server-issued nonce.
+            'require_nonce' => (bool) env('PROFILE_GOOGLE_REQUIRE_NONCE', true),
             'jwks_url' => 'https://www.googleapis.com/oauth2/v3/certs',
             'issuers' => ['https://accounts.google.com', 'accounts.google.com'],
         ],

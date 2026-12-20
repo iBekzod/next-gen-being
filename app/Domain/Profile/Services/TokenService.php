@@ -44,14 +44,11 @@ class TokenService
                 return;
             }
             if ($row->rotated_at) {
-                $grace = (int) config('profile.auth.refresh_reuse_grace_seconds');
-                if ($grace <= 0 || $row->rotated_at->lt(now()->subSeconds($grace))) {
-                    // Reuse of a rotated token: assume theft, kill the family.
-                    $this->revokeFamilyRows($row->family_id, 'reuse_detected');
-                    $failure = ['refresh_reused', 'Xavfsizlik sababli sessiya yopildi. Qayta kiring.'];
+                // Reuse of a rotated token: assume theft, kill the family (strict, no grace window).
+                $this->revokeFamilyRows($row->family_id, 'reuse_detected');
+                $failure = ['refresh_reused', 'Xavfsizlik sababli sessiya yopildi. Qayta kiring.'];
 
-                    return;
-                }
+                return;
             }
             if ($row->expires_at->isPast()) {
                 $this->revokeFamilyRows($row->family_id, 'expired');

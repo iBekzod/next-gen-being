@@ -35,9 +35,13 @@ class RequestAccountDeletion
 
             $hold = now()->addDays((int) config('profile.account.slug_hold_days'));
             Profile::where('user_id', $user->id)->get()->each(function (Profile $p) use ($user, $hold) {
-                SlugReservation::updateOrCreate(['slug' => $p->slug], [
-                    'reason' => 'deleted_hold', 'until' => $hold, 'holder_user_id' => $user->id, 'profile_id' => $p->id,
-                ]);
+                // never downgrade an owner/admin reservation into an expiring hold
+                $existing = SlugReservation::where('slug', $p->slug)->first();
+                if (! $existing || in_array($existing->reason, ['redirect', 'deleted_hold'], true)) {
+                    SlugReservation::updateOrCreate(['slug' => $p->slug], [
+                        'reason' => 'deleted_hold', 'until' => $hold, 'holder_user_id' => $user->id, 'profile_id' => $p->id,
+                    ]);
+                }
                 $p->delete(); // soft delete: public page 404 right now
             });
 

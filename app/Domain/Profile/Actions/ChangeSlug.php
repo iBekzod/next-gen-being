@@ -44,10 +44,13 @@ class ChangeSlug
                 $profile->slug = $new;
                 $profile->slug_changed_at = now();
                 $profile->save();
-                SlugReservation::updateOrCreate(['slug' => $old], [
-                    'reason' => 'redirect', 'holder_user_id' => $user->id, 'profile_id' => $profile->id,
-                    'until' => now()->addDays((int) config('profile.account.slug_redirect_days')),
-                ]);
+                $existing = SlugReservation::where('slug', $old)->first();
+                if (! $existing || in_array($existing->reason, ['redirect', 'deleted_hold'], true)) {
+                    SlugReservation::updateOrCreate(['slug' => $old], [
+                        'reason' => 'redirect', 'holder_user_id' => $user->id, 'profile_id' => $profile->id,
+                        'until' => now()->addDays((int) config('profile.account.slug_redirect_days')),
+                    ]);
+                }
 
                 return $profile;
             });

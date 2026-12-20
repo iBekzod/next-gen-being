@@ -19,7 +19,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/categories/{category:slug}', [ApiCategoryController::class, 'show']);
 
     // Protected API routes
-    Route::middleware(['auth:sanctum'])->group(function () {
+    Route::middleware(['auth:sanctum', \App\Domain\Profile\Http\Middleware\RejectProfileTokens::class])->group(function () {
         Route::post('/posts/{post}/like', [ApiPostController::class, 'like']);
         Route::post('/posts/{post}/bookmark', [ApiPostController::class, 'bookmark']);
         Route::post('/posts/{post}/comments', [ApiPostController::class, 'storeComment']);

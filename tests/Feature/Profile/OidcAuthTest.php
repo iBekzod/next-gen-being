@@ -204,4 +204,13 @@ class OidcAuthTest extends TestCase
 
         return $pem;
     }
+
+    public function test_google_requires_a_nonce_by_default(): void
+    {
+        $this->assertTrue(\Illuminate\Support\Facades\Config::get('profile.auth.google.require_nonce') === false); // helper turned it off
+        config(['profile.auth.google.require_nonce' => true]);
+        $this->googleLogin()->assertStatus(401)->assertJsonPath('code', 'invalid_nonce');
+        $n = $this->nonce();
+        $this->api('POST', '/auth/google', ['id_token' => $this->idToken($this->googleClaims(['nonce' => $n])), 'nonce' => $n])->assertStatus(201);
+    }
 }

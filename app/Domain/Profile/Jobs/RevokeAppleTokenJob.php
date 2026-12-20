@@ -34,6 +34,9 @@ class RevokeAppleTokenJob implements ShouldQueue
     public function handle(AppleClient $apple): void
     {
         $account = ProfileAccount::where('user_id', $this->userId)->first();
+        if ($account && ! $account->isPendingDeletion()) {
+            return; // restored (or purged) in the meantime: do not revoke a live account's token
+        }
         $identities = UserIdentity::where('user_id', $this->userId)->where('provider', 'apple')->whereNotNull('apple_refresh_token')->get();
 
         if ($identities->isEmpty()) {

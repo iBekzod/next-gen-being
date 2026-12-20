@@ -196,4 +196,29 @@ class ProfileAuthorizationTest extends TestCase
         $h = $this->bearer(User::factory()->create()) + ['Idempotency-Key' => str_repeat('x', 101)];
         $this->api('POST', '/profiles', ['slug' => 'whatever'], $h)->assertStatus(422)->assertJsonPath('code', 'invalid_idempotency_key');
     }
+
+    public function test_owner_reservation_is_not_downgraded_by_slug_change_or_deletion(): void
+    {
+        $owner = User::factory()->create();
+        UserIdentity::create(['user_id' => $owner->id, 'provider' => 'google', 'subject' => 'o', 'email' => 'owner@example.test', 'email_verified' => true]);
+        $h = $this->bearer($owner);
+        $id = $this->api('POST', '/profiles', ['slug' => 'bekzoderkinov'], $h)->assertStatus(201)->json('data.id');
+
+        $this->api('PATCH', "/profiles/$id/slug", ['slug' => 'something-else'], $h)->assertOk();
+        $this->assertDatabaseHas('slug_reservations', ['slug' => 'bekzoderkinov', 'reason' => 'owner', 'until' => null]);
+    }
+
+    public function test_stale_idempotency_claim_is_released_but_a_fresh_one_blocks(): void
+    {
+        $u = User::factory()->create();
+        $h = $this->bearer($u) + ['Idempotency-Key' => 'stuck'];
+        $row = \App\Domain\Profile\Models\IdempotencyKey::create(['user_id' => $u->id, 'key' => 'stuck', 'fingerprint' => str_repeat('a', 64), 'expires_at' => now()->addDay(), 'created_at' => now()]);
+
+        // fresh claim of a request still "running" (same fingerprint would be needed to get 409; different => 422)
+        $this->api('POST', '/profiles', ['slug' => 'later-ok'], $h)->assertStatus(422)->assertJsonPath('code', 'idempotency_key_reuse');
+
+        // the process that owned it died long ago: claim is released and the call goes through
+        $row->forceFill(['created_at' => now()->subMinutes(5)])->save();
+        $this->api('POST', '/profiles', ['slug' => 'later-ok'], $h)->assertStatus(201);
+    }
 }

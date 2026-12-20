@@ -21,13 +21,13 @@ class OtpService
     {
     }
 
-    public function request(string $channel, string $rawTarget, string $purpose, ?int $userId, string $lang = 'uz'): void
+    public function request(string $channel, string $rawTarget, string $purpose, ?int $userId, string $lang = 'uz', ?string $ip = null): void
     {
         $cfg = $this->cfg($channel);
         $target = $this->normalize($channel, $rawTarget);
         $hash = $this->targetHash($channel, $target);
 
-        $this->assertNotBlocked($hash);
+        $this->assertNotBlocked($hash, $ip);
 
         $last = OtpChallenge::where('target_hash', $hash)->latest('created_at')->first();
         if ($last && $last->created_at->gt(now()->subSeconds($cfg['resend_seconds']))) {
@@ -67,13 +67,13 @@ class OtpService
         }
     }
 
-    public function verify(string $channel, string $rawTarget, string $code, string $purpose, ?int $userId): VerifiedIdentity
+    public function verify(string $channel, string $rawTarget, string $code, string $purpose, ?int $userId, ?string $ip = null): VerifiedIdentity
     {
         $cfg = $this->cfg($channel);
         $target = $this->normalize($channel, $rawTarget);
         $hash = $this->targetHash($channel, $target);
 
-        $this->assertNotBlocked($hash);
+        $this->assertNotBlocked($hash, $ip);
 
         $ok = DB::transaction(function () use ($hash, $code, $purpose, $userId) {
             $q = OtpChallenge::where('target_hash', $hash)->where('purpose', $purpose)
@@ -100,10 +100,10 @@ class OtpService
         });
 
         if (! $ok) {
-            $this->recordFailure($hash, $cfg);
+            $this->recordFailure($hash, $cfg, $ip);
             throw ProfileApiException::make('invalid_code', 'Kod noto\'g\'ri yoki muddati tugagan.', 422, 'code');
         }
-        $this->store()->forget($this->key('fail:'.$hash));
+        $this->store()->forget($this->key('fail:'.$hash.'|'.sha1((string) $ip)));
 
         return $channel === 'email'
             ? new VerifiedIdentity('email', $target, $target, true, null, Hmac::maskEmail($target))
@@ -151,25 +151,40 @@ class OtpService
         return Hmac::hash('otp-code', $challengeId.'|'.$code);
     }
 
-    private function assertNotBlocked(string $hash): void
+    /**
+     * Blocking is per (target, IP): a stranger guessing wrong codes cannot lock the real owner out from
+     * another IP. A much higher per-target ceiling (all IPs together) still stops distributed guessing.
+     */
+    private function assertNotBlocked(string $hash, ?string $ip): void
     {
-        $until = $this->store()->get($this->key('block:'.$hash));
-        if ($until) {
-            $wait = max(1, $until - time());
-            throw new ProfileApiException('otp_blocked', 'Juda ko\'p noto\'g\'ri urinish. Keyinroq urinib ko\'ring.', 429, null, ['Retry-After' => $wait], ['retry_after' => $wait]);
+        foreach (['block:'.$hash.'|'.sha1((string) $ip), 'block:'.$hash] as $k) {
+            $until = $this->store()->get($this->key($k));
+            if ($until) {
+                $wait = max(1, $until - time());
+                throw new ProfileApiException('otp_blocked', 'Juda ko\'p noto\'g\'ri urinish. Keyinroq urinib ko\'ring.', 429, null, ['Retry-After' => $wait], ['retry_after' => $wait]);
+            }
         }
     }
 
-    private function recordFailure(string $hash, array $cfg): void
+    private function recordFailure(string $hash, array $cfg, ?string $ip): void
     {
         $store = $this->store();
-        $key = $this->key('fail:'.$hash);
-        $store->add($key, 0, now()->addMinutes($cfg['block_minutes']));
-        $n = $store->increment($key);
-        if ($n >= $cfg['max_attempts']) {
-            $store->put($this->key('block:'.$hash), time() + $cfg['block_minutes'] * 60, now()->addMinutes($cfg['block_minutes']));
-            $store->forget($key);
+        $ttl = now()->addMinutes($cfg['block_minutes']);
+        $until = time() + $cfg['block_minutes'] * 60;
+
+        $perIpKey = $this->key('fail:'.$hash.'|'.sha1((string) $ip));
+        $store->add($perIpKey, 0, $ttl);
+        if ($store->increment($perIpKey) >= $cfg['max_attempts']) {
+            $store->put($this->key('block:'.$hash.'|'.sha1((string) $ip)), $until, $ttl);
+            $store->forget($perIpKey);
             OtpChallenge::where('target_hash', $hash)->whereNull('consumed_at')->update(['consumed_at' => now()]);
+        }
+
+        $targetKey = $this->key('failt:'.$hash);
+        $store->add($targetKey, 0, $ttl);
+        if ($store->increment($targetKey) >= $cfg['max_attempts'] * 5) {
+            $store->put($this->key('block:'.$hash), $until, $ttl);
+            $store->forget($targetKey);
         }
     }
 

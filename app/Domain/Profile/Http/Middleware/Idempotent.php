@@ -29,6 +29,8 @@ class Idempotent
         $fingerprint = hash('sha256', $request->method().'|'.$request->path().'|'.$request->getContent());
 
         IdempotencyKey::where('user_id', $uid)->where('expires_at', '<', now())->delete();
+        // a claim whose process died never got a response: free it after a minute so retries are not stuck
+        IdempotencyKey::where('user_id', $uid)->where('key', $key)->whereNull('response_status')->where('created_at', '<', now()->subMinute())->delete();
 
         // INSERT ... ON CONFLICT DO NOTHING: atomic claim of the key without raising (and poisoning) a transaction.
         $claimed = IdempotencyKey::query()->insertOrIgnore([

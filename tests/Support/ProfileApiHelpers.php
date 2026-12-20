@@ -21,6 +21,7 @@ trait ProfileApiHelpers
             'profile.auth.google.client_ids' => ['google-client-1'],
             'profile.auth.apple.client_ids' => ['uz.test.app'],
             'profile.owner_email' => 'owner@example.test',
+            'profile.auth.google.require_nonce' => false, // default is true; see OidcAuthTest::test_google_requires_a_nonce_by_default
         ]);
         Cache::flush();
         // Livewire keeps a static "no-store" flag that leaks from earlier Livewire tests into later requests.

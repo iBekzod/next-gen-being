@@ -142,4 +142,16 @@ class IdentityLinkingTest extends TestCase
         $this->assertStringNotContainsString('SECRET-APPLE', $body);
         $this->assertStringNotContainsString('password', $body);
     }
+
+    public function test_unlinking_google_also_clears_the_legacy_blog_link(): void
+    {
+        $u = User::factory()->create(['email' => 'old@example.test', 'oauth_provider' => 'google', 'oauth_provider_id' => 'g-sub-1']);
+        UserIdentity::create(['user_id' => $u->id, 'provider' => 'email', 'subject' => 'old@example.test', 'email' => 'old@example.test', 'email_verified' => true]);
+        $this->googleLogin(['email' => 'old@example.test'])->assertOk(); // legacy match creates the identity
+        $google = UserIdentity::where('user_id', $u->id)->where('provider', 'google')->firstOrFail();
+
+        $this->api('DELETE', '/auth/identities/'.$google->id, [], $this->bearer($u))->assertNoContent();
+        $this->assertNull($u->fresh()->oauth_provider_id);
+        $this->googleLogin(['email' => 'old@example.test'])->assertStatus(409); // no silent re-link
+    }
 }

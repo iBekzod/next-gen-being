@@ -160,6 +160,7 @@ class AccountDeletionTest extends TestCase
         Queue::fake();
         [$u, $h, $p] = $this->publishedUser();
         UserIdentity::create(['user_id' => $u->id, 'provider' => 'email', 'subject' => $u->email, 'email' => $u->email, 'email_verified' => true]);
+        ProfileAccount::updateOrCreate(['user_id' => $u->id], ['created_via_app' => true]); // signed up through the app
         $email = $u->email;
         $this->api('DELETE', '/me', ['confirm' => 'DELETE'], $h)->assertStatus(202);
 
@@ -235,5 +236,42 @@ class AccountDeletionTest extends TestCase
         [$u, $h] = $this->publishedUser();
         $this->api('DELETE', '/me', ['confirm' => 'DELETE'], $h)->assertStatus(202);
         Queue::assertNotPushed(RevokeAppleTokenJob::class);
+    }
+
+    public function test_purge_keeps_the_main_site_account_of_a_pre_existing_user(): void
+    {
+        Queue::fake();
+        // a blog / billing user who only tried the app: created_via_app = false
+        $u = User::factory()->create(['email' => 'blog@example.test', 'name' => 'Blog Author']);
+        $h = $this->bearer($u);
+        $this->api('POST', '/profiles', ['slug' => 'blog-person'], $h)->assertStatus(201);
+        UserIdentity::create(['user_id' => $u->id, 'provider' => 'email', 'subject' => 'blog@example.test', 'email' => 'blog@example.test', 'email_verified' => true]);
+        ProfileAccount::firstOrCreate(['user_id' => $u->id], ['created_via_app' => false]);
+        $pwd = $u->password;
+
+        $this->api('DELETE', '/me', ['confirm' => 'DELETE'], $h)->assertStatus(202);
+        $this->travel(31)->days();
+        Artisan::call('profile:prune');
+
+        $u->refresh();
+        $this->assertSame('blog@example.test', $u->email);
+        $this->assertSame('Blog Author', $u->name);
+        $this->assertSame($pwd, $u->password);
+        $this->assertTrue((bool) $u->is_active);
+        $this->assertSame(0, Profile::withTrashed()->where('user_id', $u->id)->count());
+        $this->assertSame(0, UserIdentity::where('user_id', $u->id)->count());
+        $this->assertNotNull(ProfileAccount::where('user_id', $u->id)->value('purged_at'));
+    }
+
+    public function test_apple_revoke_job_does_nothing_for_a_restored_account(): void
+    {
+        [$u] = $this->publishedUser();
+        UserIdentity::create(['user_id' => $u->id, 'provider' => 'apple', 'subject' => 'a1', 'apple_refresh_token' => 'apple-rt-xyz']);
+        ProfileAccount::firstOrCreate(['user_id' => $u->id]); // not pending deletion
+        $this->resetHttpFake();
+        Http::fake();
+        (new RevokeAppleTokenJob($u->id))->handle(app(\App\Domain\Profile\Services\AppleClient::class));
+        Http::assertNothingSent();
+        $this->assertSame('apple-rt-xyz', UserIdentity::where('provider', 'apple')->first()->apple_refresh_token);
     }
 }

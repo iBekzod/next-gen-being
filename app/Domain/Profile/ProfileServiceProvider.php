@@ -56,6 +56,9 @@ class ProfileServiceProvider extends ServiceProvider
         RateLimiter::for('profile-api', fn (Request $r) => Limit::perMinute((int) config('profile.rate_limits.api_per_minute'))->by('pi|'.($r->bearerToken() ? sha1($r->bearerToken()) : $r->ip())));
 
         $this->app->booted(function () {
+            if ($this->app->routesAreCached()) {
+                return; // route:cache already contains them
+            }
             // API first (profile-domain only), public /{slug} last so existing pages keep priority.
             Route::middleware([])->group(__DIR__.'/Http/routes.php');
             Route::group([], __DIR__.'/Http/public-routes.php');

@@ -59,7 +59,7 @@ class AuthController
     public function emailRequest(Request $request): JsonResponse
     {
         $d = $request->validate(['email' => 'required|string|max:254']);
-        $this->otp->request('email', $d['email'], 'login', null, $this->locale($request));
+        $this->otp->request('email', $d['email'], 'login', null, $this->locale($request), $request->ip());
 
         return $this->requested('email');
     }
@@ -67,7 +67,7 @@ class AuthController
     public function emailVerify(Request $request): JsonResponse
     {
         $d = $request->validate(['email' => 'required|string|max:254', 'code' => ['required', 'regex:/^\d{6}$/']] + $this->deviceRules());
-        $v = $this->otp->verify('email', $d['email'], $d['code'], 'login', null);
+        $v = $this->otp->verify('email', $d['email'], $d['code'], 'login', null, $request->ip());
 
         return $this->session($this->signIn->handle($v, $this->device($request, $d), $this->locale($request)));
     }
@@ -75,7 +75,7 @@ class AuthController
     public function phoneRequest(Request $request): JsonResponse
     {
         $d = $request->validate(['phone' => 'required|string|max:32']);
-        $this->otp->request('phone', $d['phone'], 'login', null, $this->locale($request));
+        $this->otp->request('phone', $d['phone'], 'login', null, $this->locale($request), $request->ip());
 
         return $this->requested('phone');
     }
@@ -83,7 +83,7 @@ class AuthController
     public function phoneVerify(Request $request): JsonResponse
     {
         $d = $request->validate(['phone' => 'required|string|max:32', 'code' => ['required', 'regex:/^\d{6}$/']] + $this->deviceRules());
-        $v = $this->otp->verify('phone', $d['phone'], $d['code'], 'login', null);
+        $v = $this->otp->verify('phone', $d['phone'], $d['code'], 'login', null, $request->ip());
 
         return $this->session($this->signIn->handle($v, $this->device($request, $d), $this->locale($request)));
     }
@@ -98,6 +98,7 @@ class AuthController
     /** Works with a still valid access token OR with the refresh token (access may already be expired). */
     public function logout(Request $request): JsonResponse
     {
+        $request->validate(['refresh_token' => 'nullable|string|max:200']);
         $family = null;
         if ($rt = $request->input('refresh_token')) {
             $family = RefreshToken::where('token_hash', hash('sha256', (string) $rt))->value('family_id');
@@ -154,8 +155,8 @@ class AuthController
         $v = match ($d['provider']) {
             'google' => $this->oidc->google($d['id_token'], $d['nonce'] ?? null),
             'apple' => $this->oidc->apple($d['id_token'], $d['nonce'] ?? null, $d['authorization_code'] ?? null),
-            'email' => $this->otp->verify('email', $d['email'], $d['code'], 'link', $user->id),
-            'phone' => $this->otp->verify('phone', $d['phone'], $d['code'], 'link', $user->id),
+            'email' => $this->otp->verify('email', $d['email'], $d['code'], 'link', $user->id, $request->ip()),
+            'phone' => $this->otp->verify('phone', $d['phone'], $d['code'], 'link', $user->id, $request->ip()),
         };
         $link->handle($user, $v);
 
@@ -171,7 +172,7 @@ class AuthController
             'phone' => 'required_if:provider,phone|nullable|string|max:32',
         ]);
         $target = $d['provider'] === 'email' ? $d['email'] : $d['phone'];
-        $this->otp->request($d['provider'], $target, 'link', $request->user()->id, $this->locale($request));
+        $this->otp->request($d['provider'], $target, 'link', $request->user()->id, $this->locale($request), $request->ip());
 
         return $this->requested($d['provider']);
     }

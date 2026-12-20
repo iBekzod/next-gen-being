@@ -20,7 +20,8 @@ class NonceStore
     /** @return string the raw nonce (consumed) */
     public function consume(?string $nonce): string
     {
-        if (! $nonce || ! $this->store()->pull($this->key($nonce))) {
+        // forget() reports whether the key existed: only one concurrent consumer can win
+        if (! $nonce || ! $this->store()->has($this->key($nonce)) || ! $this->store()->forget($this->key($nonce))) {
             throw ProfileApiException::make('invalid_nonce', 'Nonce eskirgan yoki noto\'g\'ri. Qayta urinib ko\'ring.', 401, 'nonce');
         }
 

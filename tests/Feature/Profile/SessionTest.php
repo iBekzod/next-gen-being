@@ -194,4 +194,19 @@ class SessionTest extends TestCase
         $this->refresh($s['refresh_token'])->assertStatus(401);
         $this->me($s['access_token'])->assertStatus(401);
     }
+
+    public function test_profile_tokens_are_rejected_by_the_main_site_api(): void
+    {
+        $s = $this->login();
+        $this->json('GET', 'https://nextgenbeing.com/api/v1/user/profile', [], ['Authorization' => 'Bearer '.$s['access_token']])->assertStatus(401);
+        // while a normal blog token still reaches the controller (not 401)
+        $blog = User::factory()->create()->createToken('blog-api')->plainTextToken;
+        $this->app['auth']->forgetGuards();
+        $this->assertNotSame(401, $this->json('GET', 'https://nextgenbeing.com/api/v1/user/profile', [], ['Authorization' => 'Bearer '.$blog])->status());
+    }
+
+    public function test_logout_rejects_non_string_refresh_token(): void
+    {
+        $this->api('POST', '/auth/logout', ['refresh_token' => ['x']])->assertStatus(422);
+    }
 }

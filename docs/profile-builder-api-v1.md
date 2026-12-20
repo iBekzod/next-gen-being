@@ -12,7 +12,7 @@ Host: `profile.nextgenbeing.com` (config `profile.domain`), prefix `/api/v1`, JS
 | Call | Body | Result |
 |---|---|---|
 | `POST /auth/nonce` | - | `{nonce, expires_in}` one-time; needed for Apple, optional for Google |
-| `POST /auth/google` | `id_token`, `nonce?`, `device_name?`, `platform?` | session (201 new user / 200) |
+| `POST /auth/google` | `id_token`, `nonce` (required; from /auth/nonce, pass it to the Google SDK), `device_name?`, `platform?` | session (201 new user / 200) |
 | `POST /auth/apple` | `id_token`, `nonce` (raw; send sha256(nonce) to Apple), `authorization_code?`, `name?` | session |
 | `POST /auth/email/request` | `email` | 202 `{ok, resend_after}` (same answer for unknown emails) |
 | `POST /auth/email/verify` | `email`, `code` (6 digits) | session |

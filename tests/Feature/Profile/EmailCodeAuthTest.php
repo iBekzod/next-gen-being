@@ -171,4 +171,30 @@ class EmailCodeAuthTest extends TestCase
         $this->assertSame(1, User::where('email', 'ali@example.test')->count());
         $this->assertCount(2, $r->json('user.identities'));
     }
+
+    public function test_a_stranger_cannot_lock_the_owner_out_from_another_ip(): void
+    {
+        $code = $this->requestCode();
+        for ($i = 0; $i < 3; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.9']);
+            $this->api('POST', '/auth/email/verify', ['email' => 'vali@example.test', 'code' => $this->wrong($code)])->assertStatus(422);
+        }
+        $this->api('POST', '/auth/email/verify', ['email' => 'vali@example.test', 'code' => $this->wrong($code)])->assertStatus(429); // attacker IP blocked
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7']);
+        // the real owner on a different IP: the challenge was burned by the attacker, but requesting a new code is not blocked
+        $this->travel(61)->seconds();
+        $this->api('POST', '/auth/email/request', ['email' => 'vali@example.test'])->assertStatus(202);
+    }
+
+    public function test_distributed_guessing_hits_the_per_target_ceiling(): void
+    {
+        config(['profile.auth.email_code.max_attempts' => 3]);
+        $this->requestCode();
+        for ($i = 0; $i < 15; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.'.($i + 1)]);
+            $this->api('POST', '/auth/email/verify', ['email' => 'vali@example.test', 'code' => '000000']);
+        }
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.99']);
+        $this->api('POST', '/auth/email/verify', ['email' => 'vali@example.test', 'code' => '000000'])->assertStatus(429)->assertJsonPath('code', 'otp_blocked');
+    }
 }

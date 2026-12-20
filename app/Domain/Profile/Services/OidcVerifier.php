@@ -28,7 +28,7 @@ class OidcVerifier
         $this->assertClaims($claims, $cfg['issuers'], $cfg['client_ids'], 'google');
         // Google supports an optional nonce: when the app sends one it must be ours and match.
         $claimNonce = $claims->nonce ?? null;
-        if ($nonce !== null || $claimNonce !== null) {
+        if ($cfg['require_nonce'] || $nonce !== null || $claimNonce !== null) {
             $this->assertNonce($claimNonce, $nonce);
         }
 

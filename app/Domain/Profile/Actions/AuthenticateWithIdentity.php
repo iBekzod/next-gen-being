@@ -37,7 +37,12 @@ class AuthenticateWithIdentity
             throw ProfileApiException::make('email_not_verified', 'Provayderdagi email tasdiqlanmagan.', 401, 'email');
         }
 
-        [$user, $identity, $isNew] = DB::transaction(fn () => $this->resolve($v, $locale));
+        try {
+            [$user, $identity, $isNew] = DB::transaction(fn () => $this->resolve($v, $locale));
+        } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+            // two first logins raced (same email/subject): the loser re-resolves against the winner's rows
+            [$user, $identity, $isNew] = DB::transaction(fn () => $this->resolve($v, $locale));
+        }
 
         if ($user->is_active === false) {
             throw ProfileApiException::make('account_disabled', 'Hisob o\'chirilgan yoki bloklangan.', 403);
@@ -143,6 +148,9 @@ class AuthenticateWithIdentity
             'created_via_app' => $isNew,
             'locale' => in_array($locale, ['uz', 'uz-Cyrl', 'ru', 'en'], true) ? $locale : 'uz',
         ]);
+        if ($acc->purged_at) { // data was purged earlier: start over as a fresh account
+            $acc->update(['purged_at' => null, 'deletion_requested_at' => null, 'purge_after' => null, 'restored_at' => null, 'apple_revoke_state' => null]);
+        }
     }
 
     private function wipeSquatterCredentials(User $user): void
@@ -153,6 +161,7 @@ class AuthenticateWithIdentity
             'password_updated_at' => now(),
             'remember_token' => Str::random(10),
         ])->save();
+        UserIdentity::where('user_id', $user->id)->delete();
         $this->tokens->revokeAllForUser($user, 'squatter_wipe');
         $user->tokens()->delete();
     }

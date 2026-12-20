@@ -14,8 +14,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * Hard-deletes profile data of accounts whose grace period ended and ANONYMISES the shared users row
- * (the user may own blog content, so the row itself is kept but unusable). Slug holds stay until `until`.
+ * Hard-deletes profile data of accounts whose grace period ended. Only users CREATED by the app
+ * (created_via_app) are anonymised; a pre-existing blog/billing user keeps their main-site account. Slug holds stay until `until`.
  */
 class PurgeDeletedAccounts
 {
@@ -31,7 +31,8 @@ class PurgeDeletedAccounts
                     RefreshToken::where('user_id', $uid)->delete();
                     OtpChallenge::where('user_id', $uid)->delete();
                     IdempotencyKey::where('user_id', $uid)->delete();
-                    if ($user = User::find($uid)) {
+                    // A blog/billing user who merely tried the app keeps their main-site account.
+                    if ($acc->created_via_app && ($user = User::find($uid))) {
                         $user->tokens()->delete();
                         $user->forceFill([
                             'name' => 'Deleted user',

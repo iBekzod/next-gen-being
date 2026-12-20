@@ -17,6 +17,11 @@ class UnlinkIdentity
             if ($count <= 1) {
                 throw ProfileApiException::make('last_identity', 'Oxirgi kirish usulini o\'chirib bo\'lmaydi.', 422);
             }
+            if ($identity->provider === 'google') {
+                // legacy blog Google link would otherwise re-create the identity on next login
+                \App\Models\User::where('id', $identity->user_id)->where('oauth_provider', 'google')->where('oauth_provider_id', $identity->subject)
+                    ->update(['oauth_provider' => null, 'oauth_provider_id' => null]);
+            }
             $identity->delete();
         });
     }
