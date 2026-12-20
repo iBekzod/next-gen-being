@@ -1,0 +1,36 @@
+# Profile Builder mobile API v1 (M1)
+
+Host: `profile.nextgenbeing.com` (config `profile.domain`), prefix `/api/v1`, JSON only. Code: `app/Domain/Profile`.
+
+## Conventions
+- Error body: `{"code": "...", "message": "...", "field": "slug"|null, ...extras}`. Switch on `code`, show `message`.
+- Headers the app sends: `X-App-Version: 1.2.3` (below the minimum -> 426 `upgrade_required` + `min_version`), optional `X-App-Platform: ios|android`, `Accept-Language: uz|ru|en`, `Idempotency-Key` on POST /profiles and PATCH /profiles/{id}/slug (retry with the same key replays the answer, `Idempotent-Replayed: true`).
+- Statuses: 401 `unauthenticated`/`invalid_token`/`invalid_refresh`/`refresh_reused`/`refresh_expired`, 403 `forbidden`/`profile_limit`/`account_disabled`, 404 `not_found` (also for foreign objects), 409 `account_exists`/`identity_taken`, 422 `validation_failed` (+`errors`)/`invalid_code`/`slug_unavailable` (+`reason`), 423 `account_pending_deletion`, 426, 429 `rate_limited`/`otp_*` (+`Retry-After`), 503 `maintenance`/`provider_unavailable`.
+- Tokens: access 15 min (Bearer), refresh 60 days, rotated on every `/auth/refresh`. Replaying an old refresh token kills that device's session (`refresh_reused`): always store the NEWEST refresh token before using it.
+
+## Auth (no Bearer)  - 10 req/min per IP
+| Call | Body | Result |
+|---|---|---|
+| `POST /auth/nonce` | - | `{nonce, expires_in}` one-time; needed for Apple, optional for Google |
+| `POST /auth/google` | `id_token`, `nonce?`, `device_name?`, `platform?` | session (201 new user / 200) |
+| `POST /auth/apple` | `id_token`, `nonce` (raw; send sha256(nonce) to Apple), `authorization_code?`, `name?` | session |
+| `POST /auth/email/request` | `email` | 202 `{ok, resend_after}` (same answer for unknown emails) |
+| `POST /auth/email/verify` | `email`, `code` (6 digits) | session |
+| `POST /auth/phone/request` / `verify` | `phone` (+998...), `code` | 404 `feature_disabled` unless `flags.phone_otp` in /config |
+| `POST /auth/refresh` | `refresh_token` | new tokens |
+| `POST /auth/logout` | `refresh_token?` (or Bearer) | 204 |
+
+Session = `{token_type, access_token, access_expires_at, refresh_token, refresh_expires_at, is_new_user, user}`.
+OTP: code 10 min (phone 5), 60 s resend, 3 wrong codes = 15 min block (`otp_blocked`), 10/day per email, 5/day per phone.
+`409 account_exists` (+`methods`): the verified email already belongs to another account; sign in with that method, then link from settings. Accounts are never merged automatically.
+
+## With Bearer
+`GET /me`, `PATCH /me {name, locale: uz|uz-Cyrl|ru|en, theme: system|light|dark}`, `DELETE /me {confirm:"DELETE"}` (202, 30-day grace, page 404 at once, logged out everywhere), `POST /me/restore`, `POST /auth/logout-all`, `GET /auth/devices`, `DELETE /auth/devices/{id}`, `POST /auth/identities/request {provider: email|phone, email|phone}` then `POST /auth/identities {provider, id_token|email+code|phone+code, nonce?}` (link a method to the CURRENT account), `DELETE /auth/identities/{id}` (never the last one), `GET /slugs/check?slug=` (30/min) -> `{slug, available, reason: invalid_format|reserved|impersonation|taken|null}`, `GET /profiles`, `POST /profiles {slug}` (1 free profile), `GET /profiles/{id}`, `PATCH /profiles/{id}/slug` (once per 30 days; the old slug redirects 30 days).
+While deletion is pending only `/me`, `/me/restore` and logout work (423 otherwise).
+
+## Public
+`GET /config` (no auth, cached 60 s): `min_app_version`, `maintenance`, `quotas`, `flags`, `announcement`, `server_time`. `GET /{slug}` on the profile host: 200 only for published profiles of active users, 404 otherwise (HTML rendering comes with templates).
+
+## Ops
+- `php artisan profile:prune` (scheduled daily 03:10): purges accounts after 30 days (profile data deleted, shared `users` row anonymised), expired OTP/refresh/idempotency rows, expired slug holds.
+- Secrets only in `.env` (see `.env.example` PROFILE_*). Google/Apple unconfigured = those routes answer 503 `provider_not_configured` (fail closed).

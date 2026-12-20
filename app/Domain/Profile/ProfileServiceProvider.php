@@ -34,6 +34,10 @@ class ProfileServiceProvider extends ServiceProvider
         $this->app->bind(PhoneOtpSender::class, NullPhoneOtpSender::class);
 
         $this->callAfterResolving(ExceptionHandler::class, function ($handler) {
+            if (method_exists($handler, 'dontReport')) {
+                // Expected client-facing errors (bad code, slug taken ...) are not incidents for the error bot.
+                $handler->dontReport(ProfileApiException::class);
+            }
             if (method_exists($handler, 'renderable')) {
                 $handler->renderable(fn (Throwable $e, Request $request) => $this->isProfileApi($request) ? $this->envelope($e) : null);
             }

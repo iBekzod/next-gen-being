@@ -109,4 +109,11 @@ class ConfigAndGateTest extends TestCase
         $this->api('PATCH', '/me', ['locale' => 'xx'], $h)->assertStatus(422)->assertJsonPath('field', 'locale');
         $this->api('PATCH', '/me', ['name' => str_repeat('a', 121)], $h)->assertStatus(422);
     }
+
+    public function test_expected_client_errors_are_not_sent_to_the_error_bot(): void
+    {
+        $handler = app(\Illuminate\Contracts\Debug\ExceptionHandler::class);
+        $this->assertFalse($handler->shouldReport(\App\Domain\Profile\Support\ProfileApiException::make('invalid_code', 'x', 422)));
+        $this->assertTrue($handler->shouldReport(new \RuntimeException('real bug')));
+    }
 }
