@@ -23,6 +23,8 @@ trait ProfileApiHelpers
             'profile.owner_email' => 'owner@example.test',
         ]);
         Cache::flush();
+        // Livewire keeps a static "no-store" flag that leaks from earlier Livewire tests into later requests.
+        \Livewire\Features\SupportDisablingBackButtonCache\SupportDisablingBackButtonCache::$disableBackButtonCache = false;
         $this->rsa = $this->makeKey();
         $this->fakeJwks();
     }
