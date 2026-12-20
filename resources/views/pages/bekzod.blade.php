@@ -1,13 +1,9 @@
-@extends('layouts.app')
-
-@section('title', 'Bekzod Erkinov - Senior Backend Engineer (Laravel, Flutter, Telegram bots)')
-@section('description', 'Bekzod Erkinov is a back-end engineer from Tashkent who builds Laravel back ends, Flutter apps and Telegram bots with Claude and Gemini. Ex-CTO at Voltiva.')
-@section('keywords', 'Bekzod Erkinov, Laravel developer, PHP backend engineer, Flutter apps, Telegram bots, AI automation, Tashkent')
-@section('author', 'Bekzod Erkinov')
-@section('og_type', 'profile')
-@section('site_name', 'Next Gen Being')
-@section('share_image', asset('uploads/bekzod-og.png'))
-
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+{{-- Standalone page: own head, no site layout, no Alpine/Livewire/cookie/help widgets. --}}
 @php
     // Dates intentionally omitted until the owner confirms them (sources disagree). Order = newest first; only the current role carries a 'Current' label, no dates.
     $eras = [
@@ -20,7 +16,7 @@
         ['Uztelecom', 'Laravel Developer', 'SMS mailing back end and localization.', false],
     ];
     $products = [
-        ['NextGenBeing', 'AI tutorials and builder tools. You are on it.', url('/')],
+        ['NextGenBeing', 'AI tutorials and builder tools.', 'https://nextgenbeing.com'],
         ['Hisobim', 'Personal finance app. Flutter and Laravel.', 'https://hisobim.nextgenbeing.com'],
         ['MuslimStack', 'Islamic companion app. Flutter and Laravel.', 'https://muslimstack.nextgenbeing.com'],
         ['MyStatus', 'Flutter app with a Dockerized back end.', 'https://my-status.uz'],
@@ -33,11 +29,15 @@
         'AI and automation' => 'Telegram bots, Claude and Gemini integrations',
     ];
     $marquee = ['PHP', 'Laravel', 'Flutter', 'PostgreSQL', 'MongoDB', 'Redis', 'RabbitMQ', 'gRPC', 'Docker', 'Telegram bots', 'Claude', 'Gemini'];
-    $url = url('/bekzod');
+    $url = 'https://profile.nextgenbeing.com/';
+    $title = 'Bekzod Erkinov - Senior Backend Engineer (Laravel, Flutter, Telegram bots)';
+    $desc = 'Bekzod Erkinov is a back-end engineer from Tashkent who builds Laravel back ends, Flutter apps and Telegram bots with Claude and Gemini. Ex-CTO at Voltiva.';
+    $ogImage = $url . 'uploads/bekzod-og.png';
     $person = [
         '@context' => 'https://schema.org',
         '@type' => 'Person',
         '@id' => $url . '#person',
+        'image' => $ogImage,
         'name' => 'Bekzod Erkinov',
         'url' => $url,
         'jobTitle' => 'Senior Backend Engineer',
@@ -53,25 +53,50 @@
         ],
     ];
 @endphp
-
-@push('structured-data')
+    <title>{{ $title }}</title>
+    <meta name="description" content="{{ $desc }}">
+    <meta name="author" content="Bekzod Erkinov">
+    <meta name="keywords" content="Bekzod Erkinov, Laravel developer, PHP backend engineer, Flutter apps, Telegram bots, AI automation, Tashkent">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#0c0d0f">
+    <link rel="canonical" href="{{ $url }}">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c0d0f'/%3E%3Ctext x='16' y='24' font-family='Arial Black,Arial' font-weight='900' font-size='22' text-anchor='middle' fill='%23ff5a1f'%3EB%3C/text%3E%3C/svg%3E">
+    <meta property="og:site_name" content="Next Gen Being">
+    <meta property="og:type" content="profile">
+    <meta property="og:title" content="{{ $title }}">
+    <meta property="og:description" content="{{ $desc }}">
+    <meta property="og:url" content="{{ $url }}">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Bekzod Erkinov, back-end engineer in Tashkent">
+    <meta property="profile:first_name" content="Bekzod">
+    <meta property="profile:last_name" content="Erkinov">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $title }}">
+    <meta name="twitter:description" content="{{ $desc }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
     <script type="application/ld+json">{!! json_encode($person, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}</script>
-@endpush
-
-@push('head')
     <link rel="preload" href="{{ asset('fonts/anybody-var-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
     <style>
         @font-face{font-family:"Anybody";src:url("{{ asset('fonts/anybody-var-latin.woff2') }}") format("woff2");font-weight:100 900;font-stretch:50% 150%;font-display:swap}
+
+        html{background:#0c0d0f;color-scheme:dark;scroll-padding-top:3.5rem}
+        @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+        body{margin:0;background:#0c0d0f;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
         .bk{--ink:#0c0d0f;--paper:#ece8df;--mute:#a19d94;--acc:#ff5a1f;--line:rgba(236,232,223,.16);--ease:cubic-bezier(.16,1,.3,1);
             background:var(--ink);color:var(--paper);overflow-x:clip;font-size:1.0625rem;line-height:1.6}
         .bk *{box-sizing:border-box}
         .bk a{color:inherit}
+        .bk dl,.bk dd,.bk dt{margin:0}
         .bk :focus-visible{outline:2px solid var(--acc);outline-offset:4px}
         .bk .disp{font-family:"Anybody",ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.015em}
         .bk .wrap{padding-inline:clamp(1rem,4vw,4rem);max-width:112rem;margin-inline:auto}
 
         /* page-own identity bar under the site nav + progress rule */
-        .bk-bar{position:fixed;left:0;right:0;top:4rem;height:2.5rem;z-index:40;background:var(--ink);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding-inline:clamp(1rem,4vw,4rem)}
+        .bk-bar{position:fixed;left:0;right:0;top:0;height:2.5rem;z-index:40;background:var(--ink);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding-inline:clamp(1rem,4vw,4rem)}
+        .bk-bar>a{text-decoration:none}
         .bk-bar b{font-size:.95rem;font-weight:800;font-variation-settings:"wdth" 120,"wght" 800;letter-spacing:.02em}
         .bk-bar b i{color:var(--acc);font-style:normal}
         .bk-bar nav{display:flex;gap:1.4rem;font-size:.85rem}
@@ -84,7 +109,7 @@
 
         /* hero: pinned scene. name -> shatters -> orange iris floods -> "Experience" */
         .bk-pin{position:relative}
-        .bk-stage{position:relative;height:calc(100dvh - 6.5rem);min-height:30rem;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2rem;padding-block:1.5rem 2.5rem}
+        .bk-stage{position:relative;height:calc(100dvh - 2.5rem);min-height:30rem;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2rem;padding-block:1.5rem 2.5rem}
         .bk-glow{position:absolute;left:0;top:0;width:80vmax;height:80vmax;margin:-40vmax 0 0 -40vmax;background:radial-gradient(closest-side,rgba(255,90,31,.34),rgba(255,90,31,.08) 55%,transparent);pointer-events:none;transform:translate(70vw,30vh)}
         .bk-name{position:relative;margin:0;font-weight:800;font-size:21vw;line-height:.86;white-space:nowrap}
         .bk-name .ln{display:block;padding-bottom:.04em}
@@ -100,7 +125,7 @@
         .bk-iris span{font-size:13vw;font-weight:900;font-variation-settings:"wdth" 100,"wght" 900;white-space:nowrap;line-height:.9;opacity:0;text-align:center}
         @supports (animation-timeline:scroll()){
             .bk-pin{height:300vh}
-            .bk-stage{position:sticky;top:6.5rem}
+            .bk-stage{position:sticky;top:2.5rem}
             .bk-name .ch{translate:0 0;rotate:0deg;animation:bk-in 1s var(--ease) both,bk-scatter linear both;animation-delay:calc(var(--i)*50ms + 120ms),0s;animation-timeline:auto,scroll(root);animation-range:normal,10vh 110vh}
             .bk-sub,.bk-tags{animation:bk-fade 1s var(--ease) 900ms both,bk-gone linear both;animation-timeline:auto,scroll(root);animation-range:normal,0vh 60vh}
             .bk-iris{visibility:visible;animation:bk-iris linear both;animation-timeline:scroll(root);animation-range:70vh 190vh}
@@ -115,7 +140,7 @@
         /* eras: company name is the giant sticky word */
         .bk-eras{border-bottom:1px solid var(--line)}
         .bk-era{position:relative;min-height:92vh;border-top:1px solid var(--line);view-timeline-name:--era;view-timeline-axis:block;display:grid}
-        .bk-yr{position:sticky;top:7rem;align-self:start;height:max-content;grid-area:1/1;margin:0;font-weight:900;font-size:var(--fs);line-height:.84;font-variation-settings:"wdth" 105,"wght" 900;color:transparent;-webkit-text-stroke:1.5px rgba(236,232,223,.38);padding-left:clamp(.5rem,3vw,3rem);user-select:none;pointer-events:none}
+        .bk-yr{position:sticky;top:3.5rem;align-self:start;height:max-content;grid-area:1/1;margin:0;font-weight:900;font-size:var(--fs);line-height:.84;font-variation-settings:"wdth" 105,"wght" 900;color:transparent;-webkit-text-stroke:1.5px rgba(236,232,223,.38);padding-left:clamp(.5rem,3vw,3rem);user-select:none;pointer-events:none}
         @supports (animation-timeline:view()){.bk-yr{animation:bk-fill linear both;animation-timeline:--era}}
         @keyframes bk-fill{0%,12%{color:transparent}38%,62%{color:rgba(255,90,31,.9);-webkit-text-stroke-color:var(--acc)}88%,100%{color:transparent}}
         .bk-eb{grid-area:1/1;align-self:end;position:relative;z-index:1;padding:0 clamp(1rem,4vw,4rem) clamp(2rem,8vh,5rem);margin-left:auto;width:min(100%,46rem)}
@@ -129,21 +154,10 @@
         @keyframes bk-rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
         .bk-io .bk-eb>*{opacity:0;transform:translateY(40px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
         .bk-io .bk-eb>*.in{opacity:1;transform:none}
-        @media(max-width:767px){.bk-era{min-height:66vh}.bk-eb{margin-left:0}.bk-yr{padding-left:.25rem;font-size:var(--fsm)}.bk-bar nav{display:none}.bk-name{font-size:20.5vw}.bk-tags{display:none}}
+        @media(max-width:767px){.bk-era{min-height:66vh}.bk-eb{margin-left:0}.bk-yr{padding-left:.25rem;font-size:var(--fsm)}.bk-bar nav{gap:.9rem;font-size:.8rem}.bk-bar b{font-size:.82rem}.bk-name{font-size:20.5vw}.bk-tags{display:none}}
 
-        /* Site CSS forces #1a1a1a on div/p/span/li when <html> lacks .dark (light theme, or JS off).
-           This page is always dark, so restore its colors with higher specificity. */
-        html:not(.dark) .bk.bk.bk.bk.bk.bk :is(div,p,span,li,article){color:inherit}
-        html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-iris{color:var(--ink)}
-        html:not(.dark) .bk.bk.bk.bk.bk.bk .co,html:not(.dark) .bk.bk.bk.bk.bk.bk .ar,html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-end a span,html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-name .ln:nth-child(2) .ch{color:var(--acc)}
-        html:not(.dark) .bk.bk.bk.bk.bk.bk .d{color:var(--mute)}
-        html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-yr,html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-mq .tr span{color:transparent}
-        html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-mq .tr span::after{color:var(--acc)}
-        @media(hover:hover) and (pointer:fine){html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-row:hover .n,html:not(.dark) .bk.bk.bk.bk.bk.bk .bk-row:focus-visible .n{color:var(--acc)}}
-
-        /* keep the fixed cookie banner from covering the hero tagline */
-        body:has(#cookie-consent:not(.hidden)) .bk-stage{padding-bottom:9.5rem}
-        @media(max-width:767px){body:has(#cookie-consent:not(.hidden)) .bk-stage{padding-bottom:15rem}}
+        .bk-row.st .d{grid-template-rows:1fr}
+        .bk-foot-note{padding-block:2rem;border-top:1px solid var(--line);color:var(--mute);font-size:.9rem}
 
         /* products */
         .bk-prod{padding-block:clamp(4rem,10vw,8rem)}
@@ -189,15 +203,16 @@
             .bk-rule,.bk-iris,.bk-glow{display:none}
             .bk-pin{height:auto!important}.bk-stage{position:relative!important}
             .bk-row{clip-path:none!important}
+            html{scroll-behavior:auto}
             .bk-eb>*{opacity:1!important;transform:none!important}
             
         }
     </style>
-@endpush
-
-@section('content')
+</head>
+<body>
 <main class="bk" id="bk">
-    <div class="bk-bar"><b class="disp">Bekzod <i>Erkinov</i></b><nav aria-label="Page sections"><a href="#bk-eras">Experience</a><a href="#bk-own">Products</a><a href="#bk-stack">Stack</a></nav><div class="bk-rule" aria-hidden="true"></div></div>
+    <span id="top"></span>
+    <div class="bk-bar"><a href="#top" aria-label="Back to top"><b class="disp">Bekzod <i>Erkinov</i></b></a><nav aria-label="Page sections"><a href="#experience">Experience</a><a href="#products">Products</a><a href="#stack">Stack</a></nav><div class="bk-rule" aria-hidden="true"></div></div>
     <div class="bk-top" aria-hidden="true"></div>
 
     <section class="bk-pin" id="bk-hero">
@@ -221,7 +236,7 @@
         </div>
     </section>
 
-    <section class="bk-eras" id="bk-eras" aria-label="Experience">
+    <section class="bk-eras" id="experience" aria-label="Experience">
         @foreach ($eras as [$company, $title, $note, $current])
             @php
                 $words = explode(' ', strtoupper($company));
@@ -239,13 +254,13 @@
         @endforeach
     </section>
 
-    <section class="bk-prod wrap" aria-labelledby="bk-own">
+    <section class="bk-prod wrap" id="products" aria-labelledby="bk-own">
         <h2 id="bk-own" class="bk-h disp">Own products</h2>
         @foreach ($products as [$name, $desc, $href])
             @if ($href)
                 <a class="bk-row" href="{{ $href }}"><span class="t"><span class="n disp">{{ $name }}</span><span class="ar" aria-hidden="true">&#8599;</span></span><span class="d"><p>{{ $desc }}</p></span></a>
             @else
-                <div class="bk-row" tabindex="0"><span class="t"><span class="n disp">{{ $name }}</span></span><span class="d"><p>{{ $desc }}</p></span></div>
+                <div class="bk-row st"><span class="t"><span class="n disp">{{ $name }}</span></span><span class="d"><p>{{ $desc }}</p></span></div>
             @endif
         @endforeach
     </section>
@@ -258,7 +273,7 @@
         </div>
     </div>
 
-    <section class="wrap bk-facts" id="bk-stack" aria-label="Skills, education and languages">
+    <section class="wrap bk-facts" id="stack" aria-label="Skills, education and languages">
         <div>
             <h3>Skills</h3>
             <dl>
@@ -280,10 +295,8 @@
         <a href="https://www.linkedin.com/in/bekzod-erkinov-a528b8149" rel="me noopener" target="_blank" class="disp">LinkedIn <span aria-hidden="true">&#8599;</span></a>
         <a href="https://github.com/iBekzod" rel="me noopener" target="_blank" class="disp">GitHub <span aria-hidden="true">&#8599;</span></a>
     </section>
+    <footer class="bk-foot-note wrap">&copy; {{ date('Y') }} Bekzod Erkinov. Tashkent.</footer>
 </main>
-@endsection
-
-@push('scripts')
 <script>
 (function () {
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -329,4 +342,5 @@
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); }).observe(stage);
 })();
 </script>
-@endpush
+</body>
+</html>
