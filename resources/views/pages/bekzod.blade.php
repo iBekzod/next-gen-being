@@ -7,14 +7,15 @@
 @section('og_type', 'profile')
 
 @php
+    // Dates intentionally omitted until the owner confirms them (sources disagree). Order = LinkedIn chronology.
     $eras = [
-        ['2019', 'Laravel Developer', 'Uztelecom', 'Aug - Nov 2019', 'SMS mailing back end and localization.'],
-        ['2020', 'PHP Web Developer', 'iOcto', 'Jan - Oct 2020', null],
-        ['2020', 'Business Partner and PHP Developer', 'NAPA Automotive', 'Dec 2020 - Dec 2022', null],
-        ['2021', 'PHP Laravel Developer', 'TINFIS', 'Jan 2021 - Dec 2022', 'E-commerce SaaS marketplace, including its translation module.'],
-        ['2022', 'Back End Developer', 'USOFT', 'Dec 2022 - Dec 2023', 'Laravel microservices on PostgreSQL, MongoDB, Redis, RabbitMQ and gRPC, shipped in Docker.'],
-        ['2024', 'Chief Technology Officer', 'Voltiva', 'Jan 2024 - Jul 2025', null],
-        ['2025', 'Back End Developer', 'Xonsaroy', 'Jul 2025 - now', 'PHP and Laravel.'],
+        ['Uztelecom', 'Laravel Developer', 'SMS mailing back end and localization.'],
+        ['iOcto', 'PHP Web Developer', null],
+        ['NAPA Automotive', 'Business Partner and PHP Developer', null],
+        ['TINFIS', 'PHP Laravel Developer', 'E-commerce SaaS marketplace, including its translation module.'],
+        ['USOFT', 'Back End Developer', 'Laravel microservices on PostgreSQL, MongoDB, Redis, RabbitMQ and gRPC, shipped in Docker.'],
+        ['Voltiva', 'Chief Technology Officer', null],
+        ['Xonsaroy', 'Back End Developer', 'PHP and Laravel.'],
     ];
     $products = [
         ['NextGenBeing', 'AI tutorials and builder tools. You are on it.', url('/')],
@@ -67,31 +68,57 @@
         .bk .disp{font-family:"Anybody",ui-sans-serif,system-ui,sans-serif;text-transform:uppercase;letter-spacing:-.015em}
         .bk .wrap{padding-inline:clamp(1rem,4vw,4rem);max-width:112rem;margin-inline:auto}
 
-        /* progress rule */
-        .bk-rule{position:fixed;left:0;right:0;top:4rem;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:0 50%;z-index:40;pointer-events:none}
+        /* page-own identity bar under the site nav + progress rule */
+        .bk-bar{position:fixed;left:0;right:0;top:4rem;height:2.5rem;z-index:40;background:var(--ink);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding-inline:clamp(1rem,4vw,4rem)}
+        .bk-bar b{font-size:.95rem;font-weight:800;font-variation-settings:"wdth" 120,"wght" 800;letter-spacing:.02em}
+        .bk-bar b i{color:var(--acc);font-style:normal}
+        .bk-bar nav{display:flex;gap:1.4rem;font-size:.85rem}
+        .bk-bar nav a{text-decoration:none;color:var(--mute);transition:color .2s}
+        .bk-bar nav a:hover{color:var(--paper)}
+        .bk-rule{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:0 50%}
         @supports (animation-timeline:scroll()){.bk-rule{animation:bk-rule linear both;animation-timeline:scroll(root)}}
         @keyframes bk-rule{to{transform:scaleX(1)}}
+        .bk-top{height:2.5rem}
 
-        /* hero */
-        .bk-hero{min-height:calc(100dvh - 4rem);display:flex;flex-direction:column;justify-content:flex-end;gap:2rem;padding-block:2rem 3.5rem}
-        .bk-name{margin:0;font-weight:800;font-size:clamp(2.6rem,13.4vw,13rem);line-height:.88;white-space:nowrap}
-        .bk-name .ln{display:block;overflow:hidden;padding-bottom:.06em}
-        .bk-name .ch{display:inline-block;font-variation-settings:"wdth" 70,"wght" 800;animation:bk-in 1s var(--ease) both;animation-delay:calc(var(--i)*50ms + 120ms);will-change:transform}
+        /* hero: pinned scene. name -> shatters -> orange iris floods -> "Experience" */
+        .bk-pin{position:relative}
+        .bk-stage{position:relative;height:calc(100dvh - 6.5rem);min-height:30rem;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2rem;padding-block:1.5rem 2.5rem}
+        .bk-glow{position:absolute;left:0;top:0;width:80vmax;height:80vmax;margin:-40vmax 0 0 -40vmax;background:radial-gradient(closest-side,rgba(255,90,31,.34),rgba(255,90,31,.08) 55%,transparent);pointer-events:none;transform:translate(70vw,30vh)}
+        .bk-name{position:relative;margin:0;font-weight:800;font-size:21vw;line-height:.86;white-space:nowrap}
+        .bk-name .ln{display:block;padding-bottom:.04em}
+        .bk-name .ch{display:inline-block;font-variation-settings:"wdth" 92,"wght" 800;animation:bk-in 1s var(--ease) both;animation-delay:calc(var(--i)*50ms + 120ms)}
         .bk-name .ln:nth-child(2) .ch{color:var(--acc)}
-        @keyframes bk-in{from{transform:translateY(105%)}to{transform:none}}
-        .bk-sub{max-width:34rem;margin:0;color:var(--paper);font-size:clamp(1.05rem,1.6vw,1.35rem);animation:bk-fade 1s var(--ease) 900ms both}
+        @keyframes bk-in{from{transform:translateY(60%) rotate(var(--r0,6deg));opacity:0}to{transform:none;opacity:1}}
+        .bk-foot{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:2rem}
+        .bk-sub{max-width:30rem;margin:0;font-size:clamp(1.05rem,1.5vw,1.3rem);animation:bk-fade 1s var(--ease) 900ms both}
+        .bk-tags{margin:0 4.5rem 0 0;padding:0;list-style:none;text-align:right;font-size:clamp(1.1rem,2.2vw,2rem);font-weight:800;font-variation-settings:"wdth" 110,"wght" 800;line-height:1.1;color:transparent;-webkit-text-stroke:1px rgba(236,232,223,.6);animation:bk-fade 1s var(--ease) 1100ms both}
+        .bk-tags li+li{margin-top:.1em}
         @keyframes bk-fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+        .bk-iris{position:absolute;inset:0;background:var(--acc);color:var(--ink);display:grid;place-items:center;clip-path:circle(0% at 50% 50%);visibility:hidden}
+        .bk-iris span{font-size:13vw;font-weight:900;font-variation-settings:"wdth" 100,"wght" 900;white-space:nowrap;line-height:.9;opacity:0;text-align:center}
+        @supports (animation-timeline:scroll()){
+            .bk-pin{height:300vh}
+            .bk-stage{position:sticky;top:6.5rem}
+            .bk-name .ch{translate:0 0;rotate:0deg;animation:bk-in 1s var(--ease) both,bk-scatter linear both;animation-delay:calc(var(--i)*50ms + 120ms),0s;animation-timeline:auto,scroll(root);animation-range:normal,10vh 110vh}
+            .bk-sub,.bk-tags{animation:bk-fade 1s var(--ease) 900ms both,bk-gone linear both;animation-timeline:auto,scroll(root);animation-range:normal,0vh 60vh}
+            .bk-iris{visibility:visible;animation:bk-iris linear both;animation-timeline:scroll(root);animation-range:70vh 190vh}
+            .bk-iris span{animation:bk-irisT linear both;animation-timeline:scroll(root);animation-range:140vh 200vh}
+            .bk-glow{animation:bk-gone linear both;animation-timeline:scroll(root);animation-range:40vh 110vh}
+        }
+        @keyframes bk-scatter{to{translate:var(--dx) var(--dy);rotate:var(--r);opacity:0}}
+        @keyframes bk-gone{to{opacity:0;transform:translateY(-30px)}}
+        @keyframes bk-iris{to{clip-path:circle(75% at 50% 50%)}}
+        @keyframes bk-irisT{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 
-        /* eras */
+        /* eras: company name is the giant sticky word */
         .bk-eras{border-bottom:1px solid var(--line)}
         .bk-era{position:relative;min-height:92vh;border-top:1px solid var(--line);view-timeline-name:--era;view-timeline-axis:block;display:grid}
-        .bk-yr{position:sticky;top:4.5rem;align-self:start;height:max-content;grid-area:1/1;margin:0;font-weight:900;font-size:clamp(5.5rem,23vw,22rem);line-height:.82;font-variation-settings:"wdth" 120,"wght" 900;color:transparent;-webkit-text-stroke:1.5px rgba(236,232,223,.38);padding-left:clamp(.5rem,3vw,3rem);user-select:none;pointer-events:none}
+        .bk-yr{position:sticky;top:7rem;align-self:start;height:max-content;grid-area:1/1;margin:0;font-weight:900;font-size:var(--fs);line-height:.84;font-variation-settings:"wdth" 105,"wght" 900;color:transparent;-webkit-text-stroke:1.5px rgba(236,232,223,.38);padding-left:clamp(.5rem,3vw,3rem);user-select:none;pointer-events:none}
         @supports (animation-timeline:view()){.bk-yr{animation:bk-fill linear both;animation-timeline:--era}}
         @keyframes bk-fill{0%,12%{color:transparent}38%,62%{color:rgba(255,90,31,.9);-webkit-text-stroke-color:var(--acc)}88%,100%{color:transparent}}
         .bk-eb{grid-area:1/1;align-self:end;position:relative;z-index:1;padding:0 clamp(1rem,4vw,4rem) clamp(2rem,8vh,5rem);margin-left:auto;width:min(100%,46rem)}
         .bk-eb h2{margin:0 0 .35rem;font-size:clamp(1.9rem,4.6vw,3.6rem);line-height:1;font-weight:800;font-variation-settings:"wdth" 90,"wght" 800}
         .bk-eb .co{margin:0;font-size:clamp(1.2rem,2.2vw,1.7rem);color:var(--acc);font-weight:600}
-        .bk-eb .span{margin:.4rem 0 0;color:var(--mute);font-size:.95rem;font-variant-numeric:tabular-nums}
         .bk-eb .note{margin:.9rem 0 0;max-width:34rem}
         @supports (animation-timeline:view()){
             .bk-eb>*{animation:bk-rise linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
@@ -99,13 +126,15 @@
         @keyframes bk-rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
         .bk-io .bk-eb>*{opacity:0;transform:translateY(40px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
         .bk-io .bk-eb>*.in{opacity:1;transform:none}
-        @media(max-width:767px){.bk-era{min-height:66vh}.bk-eb{margin-left:0}.bk-yr{padding-left:.25rem;font-size:28vw}.bk-name{font-size:15.4vw}.bk-hero{min-height:calc(100dvh - 4rem)}}
+        @media(max-width:767px){.bk-era{min-height:66vh}.bk-eb{margin-left:0}.bk-yr{padding-left:.25rem;font-size:var(--fsm)}.bk-bar nav{display:none}.bk-name{font-size:20.5vw}.bk-tags{display:none}}
 
         /* products */
         .bk-prod{padding-block:clamp(4rem,10vw,8rem)}
         .bk-h{margin:0 0 2rem;font-size:clamp(2rem,5vw,4rem);line-height:.95;font-weight:800;font-variation-settings:"wdth" 100,"wght" 800}
         .bk-row{display:block;border-top:1px solid var(--line);padding-block:1.1rem;text-decoration:none}
         .bk-row:last-child{border-bottom:1px solid var(--line)}
+        @supports (animation-timeline:view()){.bk-row{animation:bk-wipe linear both;animation-timeline:view();animation-range:entry 5% entry 75%}}
+        @keyframes bk-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
         .bk-row .t{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
         .bk-row .n{font-size:clamp(2rem,7.5vw,6.5rem);line-height:1;font-weight:800;font-variation-settings:"wdth" 70,"wght" 800;transition:font-variation-settings .5s var(--ease),color .3s}
         .bk-row .ar{font-size:1.6rem;color:var(--acc);transition:transform .4s var(--ease);flex:none}
@@ -139,36 +168,54 @@
         @media(hover:hover) and (pointer:fine){.bk-end a:hover{color:var(--acc);font-variation-settings:"wdth" 110,"wght" 900}}
 
         @media(prefers-reduced-motion:reduce){
-            .bk *,.bk-rule{animation:none!important;transition:none!important}
-            .bk-rule{display:none}
+            .bk *{animation:none!important;transition:none!important}
+            .bk-rule,.bk-iris,.bk-glow{display:none}
+            .bk-pin{height:auto!important}.bk-stage{position:relative!important}
+            .bk-row{clip-path:none!important}
             .bk-eb>*{opacity:1!important;transform:none!important}
-            .bk-yr{color:transparent!important}
+            
         }
     </style>
 @endpush
 
 @section('content')
 <main class="bk" id="bk">
-    <div class="bk-rule" aria-hidden="true"></div>
+    <div class="bk-bar"><b class="disp">Bekzod <i>Erkinov</i></b><nav aria-label="Page sections"><a href="#bk-eras">Experience</a><a href="#bk-own">Products</a><a href="#bk-stack">Stack</a></nav><div class="bk-rule" aria-hidden="true"></div></div>
+    <div class="bk-top" aria-hidden="true"></div>
 
-    <section class="bk-hero wrap" id="bk-hero">
-        <h1 class="bk-name disp" aria-label="Bekzod Erkinov">
-            @php $i = 0; @endphp
-            @foreach (['Bekzod', 'Erkinov'] as $word)
-                <span class="ln" aria-hidden="true">@foreach (mb_str_split($word) as $c)<span class="ch" style="--i:{{ $i++ }}">{{ $c }}</span>@endforeach</span>
-            @endforeach
-        </h1>
-        <p class="bk-sub">Back-end engineer in Tashkent. I build Laravel back ends, Flutter apps and Telegram bots that use Claude and Gemini.</p>
+    <section class="bk-pin" id="bk-hero">
+        <div class="bk-stage wrap">
+            <div class="bk-glow" id="bk-glow" aria-hidden="true"></div>
+            <h1 class="bk-name disp" aria-label="Bekzod Erkinov">
+                @php
+                    $i = 0;
+                    // deterministic scatter vectors (no randomness between renders)
+                    $sc = fn ($n, $m) => (((($n * 7919 + 13) % 200) - 100) / 100) * $m;
+                @endphp
+                @foreach (['Bekzod', 'Erkinov'] as $word)
+                    <span class="ln" aria-hidden="true">@foreach (mb_str_split($word) as $c)<span class="ch" style="--i:{{ $i }};--dx:{{ round($sc($i, 55)) }}vw;--dy:{{ round($sc($i + 5, 70)) }}vh;--r:{{ round($sc($i + 9, 160)) }}deg;--r0:{{ round($sc($i + 3, 12)) }}deg">{{ $c }}</span>@php $i++; @endphp@endforeach</span>
+                @endforeach
+            </h1>
+            <div class="bk-foot">
+                <p class="bk-sub">Back-end engineer in Tashkent. I build Laravel back ends, Flutter apps and Telegram bots that use Claude and Gemini.</p>
+                <ul class="bk-tags disp" aria-hidden="true"><li>Laravel</li><li>Flutter</li><li>Telegram bots</li><li>Claude + Gemini</li></ul>
+            </div>
+            <div class="bk-iris" aria-hidden="true"><span class="disp">Experience</span></div>
+        </div>
     </section>
 
-    <section class="bk-eras" aria-label="Experience">
-        @foreach ($eras as [$year, $title, $company, $span, $note])
-            <article class="bk-era">
-                <p class="bk-yr disp" aria-hidden="true">{{ $year }}</p>
+    <section class="bk-eras" id="bk-eras" aria-label="Experience">
+        @foreach ($eras as [$company, $title, $note])
+            @php
+                $words = explode(' ', strtoupper($company));
+                $longest = max(array_map('strlen', $words));
+                $fs = round(min(23, 88 / max(1, $longest * 0.95)), 1);
+            @endphp
+            <article class="bk-era" style="--fs:{{ $fs }}vw;--fsm:{{ round(min(30, $fs * 1.3), 1) }}vw">
+                <p class="bk-yr disp" aria-hidden="true">{!! implode('<br>', array_map('e', $words)) !!}</p>
                 <div class="bk-eb">
                     <h2 class="disp">{{ $title }}</h2>
                     <p class="co">{{ $company }}</p>
-                    <p class="span">{{ $span }}</p>
                     @if ($note)<p class="note">{{ $note }}</p>@endif
                 </div>
             </article>
@@ -194,7 +241,7 @@
         </div>
     </div>
 
-    <section class="wrap bk-facts" aria-label="Skills, education and languages">
+    <section class="wrap bk-facts" id="bk-stack" aria-label="Skills, education and languages">
         <div>
             <h3>Skills</h3>
             <dl>
@@ -242,34 +289,27 @@
         mq.classList.add('off');
     }
 
-    /* Hero: letters stretch toward the pointer; idle wave when nobody is touching it. */
-    var hero = document.getElementById('bk-hero');
-    var chars = hero ? Array.prototype.slice.call(hero.querySelectorAll('.ch')) : [];
+    /* Hero: letters stretch toward the pointer, light follows it; idle drift when untouched. Runs only while the stage is on screen. */
+    var stage = document.querySelector('.bk-stage');
+    var glow = document.getElementById('bk-glow');
+    var chars = stage ? Array.prototype.slice.call(stage.querySelectorAll('.ch')) : [];
     if (!chars.length || reduce) return;
-    var px = -1e4, py = -1e4, lastMove = 0, raf = 0, visible = false, rects = [];
+    var px = 0, py = 0, lastMove = -1e5, raf = 0, visible = false, rects = [];
     function measure() { rects = chars.map(function (c) { var r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); }
     function frame(t) {
         raf = 0; if (!visible) return;
-        var pointerLive = t - lastMove < 1800;
+        var live = t - lastMove < 1800, w = window.innerWidth, h = window.innerHeight;
+        if (!live) { px = w * (0.5 + 0.38 * Math.sin(t / 2600)); py = h * (0.5 + 0.25 * Math.sin(t / 1900 + 1)); }
+        measure();
         for (var i = 0; i < chars.length; i++) {
-            var k;
-            if (pointerLive) {
-                if (i === 0) measure();
-                var dx = rects[i].x - px, dy = rects[i].y - py, d = Math.sqrt(dx * dx + dy * dy);
-                k = Math.max(0, 1 - d / 320);
-            } else {
-                k = 0.5 + 0.5 * Math.sin(t / 700 - i * 0.55);
-                k *= 0.85;
-            }
-            chars[i].style.fontVariationSettings = '"wdth" ' + (70 + k * 40).toFixed(1) + ',"wght" ' + (800 + k * 100).toFixed(0);
+            var dx = rects[i].x - px, dy = rects[i].y - py, k = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / (w * 0.22));
+            chars[i].style.fontVariationSettings = '"wdth" ' + (88 + k * 34).toFixed(1) + ',"wght" ' + (800 + k * 100).toFixed(0);
         }
+        glow.style.transform = 'translate(' + px.toFixed(0) + 'px,' + (py - 100).toFixed(0) + 'px)';
         raf = requestAnimationFrame(frame);
     }
-    function start() { if (!raf && visible) raf = requestAnimationFrame(frame); }
-    hero.addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; lastMove = performance.now(); }, { passive: true });
-    hero.addEventListener('pointerleave', function () { lastMove = 0; });
-    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) { measure(); start(); } }).observe(hero);
-    window.addEventListener('resize', function () { if (visible) measure(); });
+    stage.addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; lastMove = performance.now(); }, { passive: true });
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); }).observe(stage);
 })();
 </script>
 @endpush

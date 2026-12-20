@@ -14,3 +14,6 @@ Motion plan (each has a reason):
 5. One marquee (skills), paused off-screen.
 Reduced motion: no transforms, no auto-wave, static final state.
 Data: only public facts from LinkedIn read of 2026-12-05 and owner CV. Nothing invented.
+
+## Revision 2 (2026-12-20)
+Signature moment: pinned hero (300vh). Name fills the full width, letters stretch toward the pointer, an orange light follows it (idle drift on touch). Scroll shatters the letters outward (scroll-driven translate/rotate), then an orange iris (clip-path circle) floods the stage and lands on "Experience". Second transition: product rows wipe in (clip-path inset). Page identity bar (name, section anchors, progress) sits under the site nav. Eras are giant sticky company names; no dates shown until the owner confirms them.
