@@ -12,7 +12,8 @@ class UnlinkIdentity
     public function handle(UserIdentity $identity): void
     {
         DB::transaction(function () use ($identity) {
-            $count = UserIdentity::where('user_id', $identity->user_id)->lockForUpdate()->count();
+            \App\Models\User::whereKey($identity->user_id)->lockForUpdate()->first(); // serialise concurrent unlinks
+            $count = UserIdentity::where('user_id', $identity->user_id)->count();
             if ($count <= 1) {
                 throw ProfileApiException::make('last_identity', 'Oxirgi kirish usulini o\'chirib bo\'lmaydi.', 422);
             }

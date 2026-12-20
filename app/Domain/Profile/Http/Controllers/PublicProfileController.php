@@ -31,6 +31,7 @@ class PublicProfileController
             }
         }
 
-        abort(404);
+        // Plain 404: public profile pages never share the main site's layout.
+        return response('Not found', 404, ['Content-Type' => 'text/plain; charset=utf-8', 'X-Robots-Tag' => 'noindex']);
     }
 }

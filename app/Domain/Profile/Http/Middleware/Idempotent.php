@@ -5,7 +5,6 @@ namespace App\Domain\Profile\Http\Middleware;
 use App\Domain\Profile\Models\IdempotencyKey;
 use App\Domain\Profile\Support\ProfileApiException;
 use Closure;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,24 +30,24 @@ class Idempotent
 
         IdempotencyKey::where('user_id', $uid)->where('expires_at', '<', now())->delete();
 
-        try {
-            $row = IdempotencyKey::create([
-                'user_id' => $uid, 'key' => $key, 'fingerprint' => $fingerprint,
-                'expires_at' => now()->addHours((int) config('profile.idempotency_ttl_hours')),
-            ]);
-        } catch (UniqueConstraintViolationException) {
-            $existing = IdempotencyKey::where('user_id', $uid)->where('key', $key)->first();
-            if (! $existing) {
+        // INSERT ... ON CONFLICT DO NOTHING: atomic claim of the key without raising (and poisoning) a transaction.
+        $claimed = IdempotencyKey::query()->insertOrIgnore([
+            'user_id' => $uid, 'key' => $key, 'fingerprint' => $fingerprint,
+            'expires_at' => now()->addHours((int) config('profile.idempotency_ttl_hours')), 'created_at' => now(),
+        ]);
+        $row = IdempotencyKey::where('user_id', $uid)->where('key', $key)->first();
+        if (! $claimed) {
+            if (! $row) {
                 return $next($request);
             }
-            if (! hash_equals($existing->fingerprint, $fingerprint)) {
+            if (! hash_equals($row->fingerprint, $fingerprint)) {
                 throw ProfileApiException::make('idempotency_key_reuse', 'Bu kalit boshqa so\'rov uchun ishlatilgan.', 422);
             }
-            if ($existing->response_status === null) {
+            if ($row->response_status === null) {
                 throw new ProfileApiException('request_in_progress', 'So\'rov hali bajarilmoqda.', 409, null, ['Retry-After' => 2]);
             }
 
-            return (new JsonResponse($existing->response_body, $existing->response_status))->header('Idempotent-Replayed', 'true');
+            return (new JsonResponse($row->response_body, $row->response_status))->header('Idempotent-Replayed', 'true');
         }
 
         try {

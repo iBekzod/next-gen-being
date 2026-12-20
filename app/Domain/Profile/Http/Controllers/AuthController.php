@@ -159,7 +159,7 @@ class AuthController
         };
         $link->handle($user, $v);
 
-        return response()->json(new MeResource($user), 201);
+        return (new MeResource($user))->response()->setStatusCode(201);
     }
 
     /** Link flow step 1 for email/phone: the code is bound to the logged-in user. */

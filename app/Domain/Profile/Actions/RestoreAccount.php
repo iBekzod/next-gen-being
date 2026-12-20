@@ -25,7 +25,7 @@ class RestoreAccount
             // Profiles come back as DRAFT: going public again must be a deliberate action.
             Profile::onlyTrashed()->where('user_id', $user->id)->get()->each(function (Profile $p) {
                 $p->restore();
-                $p->update(['status' => Profile::DRAFT, 'published_at' => null]);
+                $p->forceFill(['status' => Profile::DRAFT, 'published_at' => null])->save();
             });
             SlugReservation::where('holder_user_id', $user->id)->where('reason', 'deleted_hold')->delete();
             $account->update(['deletion_requested_at' => null, 'purge_after' => null, 'restored_at' => now()]);

@@ -86,6 +86,9 @@ trait ProfileApiHelpers
 
     protected function api(string $method, string $uri, array $data = [], array $headers = []): TestResponse
     {
+        // The app instance is reused between requests of one test: drop guard-cached users like a fresh HTTP request would.
+        $this->app['auth']->forgetGuards();
+
         return $this->json($method, 'https://'.$this->host.'/api/v1'.$uri, $data, $headers);
     }
 

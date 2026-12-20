@@ -9,13 +9,14 @@ use App\Domain\Profile\Http\Middleware\BlockPendingDeletion;
 use App\Domain\Profile\Http\Middleware\EnsureProfileToken;
 use App\Domain\Profile\Http\Middleware\Idempotent;
 use App\Domain\Profile\Http\Middleware\ProfileApiGate;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
 
 /*
  * Mobile API for the Profile Builder app. Bound to the profile domain only, so it cannot collide with
  * routes/api.php (/api/v1 on the main domain). Versioned: /api/v1.
  */
-Route::domain(config('profile.domain'))->prefix('api/v1')->middleware([ProfileApiGate::class, 'throttle:profile-api'])->group(function () {
+Route::domain(config('profile.domain'))->prefix('api/v1')->middleware([ProfileApiGate::class, 'throttle:profile-api', SubstituteBindings::class])->group(function () {
     Route::get('/config', ConfigController::class);
 
     // Public auth endpoints (10/min per IP).
