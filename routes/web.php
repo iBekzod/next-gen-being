@@ -20,10 +20,16 @@ use App\Http\Controllers\WriteEarnController;
 use App\Http\Controllers\AiToolController;
 use Illuminate\Support\Facades\Auth;
 
+// profile.nextgenbeing.com/ -> owner profile page (same view as /bekzod). Must precede the generic '/'.
+Route::domain('profile.nextgenbeing.com')->group(function () {
+    Route::view('/', 'pages.bekzod')->name('bekzod.profile-host');
+});
+
 Route::get('/', [LandingPageController::class, 'index'])->name('home');
 Route::get('/about', function () {
     return view('pages.about');
 })->name('about');
+Route::view('/bekzod', 'pages.bekzod')->name('bekzod');
 
 // /ru and /uz are official translations (task #837, 2026-12-06): handled by
 // App\Http\Middleware\DetectLocale, which strips the prefix before routing.
