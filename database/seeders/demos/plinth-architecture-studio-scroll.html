@@ -68,6 +68,7 @@ figure{margin:0}
 .steps{list-style:none;border-top:1px solid var(--ink)}
 .steps li{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--ink);opacity:.35;transition:opacity .3s,color .3s}
 .steps li.on{opacity:1;color:var(--clay)}
+html:not(.anim) .steps li{opacity:1}
 .steps li b{font:400 12px var(--mono);padding-top:3px}
 .steps li span{font-weight:600}
 .steps li small{display:block;font-weight:400;font-size:14px;color:var(--ink);opacity:.8}
@@ -456,12 +457,12 @@ footer{grid-column:1/13;margin-top:90px;border-top:1px solid rgba(243,238,225,.4
     var wt=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#work',start:'top top',end:function(){return '+='+innerHeight*(mult-.6)},pin:true,refreshPriority:1,scrub:.6,anticipatePin:1,invalidateOnRefresh:true,
       onUpdate:function(s){var k=Math.min(3,Math.floor(s.progress*4));ticks.forEach(function(t,i){t.classList.toggle('on',i===k)})}}});
     arts.forEach(function(a,i){
-      if(i>0)wt.fromTo(a,{autoAlpha:0},{autoAlpha:1,duration:.06},i);
-      wt.fromTo(Q('.pt span',a),{yPercent:110},{yPercent:0,duration:.14,stagger:.04,ease:'power3.out'},i+.02)
-        .fromTo(Q('.no,.pm li,p.d',a),{opacity:0,y:18},{opacity:1,y:0,duration:.14,stagger:.03},i+.06)
-        .fromTo(Q('.dr',a),{strokeDashoffset:1},{strokeDashoffset:0,duration:.38,stagger:{amount:.2}},i+.06)
+      if(i>0)wt.fromTo(a,{autoAlpha:0},{autoAlpha:1,duration:.07},i-.07);
+      wt.fromTo(Q('.pt span',a),{yPercent:110},{yPercent:0,duration:.14,stagger:.04,ease:'power3.out'},i+.02-(i?.06:0))
+        .fromTo(Q('.no,.pm li,p.d',a),{opacity:0,y:18},{opacity:1,y:0,duration:.14,stagger:.03},i+.06-(i?.06:0))
+        .fromTo(Q('.dr',a),{strokeDashoffset:1},{strokeDashoffset:0,duration:.38,stagger:{amount:.2}},i+.06-(i?.06:0))
         .fromTo(Q('.c',a),{fillOpacity:0},{fillOpacity:1,duration:.2,stagger:.03},i+.5);
-      if(i<3)wt.to(a,{autoAlpha:0,duration:.08},i+.9);
+      if(i<3)wt.to(a,{autoAlpha:0,duration:.07},i+.93);
     });
   }
   mm.add('(min-width:861px)',function(){build(5.2)});

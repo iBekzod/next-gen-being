@@ -255,7 +255,8 @@
     ],
     "price_prompt": 0,
     "price_design": 14,
-    "price_bundle": 18
+    "price_bundle": 18,
+    "design_desc": "The complete, self-contained page (one HTML file with SVG and CSS, no WebGL) - the exact demo above."
   },
   {
     "slug": "tidemark-ocean-voyage-scroll",
@@ -273,7 +274,8 @@
     ],
     "price_prompt": 0,
     "price_design": 14,
-    "price_bundle": 18
+    "price_bundle": 18,
+    "design_desc": "The complete, self-contained page (one HTML file with SVG and CSS, no WebGL) - the exact demo above."
   },
   {
     "slug": "plinth-architecture-studio-scroll",
@@ -291,6 +293,7 @@
     ],
     "price_prompt": 0,
     "price_design": 14,
-    "price_bundle": 18
+    "price_bundle": 18,
+    "design_desc": "The complete, self-contained page (one HTML file with SVG and CSS, no WebGL) - the exact demo above."
   }
 ]

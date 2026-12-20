@@ -39,7 +39,7 @@ class LandingPacksSeeder extends Seeder
                 ],
                 [
                     ['tier' => 'prompt', 'title' => $name.' — Prompt Plan', 'price' => $p['price_prompt'], 'type' => 'prompt',   'desc' => 'The Claude Code prompts to build this exact page.'],
-                    ['tier' => 'design', 'title' => $name.' — Full Design', 'price' => $p['price_design'], 'type' => 'template', 'desc' => 'The complete, self-contained WebGL page — the exact demo above.'],
+                    ['tier' => 'design', 'title' => $name.' — Full Design', 'price' => $p['price_design'], 'type' => 'template', 'desc' => $p['design_desc'] ?? 'The complete, self-contained WebGL page — the exact demo above.'],
                     ['tier' => 'bundle', 'title' => $name.' — Bundle',      'price' => $p['price_bundle'], 'type' => 'template', 'desc' => 'Prompts + full design, packaged as a zip.'],
                 ]
             );
