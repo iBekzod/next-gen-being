@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Domain\Profile;
+
+use App\Domain\Profile\Console\PruneProfileData;
+use App\Domain\Profile\Models\Profile;
+use App\Domain\Profile\Models\UserIdentity;
+use App\Domain\Profile\Policies\ProfilePolicy;
+use App\Domain\Profile\Policies\UserIdentityPolicy;
+use App\Domain\Profile\Services\NullPhoneOtpSender;
+use App\Domain\Profile\Services\PhoneOtpSender;
+use App\Domain\Profile\Support\ProfileApiException;
+use Illuminate\Auth\AuthenticationException;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Throwable;
+
+class ProfileServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->mergeConfigFrom(config_path('profile.php'), 'profile');
+        // No SMS provider is chosen yet: phone OTP stays a stub behind PROFILE_PHONE_OTP_ENABLED=false.
+        $this->app->bind(PhoneOtpSender::class, NullPhoneOtpSender::class);
+
+        $this->callAfterResolving(ExceptionHandler::class, function ($handler) {
+            if (method_exists($handler, 'renderable')) {
+                $handler->renderable(fn (Throwable $e, Request $request) => $this->isProfileApi($request) ? $this->envelope($e) : null);
+            }
+        });
+    }
+
+    public function boot(): void
+    {
+        $this->loadMigrationsFrom(__DIR__.'/Database/migrations');
+
+        Gate::policy(Profile::class, ProfilePolicy::class);
+        Gate::policy(UserIdentity::class, UserIdentityPolicy::class);
+
+        RateLimiter::for('profile-auth', fn (Request $r) => Limit::perMinute((int) config('profile.rate_limits.auth_per_minute'))->by('pa|'.$r->ip()));
+        RateLimiter::for('profile-slug-check', fn (Request $r) => Limit::perMinute((int) config('profile.rate_limits.slug_check_per_minute'))->by('ps|'.($r->bearerToken() ? sha1($r->bearerToken()) : $r->ip())));
+        RateLimiter::for('profile-api', fn (Request $r) => Limit::perMinute((int) config('profile.rate_limits.api_per_minute'))->by('pi|'.($r->bearerToken() ? sha1($r->bearerToken()) : $r->ip())));
+
+        $this->app->booted(function () {
+            // API first (profile-domain only), public /{slug} last so existing pages keep priority.
+            Route::middleware([])->group(__DIR__.'/Http/routes.php');
+            Route::group([], __DIR__.'/Http/public-routes.php');
+        });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([PruneProfileData::class]);
+        }
+        $this->callAfterResolving(Schedule::class, fn (Schedule $s) => $s->command('profile:prune')->dailyAt('03:10')->onOneServer());
+    }
+
+    private function isProfileApi(Request $request): bool
+    {
+        return $request->getHost() === config('profile.domain') && $request->is('api/v1/*');
+    }
+
+    private function envelope(Throwable $e): JsonResponse
+    {
+        $extra = [];
+        $headers = [];
+        $field = null;
+
+        if ($e instanceof ProfileApiException) {
+            [$code, $msg, $status, $field, $headers, $extra] = [$e->errorCode, $e->getMessage(), $e->status, $e->field, $e->headers, $e->extra];
+        } elseif ($e instanceof ValidationException) {
+            $errors = $e->errors();
+            $field = array_key_first($errors);
+            [$code, $msg, $status] = ['validation_failed', $errors[$field][0] ?? 'Ma\'lumot noto\'g\'ri.', 422];
+            $extra = ['errors' => $errors];
+        } elseif ($e instanceof AuthenticationException) {
+            [$code, $msg, $status] = ['unauthenticated', 'Kirish talab qilinadi.', 401];
+        } elseif ($e instanceof ThrottleRequestsException) {
+            $headers = $e->getHeaders();
+            [$code, $msg, $status] = ['rate_limited', 'So\'rovlar juda tez. Biroz kuting.', 429];
+            $extra = isset($headers['Retry-After']) ? ['retry_after' => (int) $headers['Retry-After']] : [];
+        } elseif ($e instanceof HttpExceptionInterface) {
+            $status = $e->getStatusCode();
+            $headers = $e->getHeaders();
+            $code = match ($status) {
+                401 => 'unauthenticated', 403 => 'forbidden', 404 => 'not_found', 405 => 'method_not_allowed',
+                409 => 'conflict', 419 => 'expired', 422 => 'unprocessable', 429 => 'rate_limited', 503 => 'unavailable',
+                default => 'http_error',
+            };
+            $msg = match ($status) {
+                403 => 'Ruxsat yo\'q.', 404 => 'Topilmadi.', 405 => 'Usul qo\'llab-quvvatlanmaydi.', 429 => 'So\'rovlar juda tez. Biroz kuting.',
+                default => 'So\'rov bajarilmadi.',
+            };
+        } else {
+            [$code, $msg, $status] = ['server_error', 'Ichki xatolik. Keyinroq urinib ko\'ring.', 500];
+        }
+
+        return new JsonResponse(['code' => $code, 'message' => $msg, 'field' => $field] + $extra, $status, $headers);
+    }
+}

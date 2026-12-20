@@ -39,12 +39,19 @@ trait ProfileApiHelpers
 
     protected function fakeJwks(?array $key = null): void
     {
+        $this->resetHttpFake(); // later fakes must override earlier ones
         $k = $key ?? $this->rsa;
         $jwks = ['keys' => [['kty' => 'RSA', 'alg' => 'RS256', 'use' => 'sig', 'kid' => $k['kid'], 'n' => $k['n'], 'e' => $k['e']]]];
         Http::fake([
             'www.googleapis.com/oauth2/v3/certs' => Http::response($jwks),
             'appleid.apple.com/auth/keys' => Http::response($jwks),
         ]);
+    }
+
+    protected function resetHttpFake(): void
+    {
+        $this->app->forgetInstance(\Illuminate\Http\Client\Factory::class);
+        Http::clearResolvedInstances();
     }
 
     protected function idToken(array $claims, ?array $key = null): string

@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Domain\Profile\Actions;
+
+use App\Domain\Profile\Models\IdempotencyKey;
+use App\Domain\Profile\Models\OtpChallenge;
+use App\Domain\Profile\Models\Profile;
+use App\Domain\Profile\Models\ProfileAccount;
+use App\Domain\Profile\Models\RefreshToken;
+use App\Domain\Profile\Models\UserIdentity;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+
+/**
+ * Hard-deletes profile data of accounts whose grace period ended and ANONYMISES the shared users row
+ * (the user may own blog content, so the row itself is kept but unusable). Slug holds stay until `until`.
+ */
+class PurgeDeletedAccounts
+{
+    public function handle(): int
+    {
+        $n = 0;
+        ProfileAccount::whereNotNull('deletion_requested_at')->whereNull('purged_at')
+            ->where('purge_after', '<=', now())->orderBy('id')->each(function (ProfileAccount $acc) use (&$n) {
+                DB::transaction(function () use ($acc) {
+                    $uid = $acc->user_id;
+                    Profile::withTrashed()->where('user_id', $uid)->forceDelete();
+                    UserIdentity::where('user_id', $uid)->delete();
+                    RefreshToken::where('user_id', $uid)->delete();
+                    OtpChallenge::where('user_id', $uid)->delete();
+                    IdempotencyKey::where('user_id', $uid)->delete();
+                    if ($user = User::find($uid)) {
+                        $user->tokens()->delete();
+                        $user->forceFill([
+                            'name' => 'Deleted user',
+                            'email' => 'deleted-'.$uid.'-'.Str::lower(Str::random(8)).'@deleted.profile.invalid',
+                            'password' => Hash::make(Str::random(48)),
+                            'avatar' => null, 'bio' => null, 'website' => null, 'twitter' => null, 'linkedin' => null,
+                            'oauth_provider' => null, 'oauth_provider_id' => null,
+                            'is_active' => false, 'remember_token' => null,
+                        ])->save();
+                    }
+                    $acc->update(['purged_at' => now()]);
+                });
+                $n++;
+            });
+
+        return $n;
+    }
+}
