@@ -88,9 +88,23 @@ class ExportService
         }
     }
 
+    /** UNCONDITIONAL: the render itself failed in THIS worker (renderer error, missing snapshot): the export is failed right now. */
     public function fail(string $id, string $code): void
     {
         Export::whereKey($id)->whereIn('status', ['queued', 'rendering'])->update(['status' => 'failed', 'error_code' => $code, 'updated_at' => now()]);
+    }
+
+    /**
+     * For the queue's `failed()` hook (timeout / worker death / attempts exhausted). The job may have been re-delivered and
+     * be rendering RIGHT NOW on another worker (its heartbeat = updated_at is fresh): that one must not be killed.
+     * Fails the export only when it is still queued or its heartbeat is older than the claim window.
+     */
+    public function failFromQueue(string $id, string $code, ?int $heartbeatSeconds = null): bool
+    {
+        $window = now()->subSeconds($heartbeatSeconds ?? (int) config('profile.export.heartbeat_seconds', 100));
+
+        return Export::whereKey($id)->where(fn ($q) => $q->where('status', 'queued')->orWhere(fn ($r) => $r->where('status', 'rendering')->where('updated_at', '<', $window)))
+            ->update(['status' => 'failed', 'error_code' => $code, 'updated_at' => now()]) === 1;
     }
 
     /** @return null|array{data:array,theme:array} */

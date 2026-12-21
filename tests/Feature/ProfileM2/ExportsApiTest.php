@@ -126,6 +126,40 @@ class ExportsApiTest extends TestCase
         $this->api('GET', "/exports/$d", [], $this->h)->assertJsonPath('data.export.status', 'ready');
     }
 
+    public function test_an_ordinary_renderer_error_fails_the_export_immediately_even_with_a_fresh_heartbeat(): void
+    {
+        $this->app->instance(PdfRenderer::class, new class implements PdfRenderer {
+            public function render(string $html): string
+            {
+                throw new \RuntimeException('boom');
+            }
+        });
+        $id = $this->export()->json('data.export.id');
+        $this->assertSame('failed', Export::find($id)->status);
+        $this->assertSame('render_failed', Export::find($id)->error_code);
+    }
+
+    public function test_the_queue_failed_hook_only_fails_exports_nobody_is_rendering(): void
+    {
+        $svc = app(\App\Domain\Profile\Services\ExportService::class);
+        Queue::fake();
+        $id = $this->export()->json('data.export.id');
+        $this->assertSame('queued', Export::find($id)->status);
+        // alive on another worker: heartbeat is fresh -> untouched
+        Export::whereKey($id)->update(['status' => 'rendering', 'updated_at' => now()]);
+        $this->assertFalse($svc->failFromQueue($id, 'render_failed'));
+        $this->assertSame('rendering', Export::find($id)->status);
+        // heartbeat older than the claim window (worker died / timeout) -> failed
+        Export::whereKey($id)->update(['updated_at' => now()->subSeconds(150)]);
+        $this->assertTrue($svc->failFromQueue($id, 'render_failed'));
+        $this->assertSame('failed', Export::find($id)->status);
+        // never queued-then-rendered (job lost before the claim) -> failed; terminal rows are never touched
+        $q = Export::create(['profile_id' => $this->pid, 'user_id' => $this->user->id, 'format' => 'pdf', 'paper' => 'a4', 'lang' => 'uz', 'show_contacts' => false, 'profile_version' => 0, 'status' => 'queued']);
+        $this->assertTrue($svc->failFromQueue($q->id, 'render_failed'));
+        $this->assertFalse($svc->failFromQueue($q->id, 'other'));
+        $this->assertSame('render_failed', Export::find($q->id)->error_code);
+    }
+
     public function test_renderer_failures_are_reported_without_a_url_and_the_file_is_not_kept(): void
     {
         $this->pdf->fail = new ExportRenderException('renderer_unavailable', 'no chrome');

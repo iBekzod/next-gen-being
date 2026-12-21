@@ -29,6 +29,6 @@ class RenderExportJob implements ShouldQueue
 
     public function failed(\Throwable $e): void
     {
-        app(ExportService::class)->fail($this->exportId, 'render_failed');
+        app(ExportService::class)->failFromQueue($this->exportId, 'render_failed');
     }
 }

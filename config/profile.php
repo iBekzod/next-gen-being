@@ -140,6 +140,7 @@ return [
     // is optional and needs chromium on the queue host (not installed on DO). 'fake' is a stub PDF for tests only.
     'export' => [
         'driver' => env('PROFILE_EXPORT_DRIVER', 'dompdf'),
+        'heartbeat_seconds' => 100, // a `rendering` export with a younger updated_at is alive: the queue failed() hook leaves it alone
         'chrome' => ['binary' => env('PROFILE_CHROME_BIN'), 'timeout' => 30],
     ],
 
