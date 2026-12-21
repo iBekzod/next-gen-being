@@ -32,6 +32,7 @@ class ProfileServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(config_path('profile.php'), 'profile');
         // No SMS provider is chosen yet: phone OTP stays a stub behind PROFILE_PHONE_OTP_ENABLED=false.
         $this->app->bind(PhoneOtpSender::class, NullPhoneOtpSender::class);
+        $this->app->singleton(\App\Domain\Profile\Support\ReplayResolver::class);
 
         $this->callAfterResolving(ExceptionHandler::class, function ($handler) {
             if (method_exists($handler, 'dontReport')) {
@@ -39,7 +40,16 @@ class ProfileServiceProvider extends ServiceProvider
                 $handler->dontReport(ProfileApiException::class);
             }
             if (method_exists($handler, 'renderable')) {
-                $handler->renderable(fn (Throwable $e, Request $request) => $this->isProfileApi($request) ? $this->envelope($e) : null);
+                $handler->renderable(function (Throwable $e, Request $request) {
+                    if (! $this->isProfileApi($request)) {
+                        return null;
+                    }
+                    if ($e instanceof ProfileApiException) {
+                        $request->attributes->set('profile.api_exception', $e); // read by the Idempotent middleware
+                    }
+
+                    return $this->envelope($e);
+                });
             }
         });
     }

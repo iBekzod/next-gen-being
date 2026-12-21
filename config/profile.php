@@ -108,4 +108,15 @@ return [
     ],
 
     'idempotency_ttl_hours' => 24,
+
+    'idempotency' => [
+        // Seconds after which a claim that never got a response is considered abandoned (per endpoint; default 60).
+        'claim_seconds' => 60,
+        // Momentary conditions: never stored, the key is freed (>= 500, 401, 423, 426, 429 are transient by status).
+        'transient_statuses' => [401, 423, 426, 429],
+        'transient_codes' => [
+            'chat_busy', 'version_conflict', 'rate_limited', 'quota_exceeded', 'daily_limit', 'ai_new_account_limit',
+            'ai_bad_output', 'ai_budget', 'provider_unavailable', 'maintenance', 'ai_timeout',
+        ],
+    ],
 ];

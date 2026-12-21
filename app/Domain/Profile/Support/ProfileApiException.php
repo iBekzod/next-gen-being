@@ -26,4 +26,15 @@ class ProfileApiException extends RuntimeException
     {
         return new self($code, $message, $status, $field, [], $extra);
     }
+
+    /**
+     * Transient errors describe a momentary condition (busy, rate limit, provider down), not the request itself:
+     * Idempotent frees the key so the client retries with the SAME key. Deterministic business errors are stored.
+     */
+    public function isTransient(): bool
+    {
+        return $this->status >= 500
+            || in_array($this->status, (array) config('profile.idempotency.transient_statuses', []), true)
+            || in_array($this->errorCode, (array) config('profile.idempotency.transient_codes', []), true);
+    }
 }
