@@ -190,7 +190,7 @@ class CvExtractor
     {
         $c = $this->cfg[$name] ?? null;
 
-        return $c !== null && is_executable($c) ? $c : ((new ExecutableFinder())->find($c ?? $name) ?: $name);
+        return $c !== null && is_executable($c) ? $c : ((new ExecutableFinder())->find($c ?? $name) ?: ($c ?? $name));
     }
 
     /** @return array{0:int,1:string} */
