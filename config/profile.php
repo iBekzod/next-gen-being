@@ -65,6 +65,7 @@ return [
         'auth_per_minute' => 10,
         'slug_check_per_minute' => 30,
         'api_per_minute' => 120,
+        'chat_per_minute' => 10,
     ],
 
     'account' => [
@@ -102,12 +103,38 @@ return [
     'defaults' => [
         'min_app_version' => ['default' => '1.0.0', 'ios' => null, 'android' => null],
         'maintenance' => ['enabled' => false, 'message' => null],
-        'quotas' => ['chat_per_month' => 30, 'files_per_month' => 5, 'free_profiles' => 1, 'upload_max_mb' => 10],
+        'quotas' => [
+            'chat_per_month' => 30, 'files_per_month' => 5, 'free_profiles' => 1, 'upload_max_mb' => 10,
+            'chat_per_day' => 10, 'ai_new_account_per_ip_per_day' => 20,
+        ],
+        // Fail-closed: AI is OFF until the owner enables it AND sets a daily budget (USD). Admin changes these at runtime.
+        'ai' => ['enabled' => false, 'daily_budget_usd' => null],
         'flags' => ['phone_otp' => false, 'apple_login' => true, 'google_login' => true, 'email_login' => true],
         'announcement' => null,
     ],
 
     'idempotency_ttl_hours' => 24,
+
+    // Deploy-time AI settings (.env). Runtime switches (ai.enabled, budget) live in app_config, NOT here.
+    'ai' => [
+        'driver' => env('PROFILE_AI_DRIVER', 'fake'),    // fake = deterministic FakeProvider (no network, no cost)
+        'chat_model' => env('PROFILE_AI_CHAT_MODEL', 'claude-sonnet-5-5'),
+        'cv_model' => env('PROFILE_AI_CV_MODEL', 'claude-sonnet-5-5'),
+        'anthropic_version' => env('PROFILE_AI_ANTHROPIC_VERSION', '2026-10-21'),
+        'key' => env('PROFILE_AI_KEY'),
+        'max_tokens' => 2048,
+        'chat_deadline_seconds' => 45,     // whole chat call incl. one repair retry
+        'chat_stale_seconds' => 90,        // running chat job older than this is failed(stale); must stay > deadline
+        'cv_stale_minutes' => 30,
+        'reservation_chat_minutes' => 2,
+        'reservation_cv_minutes' => 15,
+        // micro-USD per 1M tokens (Sonnet 5.5: $2 in / $10 out / $0.10 cache read)
+        'price_micro_per_mtok' => ['in' => 2_000_000, 'out' => 10_000_000, 'cache_read' => 100_000],
+        'real_cv_enabled' => (bool) env('PROFILE_AI_REAL_CV', false),
+        'cv_allowlist' => array_values(array_filter(array_map(fn ($e) => strtolower(trim($e)), explode(',', (string) env('PROFILE_AI_CV_ALLOWLIST', ''))))),
+        'history_messages' => 8,
+        'history_chars' => 500,
+    ],
 
     'idempotency' => [
         // Seconds after which a claim that never got a response is considered abandoned (per endpoint; default 60).

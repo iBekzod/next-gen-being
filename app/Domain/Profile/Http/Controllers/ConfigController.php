@@ -9,7 +9,7 @@ class ConfigController
 {
     public function __invoke(AppConfigService $config): JsonResponse
     {
-        return response()->json($config->all() + ['server_time' => now()->toIso8601String()])
+        return response()->json($config->public() + ['server_time' => now()->toIso8601String()])
             ->header('Cache-Control', 'public, max-age=60');
     }
 }

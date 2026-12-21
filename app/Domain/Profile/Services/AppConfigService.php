@@ -24,6 +24,21 @@ class AppConfigService
         });
     }
 
+    /** Client-facing view for GET /config: server-only switches (ai.*, per-IP abuse limits) are never exposed. */
+    public function public(): array
+    {
+        $all = $this->all();
+        unset($all['ai'], $all['quotas']['ai_new_account_per_ip_per_day']);
+
+        return $all;
+    }
+
+    /** Dotted lookup: getPath('quotas.chat_per_month'). (get() takes a top-level key only: get('quotas.x') is always null.) */
+    public function getPath(string $path, mixed $default = null): mixed
+    {
+        return \Illuminate\Support\Arr::get($this->all(), $path, $default);
+    }
+
     public function get(string $key): mixed
     {
         return $this->all()[$key] ?? null;
