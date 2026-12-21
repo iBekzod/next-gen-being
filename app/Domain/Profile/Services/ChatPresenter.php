@@ -27,6 +27,7 @@ class ChatPresenter
             'suggestions' => $m->suggestions_json ?? [],
             'created_at' => $m->created_at?->toIso8601String(),
             'job_id' => $m->job_id,
+            'pending' => $m->status === 'pending',
         ];
     }
 

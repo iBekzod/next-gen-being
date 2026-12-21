@@ -19,7 +19,7 @@ class MessageController
         $d = $request->validate(['limit' => 'nullable|integer|min:1|max:100', 'before' => 'nullable|uuid']);
         $limit = (int) ($d['limit'] ?? 30);
 
-        $q = ProfileMessage::where('profile_id', $profile->id)->where('status', 'done');
+        $q = ProfileMessage::where('profile_id', $profile->id)->whereIn('status', ['done', 'pending']); // pending = CV message until its job ends; failed stays hidden
         if (! empty($d['before'])) {
             $cursor = ProfileMessage::where('profile_id', $profile->id)->find($d['before']);
             if ($cursor) {

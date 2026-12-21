@@ -130,7 +130,7 @@ class ChatApiTest extends TestCase
             $this->say("note $i");
         }
         ProfileMessage::create(['profile_id' => $this->pid, 'role' => 'user', 'kind' => 'file', 'status' => 'failed', 'content' => 'x', 'created_at' => now()]);
-        ProfileMessage::create(['profile_id' => $this->pid, 'role' => 'user', 'kind' => 'file', 'status' => 'pending', 'content' => 'y', 'created_at' => now()]);
+        ProfileMessage::create(['profile_id' => $this->pid, 'role' => 'user', 'kind' => 'file', 'status' => 'pending', 'content' => 'y', 'created_at' => now()->subDays(2)]);
         $p1 = $this->api('GET', "/profiles/{$this->pid}/messages?limit=3", [], $this->h)->assertOk();
         $this->assertCount(3, $p1->json('data'));
         $this->assertNotNull($p1->json('next_cursor'));
@@ -145,10 +145,11 @@ class ChatApiTest extends TestCase
         $this->assertSame($sorted, $times, 'oldest to newest');
         $p3 = $this->api('GET', "/profiles/{$this->pid}/messages?limit=30&before=".$p2->json('next_cursor'), [], $this->h)->assertOk();
         $this->assertNull($p3->json('next_cursor'));
-        $this->assertCount(2, $p3->json('data'));
+        $this->assertCount(3, $p3->json('data'), '2 older messages + the pending CV message');
         foreach (array_merge($all, $p3->json('data')) as $m) {
-            $this->assertNotContains($m['text'], ['x', 'y']);
+            $this->assertNotSame('x', $m['text'], 'failed is hidden');
         }
+        $this->assertTrue($p3->json('data.0.pending'));
         $this->api('GET', "/profiles/{$this->pid}/messages?limit=500", [], $this->h)->assertStatus(422);
     }
 

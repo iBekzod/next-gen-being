@@ -66,6 +66,7 @@ return [
         'slug_check_per_minute' => 30,
         'api_per_minute' => 120,
         'chat_per_minute' => 10,
+        'cv_per_hour' => 5,
     ],
 
     'account' => [
@@ -115,6 +116,19 @@ return [
 
     'idempotency_ttl_hours' => 24,
 
+    'cv' => [
+        // With QUEUE_CONNECTION=sync the extraction + AI call would run INSIDE the HTTP request (up to ~4 min, the client
+        // polls a job that is already finished or times out). POST /cv therefore answers 503 provider_unavailable unless a
+        // real queue is configured. Set true only for local/dev.
+        'allow_sync_queue' => (bool) env('PROFILE_CV_ALLOW_SYNC_QUEUE', false),
+        'queue' => env('PROFILE_CV_QUEUE', 'cv'),
+        'max_upload_mb' => 10,
+        // Binaries (null = look them up in PATH). tesseract is NOT installed on the servers we know; images then end as no_text_found.
+        'pdftotext' => env('PROFILE_CV_PDFTOTEXT'),
+        'pdfinfo' => env('PROFILE_CV_PDFINFO'),
+        'tesseract' => env('PROFILE_CV_TESSERACT'),
+    ],
+
     // Private disk for CV originals, avatars and exported PDFs (never a public URL).
     'storage_disk' => env('PROFILE_STORAGE_DISK', 'local'),
 
@@ -125,6 +139,7 @@ return [
         'cv_model' => env('PROFILE_AI_CV_MODEL', 'claude-sonnet-5-5'),
         'max_tokens' => 2048,
         'chat_deadline_seconds' => 45,     // whole chat call incl. one repair retry; also the CLI subprocess timeout
+        'cv_deadline_seconds' => 240,      // whole CV analysis incl. one repair retry (the CLI subprocess timeout)
         'chat_stale_seconds' => 90,        // running chat job older than this is failed(stale); must stay > deadline
         'cv_stale_minutes' => 30,
         'reservation_chat_minutes' => 2,
@@ -155,7 +170,7 @@ return [
         'transient_statuses' => [401, 423, 426, 429],
         'transient_codes' => [
             'chat_busy', 'version_conflict', 'rate_limited', 'quota_exceeded', 'daily_limit', 'ai_new_account_limit',
-            'ai_bad_output', 'ai_budget', 'provider_unavailable', 'maintenance', 'ai_timeout',
+            'ai_bad_output', 'ai_budget', 'provider_unavailable', 'maintenance', 'ai_timeout', 'cv_busy',
         ],
     ],
 ];

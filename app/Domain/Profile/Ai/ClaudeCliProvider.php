@@ -19,20 +19,30 @@ class ClaudeCliProvider implements ProfileAiProvider
 
     public function chat(ChatInput $input): ChatOutput
     {
-        $remaining = (float) now()->diffInSeconds($input->deadline, false);
+        return $this->invoke(PromptBuilder::system(), PromptBuilder::user($input), $input->model, $input->deadline);
+    }
+
+    public function analyzeCv(CvInput $input): ChatOutput
+    {
+        return $this->invoke(PromptBuilder::systemCv(), PromptBuilder::cvUser($input), $input->model, $input->deadline);
+    }
+
+    private function invoke(string $system, string $prompt, string $model, \Carbon\CarbonInterface $deadline): ChatOutput
+    {
+        $remaining = (float) now()->diffInSeconds($deadline, false);
         if ($remaining <= 1) {
             throw AiProviderException::timeout();
         }
         $token = $this->token();
         $cmd = [
             $this->cfg['binary'] ?? 'claude', '-p',
-            '--model', $input->model,
+            '--model', $model,
             '--output-format', 'json',
             '--tools', '',
             '--no-session-persistence',
             '--disable-slash-commands',
             '--strict-mcp-config',
-            '--system-prompt', PromptBuilder::system(), // REPLACES the default Claude Code prompt
+            '--system-prompt', $system, // REPLACES the default Claude Code prompt
             ...(array) ($this->cfg['extra_args'] ?? []),
         ];
         $env = [
@@ -40,12 +50,12 @@ class ClaudeCliProvider implements ProfileAiProvider
             'ANTHROPIC_API_KEY' => false, 'ANTHROPIC_AUTH_TOKEN' => false, // force the setup-token
             'TELEGRAM_BOT_TOKEN' => false, 'TELEGRAM_STATE_DIR' => false,   // never inherit another bot's token
         ];
-        [$exit, $stdout] = $this->run($cmd, PromptBuilder::user($input), $env, $remaining);
+        [$exit, $stdout] = $this->run($cmd, $prompt, $env, $remaining);
         if ($exit !== 0) {
             throw AiProviderException::unavailable();
         }
 
-        return $this->parse($stdout, $input->model);
+        return $this->parse($stdout, $model);
     }
 
     /** @return array{0:int,1:string} */

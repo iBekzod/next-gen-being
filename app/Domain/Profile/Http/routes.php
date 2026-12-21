@@ -2,6 +2,8 @@
 
 use App\Domain\Profile\Http\Controllers\AuthController;
 use App\Domain\Profile\Http\Controllers\ConfigController;
+use App\Domain\Profile\Http\Controllers\CvController;
+use App\Domain\Profile\Http\Controllers\JobController;
 use App\Domain\Profile\Http\Controllers\MeController;
 use App\Domain\Profile\Http\Controllers\MessageController;
 use App\Domain\Profile\Http\Controllers\QuotaController;
@@ -11,6 +13,7 @@ use App\Domain\Profile\Http\Middleware\BlockPendingDeletion;
 use App\Domain\Profile\Http\Middleware\EnsureProfileToken;
 use App\Domain\Profile\Http\Middleware\Idempotent;
 use App\Domain\Profile\Http\Middleware\ProfileApiGate;
+use App\Domain\Profile\Http\Middleware\RequireCvEnabled;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
 
@@ -60,6 +63,11 @@ Route::domain(config('profile.domain'))->prefix('api/v1')->middleware([ProfileAp
                 ->middleware(['throttle:profile-chat', Idempotent::class.':required,90']);
             Route::post('/profiles/{profile}/messages/{message}/undo', [MessageController::class, 'undo'])->whereUuid(['profile', 'message'])
                 ->middleware(Idempotent::class.':required');
+
+            Route::get('/profiles/{profile}/jobs/{job}', [JobController::class, 'show'])->whereUuid(['profile', 'job']);
+            // order: rate limit -> cv_disabled gate (no key claimed, file not read) -> Idempotent -> controller
+            Route::post('/profiles/{profile}/cv', [CvController::class, 'store'])->whereUuid('profile')
+                ->middleware(['throttle:profile-cv', RequireCvEnabled::class, Idempotent::class.':required,120']);
 
             Route::middleware(Idempotent::class)->group(function () {
                 Route::post('/profiles', [ProfileController::class, 'store']);

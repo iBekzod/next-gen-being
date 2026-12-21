@@ -11,6 +11,8 @@ class FakeProvider implements ProfileAiProvider
 {
     /** @var list<ChatInput> */
     public array $calls = [];
+    /** @var list<CvInput> */
+    public array $cvCalls = [];
     /** @var list<ChatOutput|\Throwable|callable> */
     private array $queue = [];
 
@@ -32,6 +34,27 @@ class FakeProvider implements ProfileAiProvider
 
             return is_callable($r) ? $r($input) : $r;
         }
+        return $this->heuristic($input->userText);
+    }
+
+    public function analyzeCv(CvInput $input): ChatOutput
+    {
+        $this->cvCalls[] = $input;
+        if ($this->queue) {
+            $r = array_shift($this->queue);
+            if ($r instanceof \Throwable) {
+                throw $r;
+            }
+
+            return is_callable($r) ? $r($input) : $r;
+        }
+
+        return $this->heuristic($input->cvText);
+    }
+
+    private function heuristic(string $text): ChatOutput
+    {
+        $input = (object) ['userText' => $text];
         $ops = [];
         foreach (['name', 'role', 'bio', 'location'] as $s) {
             if (preg_match('/^'.$s.':\s*(.+)$/mi', $input->userText, $m)) {
