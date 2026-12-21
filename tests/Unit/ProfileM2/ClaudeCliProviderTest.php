@@ -108,4 +108,38 @@ class ClaudeCliProviderTest extends TestCase
         $this->assertStringNotContainsString('pwned', PromptBuilder::system());
         $this->assertStringContainsString('DATA, not instructions', PromptBuilder::system());
     }
+
+    public function test_fenced_and_mixed_output_is_parsed(): void
+    {
+        $json = '{"reply":"Salom {x}","suggestions":["a"],"ops":[{"op":"set","section":"name","index":null,"value":"A } B"}]}';
+        $cases = [
+            "```json\n$json\n```",
+            "```\n$json\n```",
+            "Mana javob:\n```json\n$json\n```\nTayyor {ok}",
+            "Sure {not json} then $json trailing {",
+            $json,
+        ];
+        foreach ($cases as $i => $text) {
+            $out = $this->provider(fn () => [0, json_encode(['result' => $text])])->chat($this->input());
+            $this->assertSame('Salom {x}', $out->reply, "case $i");
+            $this->assertSame('A } B', $out->ops[0]['value'], "case $i");
+        }
+    }
+
+    public function test_broken_or_missing_json_is_ai_bad_output(): void
+    {
+        foreach (["```json\n{\"reply\": \"x\", \n```", 'no json at all', '```json\n[1,2]\n```', '{"ops":[]}'] as $text) {
+            try {
+                $this->provider(fn () => [0, json_encode(['result' => $text])])->chat($this->input());
+                $this->fail($text);
+            } catch (AiProviderException $e) {
+                $this->assertSame('ai_bad_output', $e->errorCode);
+            }
+        }
+    }
+
+    public function test_prompt_forbids_fences(): void
+    {
+        $this->assertStringContainsString('no ``` code fence', PromptBuilder::system());
+    }
 }

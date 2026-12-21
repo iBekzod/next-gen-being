@@ -323,6 +323,15 @@ class ChatApiTest extends TestCase
         $this->assertSame(1, $this->quotaUsed());
     }
 
+    public function test_provider_bad_output_is_502_and_quota_comes_back(): void
+    {
+        $this->ai->push(AiProviderException::badOutput());
+        $this->say('x')->assertStatus(502)->assertJsonPath('code', 'ai_bad_output');
+        $this->assertSame(0, $this->quotaUsed());
+        $this->assertSame(0, ProfileMessage::count());
+        $this->assertSame(['failed', 'ai_bad_output'], [AiJob::first()->status, AiJob::first()->error_code]);
+    }
+
     public function test_malicious_ops_are_rejected_and_nothing_is_written(): void
     {
         $evil = new ChatOutput('hacked', [], [['op' => 'set', 'section' => 'data_json.password', 'index' => null, 'value' => 'x'], ['op' => 'set', 'section' => 'name', 'index' => null, 'value' => '<script>x</script>']]);

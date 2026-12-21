@@ -135,6 +135,9 @@ return [
             // process and is never logged, stored or returned.
             'token_file' => env('PROFILE_AI_CLI_TOKEN_FILE', '/root/secrets/claude_oauth_token'),
             'cwd' => env('PROFILE_AI_CLI_CWD'),
+            // Extra argv for `claude -p` (comma separated). Known: ~6k cache_creation tokens per call remain from Claude Code's
+            // built-in scaffolding even with --system-prompt; --bare would drop it but needs an API key (no OAuth). Untested flags go here.
+            'extra_args' => array_values(array_filter(array_map('trim', explode(',', (string) env('PROFILE_AI_CLI_EXTRA_ARGS', ''))))),
         ],
         // Optional fallback: Messages API (not used by the CLI driver).
         'anthropic_version' => env('PROFILE_AI_ANTHROPIC_VERSION', '2026-10-21'),

@@ -32,7 +32,8 @@ class ClaudeCliProvider implements ProfileAiProvider
             '--no-session-persistence',
             '--disable-slash-commands',
             '--strict-mcp-config',
-            '--system-prompt', PromptBuilder::system(),
+            '--system-prompt', PromptBuilder::system(), // REPLACES the default Claude Code prompt
+            ...(array) ($this->cfg['extra_args'] ?? []),
         ];
         $env = [
             'CLAUDE_CODE_OAUTH_TOKEN' => $token,
@@ -82,10 +83,7 @@ class ClaudeCliProvider implements ProfileAiProvider
         if (! is_array($env) || ($env['is_error'] ?? false) || ! is_string($env['result'] ?? null)) {
             throw AiProviderException::badOutput();
         }
-        $text = $env['result'];
-        $a = strpos($text, '{');
-        $b = strrpos($text, '}');
-        $j = ($a !== false && $b !== false && $b > $a) ? json_decode(substr($text, $a, $b - $a + 1), true) : null;
+        $j = self::extractJson($env['result']);
         if (! is_array($j) || ! is_string($j['reply'] ?? null)) {
             throw AiProviderException::badOutput();
         }
@@ -97,5 +95,41 @@ class ClaudeCliProvider implements ProfileAiProvider
             mb_substr($j['reply'], 0, 600), array_slice($sug, 0, 4), is_array($ops) ? $ops : [], $model,
             (int) ($u['input_tokens'] ?? 0), (int) ($u['output_tokens'] ?? 0), (int) ($u['cache_read_input_tokens'] ?? 0)
         );
+    }
+
+    /**
+     * The model often wraps its JSON in a ```json fence or adds prose. Fences are stripped, then the FIRST balanced
+     * object is taken (braces inside strings do not count). Anything else is null (= ai_bad_output).
+     */
+    public static function extractJson(string $text): ?array
+    {
+        $text = preg_replace('/```[a-zA-Z0-9_-]*/', '', $text) ?? $text;
+        $n = strlen($text);
+        for ($start = strpos($text, '{'); $start !== false && $start < $n; $start = strpos($text, '{', $start + 1)) {
+            $depth = 0;
+            $inStr = false;
+            for ($i = $start; $i < $n; $i++) {
+                $c = $text[$i];
+                if ($inStr) {
+                    if ($c === '\\') {
+                        $i++;
+                    } elseif ($c === '"') {
+                        $inStr = false;
+                    }
+                } elseif ($c === '"') {
+                    $inStr = true;
+                } elseif ($c === '{') {
+                    $depth++;
+                } elseif ($c === '}' && --$depth === 0) {
+                    $j = json_decode(substr($text, $start, $i - $start + 1), true);
+                    if (is_array($j)) {
+                        return $j;
+                    }
+                    break; // not valid JSON: try the next '{'
+                }
+            }
+        }
+
+        return null;
     }
 }
