@@ -11,6 +11,7 @@ use App\Domain\Profile\Models\UserIdentity;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -32,7 +33,15 @@ class PurgeDeletedAccounts
                 }
                 DB::transaction(function () use ($acc) {
                     $uid = $acc->user_id;
-                    Profile::withTrashed()->where('user_id', $uid)->forceDelete();
+                    // M2: files first (paths are read BEFORE the cascade removes the rows), then rows. users is never deleted
+                    // (anonymised), so user_id FKs do not cascade: those tables are cleaned by hand below.
+                    $profileIds = Profile::withTrashed()->where('user_id', $uid)->pluck('id')->all();
+                    $this->deleteFiles($uid, $profileIds);
+                    Profile::withTrashed()->where('user_id', $uid)->forceDelete(); // cascades messages, versions, assets, profile ai_jobs/exports
+                    DB::table('ai_jobs')->where('user_id', $uid)->delete();
+                    DB::table('exports')->where('user_id', $uid)->delete();
+                    DB::table('quota_reservations')->where('user_id', $uid)->delete();
+                    DB::table('quota_usage')->where('user_id', $uid)->delete(); // quota memory is dropped on purpose (data minimisation)
                     UserIdentity::where('user_id', $uid)->delete();
                     RefreshToken::where('user_id', $uid)->delete();
                     OtpChallenge::where('user_id', $uid)->delete();
@@ -55,5 +64,22 @@ class PurgeDeletedAccounts
             });
 
         return $n;
+    }
+
+    /** @param list<string> $profileIds */
+    private function deleteFiles(int $uid, array $profileIds): void
+    {
+        $disk = Storage::disk(config('profile.storage_disk'));
+        $paths = array_merge(
+            DB::table('profile_assets')->whereIn('profile_id', $profileIds)->whereNotNull('storage_path')->pluck('storage_path')->all(),
+            DB::table('exports')->where(fn ($q) => $q->where('user_id', $uid)->orWhereIn('profile_id', $profileIds))->whereNotNull('file_path')->pluck('file_path')->all(),
+        );
+        foreach ($paths as $path) {
+            $disk->delete($path);
+        }
+        foreach ($profileIds as $pid) {
+            $disk->deleteDirectory("profile-cv/$pid");
+            $disk->deleteDirectory("exports/$pid");
+        }
     }
 }

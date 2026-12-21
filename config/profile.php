@@ -115,6 +115,9 @@ return [
 
     'idempotency_ttl_hours' => 24,
 
+    // Private disk for CV originals, avatars and exported PDFs (never a public URL).
+    'storage_disk' => env('PROFILE_STORAGE_DISK', 'local'),
+
     // Deploy-time AI settings (.env). Runtime switches (ai.enabled, budget) live in app_config, NOT here.
     'ai' => [
         'driver' => env('PROFILE_AI_DRIVER', 'fake'),    // fake (tests, no cost) | cli (Claude setup-token via `claude -p`)

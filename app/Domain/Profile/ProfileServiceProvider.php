@@ -86,9 +86,12 @@ class ProfileServiceProvider extends ServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PruneProfileData::class]);
+            $this->commands([PruneProfileData::class, \App\Domain\Profile\Console\SweepReservations::class]);
         }
-        $this->callAfterResolving(Schedule::class, fn (Schedule $s) => $s->command('profile:prune')->dailyAt('03:10')->onOneServer());
+        $this->callAfterResolving(Schedule::class, function (Schedule $s) {
+            $s->command('profile:prune')->dailyAt('03:10')->onOneServer();
+            $s->command('profile:sweep-reservations')->everyFiveMinutes()->onOneServer();
+        });
     }
 
     private function isProfileApi(Request $request): bool
