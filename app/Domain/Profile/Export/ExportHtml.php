@@ -54,12 +54,12 @@ final class ExportHtml
         $skills = $doc['skills'] ?? [] ? '<p>'.implode(', ', array_map($e, $doc['skills'])).'</p>' : '';
         $exp = '';
         foreach ($doc['experience'] ?? [] as $i) {
-            $exp .= '<div class="item"><div class="row"><b>'.$e(trim(($i['title'] ?? '').' '.(($i['company'] ?? '') !== '' ? '@ '.$i['company'] : ''))).'</b><span>'.$e($range($i)).'</span></div>'
+            $exp .= '<div class="item"><table class="row"><tr><td><b>'.$e(trim(($i['title'] ?? '').' '.(($i['company'] ?? '') !== '' ? '@ '.$i['company'] : ''))).'</b></td><td class="r">'.$e($range($i)).'</td></tr></table>'
                 .(($i['text'] ?? '') !== '' ? '<p>'.nl2br($e($i['text']), false).'</p>' : '').'</div>';
         }
         $edu = '';
         foreach ($doc['education'] ?? [] as $i) {
-            $edu .= '<div class="item"><div class="row"><b>'.$e(trim(($i['degree'] ?? '').' '.(($i['school'] ?? '') !== '' ? '- '.$i['school'] : ''))).'</b><span>'.$e($range($i)).'</span></div></div>';
+            $edu .= '<div class="item"><table class="row"><tr><td><b>'.$e(trim(($i['degree'] ?? '').' '.(($i['school'] ?? '') !== '' ? '- '.$i['school'] : ''))).'</b></td><td class="r">'.$e($range($i)).'</td></tr></table></div>';
         }
         $prj = '';
         foreach ($doc['projects'] ?? [] as $i) {
@@ -84,8 +84,8 @@ final class ExportHtml
             .'@page { size: '.$size.'; margin: 16mm 14mm }'
             .'body{font-family:"DejaVu Sans","Noto Sans","Liberation Sans",Arial,sans-serif;font-size:10.5pt;line-height:1.45;color:'.$ink.';margin:0}'
             .'h1{font-size:22pt;margin:0 0 4px}h2{font-size:12pt;text-transform:uppercase;margin:16px 0 6px;letter-spacing:.04em}'
-            .'p{margin:2px 0}.role{font-size:13pt}.meta{color:#4b5563}.item{margin-bottom:8px;break-inside:avoid}.row{display:flex;justify-content:space-between;gap:12px}'
-            .'a{color:inherit;word-break:break-all}'.$layout
+            .'p{margin:2px 0}.role{font-size:13pt}.meta{color:#4b5563}.item{margin-bottom:8px;page-break-inside:avoid}table.row{width:100%;border-collapse:collapse}table.row td{padding:0;vertical-align:top}td.r{text-align:right;white-space:nowrap;color:#4b5563;width:28%}'
+            .'a{color:inherit}'.$layout
             .'</style></head><body><main class="'.($ats ? 'ats' : 'rich').'">'.$body.'</main></body></html>';
     }
 }

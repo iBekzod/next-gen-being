@@ -134,10 +134,10 @@ return [
     ],
 
     // Private disk for CV originals, avatars and exported PDFs (never a public URL).
-    // PDF export. 'fake' (default) writes a stub PDF and is only for tests/dev; production sets PROFILE_EXPORT_DRIVER=chrome
-    // and needs chromium/google-chrome on the queue host (NOT installed on DO as of 2026-12-21, needs the owner's approval).
+    // PDF export. 'dompdf' (default) is pure PHP and needs nothing installed on the server. 'chrome' (headless chromium, better CSS)
+    // is optional and needs chromium on the queue host (not installed on DO). 'fake' is a stub PDF for tests only.
     'export' => [
-        'driver' => env('PROFILE_EXPORT_DRIVER', 'fake'),
+        'driver' => env('PROFILE_EXPORT_DRIVER', 'dompdf'),
         'chrome' => ['binary' => env('PROFILE_CHROME_BIN'), 'timeout' => 30],
     ],
 

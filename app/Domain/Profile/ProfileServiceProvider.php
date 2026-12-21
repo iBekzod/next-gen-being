@@ -34,6 +34,11 @@ class ProfileServiceProvider extends ServiceProvider
         $this->app->bind(PhoneOtpSender::class, NullPhoneOtpSender::class);
         $this->app->singleton(\App\Domain\Profile\Support\ReplayResolver::class);
         // AI provider: `fake` (default, no network/cost) or `cli` (Claude setup-token through `claude -p`). Singleton so tests can queue outputs.
+        $this->app->singleton(\App\Domain\Profile\Export\PdfRenderer::class, fn () => match (config('profile.export.driver')) {
+            'chrome' => new \App\Domain\Profile\Export\ChromePdfRenderer(config('profile.export.chrome', [])),
+            'fake' => new \App\Domain\Profile\Export\FakePdfRenderer(),
+            default => new \App\Domain\Profile\Export\DompdfRenderer(),
+        });
         $this->app->singleton(\App\Domain\Profile\Ai\FakeProvider::class);
         $this->app->singleton(\App\Domain\Profile\Ai\ProfileAiProvider::class, fn ($app) => config('profile.ai.driver') === 'cli'
             ? new \App\Domain\Profile\Ai\ClaudeCliProvider((array) config('profile.ai.cli'))

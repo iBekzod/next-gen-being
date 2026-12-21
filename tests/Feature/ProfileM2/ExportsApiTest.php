@@ -254,4 +254,17 @@ class ExportsApiTest extends TestCase
         RateLimiter::clear('export-render|'.$this->user->id);
         $this->export(['paper' => 'letter', 'lang' => 'ru'], 'p7')->assertStatus(202); // same key works after the limit passes
     }
+
+    public function test_default_driver_is_dompdf_and_the_end_to_end_pdf_is_real(): void
+    {
+        $this->assertSame('dompdf', config('profile.export.driver'));
+        $this->app->forgetInstance(PdfRenderer::class);
+        $this->app->offsetUnset(PdfRenderer::class);
+        $this->app->singleton(PdfRenderer::class, fn () => new \App\Domain\Profile\Export\DompdfRenderer());
+        $id = $this->export(['paper' => 'letter'])->json('data.export.id');
+        $url = $this->api('GET', "/exports/$id", [], $this->h)->assertJsonPath('data.export.status', 'ready')->json('data.export.url');
+        $body = $this->get($url)->assertOk()->streamedContent();
+        $this->assertStringStartsWith('%PDF', $body);
+        $this->assertGreaterThan(1500, strlen($body));
+    }
 }
