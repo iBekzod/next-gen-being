@@ -9,6 +9,7 @@ use App\Domain\Profile\Http\Controllers\MessageController;
 use App\Domain\Profile\Http\Controllers\QuotaController;
 use App\Domain\Profile\Http\Controllers\ProfileController;
 use App\Domain\Profile\Http\Controllers\SlugController;
+use App\Domain\Profile\Http\Controllers\VersionController;
 use App\Domain\Profile\Http\Middleware\BlockPendingDeletion;
 use App\Domain\Profile\Http\Middleware\EnsureProfileToken;
 use App\Domain\Profile\Http\Middleware\Idempotent;
@@ -64,6 +65,9 @@ Route::domain(config('profile.domain'))->prefix('api/v1')->middleware([ProfileAp
             Route::post('/profiles/{profile}/messages/{message}/undo', [MessageController::class, 'undo'])->whereUuid(['profile', 'message'])
                 ->middleware(Idempotent::class.':required');
 
+            Route::get('/profiles/{profile}/versions', [VersionController::class, 'index'])->whereUuid('profile');
+            Route::post('/profiles/{profile}/versions/{version}/restore', [VersionController::class, 'restore'])->whereUuid('profile')->whereNumber('version')
+                ->middleware(Idempotent::class.':required');
             Route::get('/profiles/{profile}/jobs/{job}', [JobController::class, 'show'])->whereUuid(['profile', 'job']);
             // order: rate limit -> cv_disabled gate (no key claimed, file not read) -> Idempotent -> controller
             Route::post('/profiles/{profile}/cv', [CvController::class, 'store'])->whereUuid('profile')
