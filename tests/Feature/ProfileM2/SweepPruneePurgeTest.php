@@ -98,6 +98,23 @@ class SweepPruneePurgeTest extends TestCase
         $this->assertSame(0, $this->usage()->file_count, 'file quota refunded');
     }
 
+    public function test_stale_cv_job_also_fails_its_pending_message_and_removes_a_leftover_original(): void
+    {
+        Storage::disk('local')->put('profile-cv/x/leftover', 'bytes');
+        $mid = (string) Str::uuid();
+        DB::table('profile_messages')->insert(['id' => $mid, 'profile_id' => $this->pid, 'role' => 'user', 'kind' => 'file', 'status' => 'pending', 'created_at' => now()->subMinutes(40)]);
+        $cv = $this->job('cv', 'queued', ['created_at' => now()->subMinutes(40), 'message_id' => $mid]);
+        DB::table('profile_assets')->insert(['id' => $cv->id, 'profile_id' => $this->pid, 'type' => 'cv', 'status' => 'uploaded', 'storage_path' => 'profile-cv/x/leftover', 'created_at' => now(), 'updated_at' => now()]);
+        $other = (string) Str::uuid();
+        DB::table('profile_messages')->insert(['id' => $other, 'profile_id' => $this->pid, 'role' => 'user', 'kind' => 'file', 'status' => 'pending', 'created_at' => now()]);
+        Artisan::call('profile:sweep-reservations');
+        $this->assertSame('failed', $cv->fresh()->status);
+        $this->assertSame('failed', DB::table('profile_messages')->where('id', $mid)->value('status'));
+        $this->assertSame('pending', DB::table('profile_messages')->where('id', $other)->value('status'), 'unrelated pending message untouched');
+        Storage::disk('local')->assertMissing('profile-cv/x/leftover');
+        $this->assertSame('deleted', DB::table('profile_assets')->where('id', $cv->id)->value('status'));
+    }
+
     public function test_cv_reservation_of_a_terminal_job_is_released(): void
     {
         $cv = $this->job('cv', 'failed', ['finished_at' => now()]);

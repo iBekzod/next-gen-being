@@ -358,4 +358,44 @@ class CvApiTest extends TestCase
         $this->assertSame('cv', $j->queue);
         $this->assertSame(1, $j->tries);
     }
+
+    public function test_dispatch_failure_closes_the_job_refunds_quota_deletes_the_file_and_frees_the_key(): void
+    {
+        $this->mock(\Illuminate\Contracts\Bus\Dispatcher::class, fn ($m) => $m->shouldReceive('dispatch')->once()->andThrow(new \RuntimeException('redis is down')));
+        $this->upload(self::CV, key: 'dn')->assertStatus(503)->assertJsonPath('code', 'provider_unavailable');
+        $job = AiJob::where('kind', 'cv')->firstOrFail();
+        $this->assertSame(['failed', 'provider_unavailable'], [$job->status, $job->error_code]);
+        $this->assertNotNull($job->finished_at);
+        $this->assertNull($job->input_encrypted);
+        $this->assertSame(0, $this->used('file_count'));
+        $this->assertSame('released', DB::table('quota_reservations')->value('status'));
+        $this->assertSame([], Storage::disk('local')->allFiles());
+        $this->assertSame('failed', ProfileMessage::where('kind', 'file')->value('status'));
+        $this->assertSame(0, IdempotencyKey::where('key', 'dn')->count(), 'transient: the same key may retry');
+    }
+
+    public function test_locale_is_passed_to_the_provider_not_hardcoded(): void
+    {
+        $this->upload(self::CV, fields: ['consent' => '1', 'locale' => 'ru'])->assertStatus(202);
+        $this->assertSame('ru', $this->ai->cvCalls[0]->locale);
+        $this->app['auth']->forgetGuards();
+        $this->api('POST', "/profiles/{$this->pid}/cv", ['text' => self::CV.str_repeat(' pad', 60), 'consent' => '1'], $this->h + ['Idempotency-Key' => 'loc-en', 'Accept-Language' => 'en-US,en;q=0.9'])->assertStatus(202);
+        $this->assertSame('en', $this->ai->cvCalls[1]->locale);
+        $this->upload(self::CV, fields: ['consent' => '1', 'locale' => 'de'])->assertStatus(422);
+    }
+
+    public function test_the_cv_active_unique_index_decides_cv_busy_in_the_database(): void
+    {
+        $row = fn (string $status, ?string $pid = null, string $kind = 'cv') => ['id' => (string) Str::uuid(), 'profile_id' => $pid ?? $this->pid, 'user_id' => $this->user->id, 'kind' => $kind, 'status' => $status, 'created_at' => now(), 'updated_at' => now()];
+        DB::transaction(function () use ($row) {
+            $this->assertSame(1, DB::table('ai_jobs')->insertOrIgnore($row('queued')));
+            foreach (['queued', 'extracting', 'analyzing'] as $s) {
+                $this->assertSame(0, DB::table('ai_jobs')->insertOrIgnore($row($s)), "$s is active");
+            }
+            $this->assertSame(1, DB::table('ai_jobs')->insertOrIgnore($row('done')));
+            $this->assertSame(1, DB::table('ai_jobs')->insertOrIgnore($row('failed')));
+            $this->assertSame(1, DB::table('ai_jobs')->insertOrIgnore($row('running', null, 'chat')), 'chat jobs are not affected');
+            $this->assertSame(1, DB::table('ai_jobs')->where('kind', 'cv')->where('status', 'queued')->count(), 'transaction still usable');
+        });
+    }
 }

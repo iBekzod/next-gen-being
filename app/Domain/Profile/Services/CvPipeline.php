@@ -35,7 +35,7 @@ class CvPipeline
     ) {
     }
 
-    public function run(string $jobId): void
+    public function run(string $jobId, string $locale = 'uz'): void
     {
         // queued -> extracting is atomic: a duplicate delivery of the queue message does nothing
         $claimed = AiJob::where('id', $jobId)->where('status', 'queued')->update(['status' => 'extracting', 'stage' => 'extract', 'started_at' => now(), 'updated_at' => now()]);
@@ -52,7 +52,7 @@ class CvPipeline
         try {
             $text = $this->obtainText($job);
             AiJob::whereKey($job->id)->update(['status' => 'analyzing', 'stage' => 'analyze', 'updated_at' => now()]);
-            [$out] = $this->analyze($job, $profile, $text);
+            [$out] = $this->analyze($job, $profile, $text, $locale);
             $this->commit($job, $out);
         } catch (CvExtractionException $e) {
             $this->fail($job, $e->errorCode);
@@ -110,11 +110,11 @@ class CvPipeline
     }
 
     /** @return array{0:ChatOutput} one repair retry; output is masked like chat output */
-    private function analyze(AiJob $job, Profile $profile, string $text): array
+    private function analyze(AiJob $job, Profile $profile, string $text, string $locale): array
     {
         $doc = ProfileDoc::normalize($profile->data_json);
         $empty = $doc === ProfileDoc::empty();
-        $input = new CvInput($doc, ProfileDoc::theme($profile->theme_json), $profile->profile_lang, $text, $empty, 'uz', (string) config('profile.ai.cv_model'),
+        $input = new CvInput($doc, ProfileDoc::theme($profile->theme_json), $profile->profile_lang, $text, $empty, $locale, (string) config('profile.ai.cv_model'),
             now()->addSeconds((int) config('profile.ai.cv_deadline_seconds')));
         $fix = null;
         $usage = ['in' => 0, 'out' => 0, 'cache' => 0];
@@ -193,6 +193,15 @@ class CvPipeline
             }
         }
         throw AiProviderException::badOutput(); // two lost races in a row: treat as a failed attempt, quota is refunded
+    }
+
+    /** Closes a job that was never handed to a worker (dispatch failed). */
+    public function abort(string $jobId, string $code): void
+    {
+        $job = AiJob::find($jobId);
+        if ($job) {
+            $this->fail($job, $code);
+        }
     }
 
     private function fail(AiJob $job, string $code): void

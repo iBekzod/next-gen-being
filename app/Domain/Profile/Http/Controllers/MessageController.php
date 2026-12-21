@@ -47,7 +47,7 @@ class MessageController
         if (trim($d['text']) === '') {
             throw \Illuminate\Validation\ValidationException::withMessages(['text' => 'Xabar bo\'sh.']);
         }
-        $locale = $d['locale'] ?? $this->localeFromHeader($request);
+        $locale = \App\Domain\Profile\Support\RequestLocale::from($request, $d['locale'] ?? null);
 
         [$u, $a, $fresh, $pii] = $chat->send($request->user(), $profile, trim($d['text']), isset($d['base_version']) ? (int) $d['base_version'] : null, $locale, $request);
         $request->attributes->set('idempotency.ref', ['type' => 'message_pair', 'user_message_id' => $u->id, 'assistant_message_id' => $a->id]);
@@ -64,12 +64,5 @@ class MessageController
         $request->attributes->set('idempotency.ref', ['type' => 'undo', 'message_id' => $m->id, 'version_after' => (int) $fresh->version]);
 
         return response()->json(['data' => ['message' => $presenter->message($m, $fresh), 'profile' => $presenter->profile($fresh)]]);
-    }
-
-    private function localeFromHeader(Request $request): string
-    {
-        $l = strtolower(substr((string) $request->header('Accept-Language', ''), 0, 2));
-
-        return in_array($l, ['uz', 'ru', 'en'], true) ? $l : 'uz';
     }
 }

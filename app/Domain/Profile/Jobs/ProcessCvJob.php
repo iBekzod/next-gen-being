@@ -17,14 +17,14 @@ class ProcessCvJob implements ShouldQueue
     public int $tries = 1;
     public int $timeout = 600;
 
-    public function __construct(public readonly string $aiJobId)
+    public function __construct(public readonly string $aiJobId, public readonly string $locale = 'uz')
     {
         $this->queue = (string) config('profile.cv.queue', 'default');
     }
 
     public function handle(CvPipeline $pipeline): void
     {
-        $pipeline->run($this->aiJobId);
+        $pipeline->run($this->aiJobId, $this->locale);
     }
 
     public function failed(\Throwable $e): void
