@@ -3,6 +3,8 @@
 use App\Domain\Profile\Http\Controllers\AuthController;
 use App\Domain\Profile\Http\Controllers\ConfigController;
 use App\Domain\Profile\Http\Controllers\MeController;
+use App\Domain\Profile\Http\Controllers\MessageController;
+use App\Domain\Profile\Http\Controllers\QuotaController;
 use App\Domain\Profile\Http\Controllers\ProfileController;
 use App\Domain\Profile\Http\Controllers\SlugController;
 use App\Domain\Profile\Http\Middleware\BlockPendingDeletion;
@@ -52,6 +54,13 @@ Route::domain(config('profile.domain'))->prefix('api/v1')->middleware([ProfileAp
 
             Route::get('/profiles', [ProfileController::class, 'index']);
             Route::get('/profiles/{profile}', [ProfileController::class, 'show'])->whereUuid('profile');
+            Route::get('/quota', [QuotaController::class, 'show']);
+            Route::get('/profiles/{profile}/messages', [MessageController::class, 'index'])->whereUuid('profile');
+            Route::post('/profiles/{profile}/messages', [MessageController::class, 'store'])->whereUuid('profile')
+                ->middleware(['throttle:profile-chat', Idempotent::class.':required,90']);
+            Route::post('/profiles/{profile}/messages/{message}/undo', [MessageController::class, 'undo'])->whereUuid(['profile', 'message'])
+                ->middleware(Idempotent::class.':required');
+
             Route::middleware(Idempotent::class)->group(function () {
                 Route::post('/profiles', [ProfileController::class, 'store']);
                 Route::patch('/profiles/{profile}/slug', [ProfileController::class, 'updateSlug'])->whereUuid('profile');

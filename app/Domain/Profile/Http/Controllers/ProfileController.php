@@ -25,21 +25,22 @@ class ProfileController
         $d = $request->validate(['slug' => 'required|string|max:80']);
         $p = $create->handle($request->user(), $d['slug']);
 
-        return (new ProfileResource($p))->response()->setStatusCode(201);
+        return response()->json(['data' => (new ProfileResource($p))->resolve()], 201);
     }
 
-    public function show(Profile $profile): ProfileResource
+    public function show(Profile $profile): JsonResponse
     {
         Gate::authorize('view', $profile);
 
-        return new ProfileResource($profile);
+        // wrapped by hand: the resource has its own `data` key, so Laravel would not add the envelope
+        return response()->json(['data' => (new ProfileResource($profile))->resolve()]);
     }
 
-    public function updateSlug(Request $request, Profile $profile, ChangeSlug $change): ProfileResource
+    public function updateSlug(Request $request, Profile $profile, ChangeSlug $change): JsonResponse
     {
         Gate::authorize('update', $profile);
         $d = $request->validate(['slug' => 'required|string|max:80']);
 
-        return new ProfileResource($change->handle($request->user(), $profile, $d['slug']));
+        return response()->json(['data' => (new ProfileResource($change->handle($request->user(), $profile, $d['slug'])))->resolve()]);
     }
 }

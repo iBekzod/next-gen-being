@@ -137,7 +137,7 @@ class Idempotent
 
     private function fingerprint(Request $request): string
     {
-        $base = $request->method().'|'.$request->path().'|'.$this->canonical($request->route()?->parametersWithoutNulls() ?? []);
+        $base = $request->method().'|'.$request->path().'|'.$this->canonical(array_map(fn ($v) => is_object($v) && method_exists($v, 'getRouteKey') ? $v->getRouteKey() : $v, $request->route()?->parametersWithoutNulls() ?? []));
         if (str_starts_with(strtolower((string) $request->header('Content-Type', '')), 'multipart/') || $request->allFiles()) {
             $files = [];
             foreach ($this->flattenFiles($request->allFiles()) as $name => $file) {

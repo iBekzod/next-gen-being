@@ -107,8 +107,8 @@ return [
             'chat_per_month' => 30, 'files_per_month' => 5, 'free_profiles' => 1, 'upload_max_mb' => 10,
             'chat_per_day' => 10, 'ai_new_account_per_ip_per_day' => 20,
         ],
-        // Fail-closed: AI is OFF until the owner enables it AND sets a daily budget (USD). Admin changes these at runtime.
-        'ai' => ['enabled' => false, 'daily_budget_usd' => null],
+        // Fail-closed: AI is OFF until the owner enables it AND sets a daily call limit (null = off). Admin changes these at runtime.
+        'ai' => ['enabled' => false, 'daily_calls_limit' => null],
         'flags' => ['phone_otp' => false, 'apple_login' => true, 'google_login' => true, 'email_login' => true],
         'announcement' => null,
     ],
@@ -117,19 +117,25 @@ return [
 
     // Deploy-time AI settings (.env). Runtime switches (ai.enabled, budget) live in app_config, NOT here.
     'ai' => [
-        'driver' => env('PROFILE_AI_DRIVER', 'fake'),    // fake = deterministic FakeProvider (no network, no cost)
+        'driver' => env('PROFILE_AI_DRIVER', 'fake'),    // fake (tests, no cost) | cli (Claude setup-token via `claude -p`)
         'chat_model' => env('PROFILE_AI_CHAT_MODEL', 'claude-sonnet-5-5'),
         'cv_model' => env('PROFILE_AI_CV_MODEL', 'claude-sonnet-5-5'),
-        'anthropic_version' => env('PROFILE_AI_ANTHROPIC_VERSION', '2026-10-21'),
-        'key' => env('PROFILE_AI_KEY'),
         'max_tokens' => 2048,
-        'chat_deadline_seconds' => 45,     // whole chat call incl. one repair retry
+        'chat_deadline_seconds' => 45,     // whole chat call incl. one repair retry; also the CLI subprocess timeout
         'chat_stale_seconds' => 90,        // running chat job older than this is failed(stale); must stay > deadline
         'cv_stale_minutes' => 30,
         'reservation_chat_minutes' => 2,
         'reservation_cv_minutes' => 15,
-        // micro-USD per 1M tokens (Sonnet 5.5: $2 in / $10 out / $0.10 cache read)
-        'price_micro_per_mtok' => ['in' => 2_000_000, 'out' => 10_000_000, 'cache_read' => 100_000],
+        'cli' => [
+            'binary' => env('PROFILE_AI_CLI_BINARY', 'claude'),
+            // File with the setup-token (server only). Its content is passed as CLAUDE_CODE_OAUTH_TOKEN to the child
+            // process and is never logged, stored or returned.
+            'token_file' => env('PROFILE_AI_CLI_TOKEN_FILE', '/root/secrets/claude_oauth_token'),
+            'cwd' => env('PROFILE_AI_CLI_CWD'),
+        ],
+        // Optional fallback: Messages API (not used by the CLI driver).
+        'anthropic_version' => env('PROFILE_AI_ANTHROPIC_VERSION', '2026-10-21'),
+        'key' => env('PROFILE_AI_KEY'),
         'real_cv_enabled' => (bool) env('PROFILE_AI_REAL_CV', false),
         'cv_allowlist' => array_values(array_filter(array_map(fn ($e) => strtolower(trim($e)), explode(',', (string) env('PROFILE_AI_CV_ALLOWLIST', ''))))),
         'history_messages' => 8,

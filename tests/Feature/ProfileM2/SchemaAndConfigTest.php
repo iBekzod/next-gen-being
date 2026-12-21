@@ -93,7 +93,7 @@ class SchemaAndConfigTest extends TestCase
         $this->assertSame(10, $c->getPath('quotas.chat_per_day'));
         $this->assertSame(20, $c->getPath('quotas.ai_new_account_per_ip_per_day'));
         $this->assertFalse($c->getPath('ai.enabled'));
-        $this->assertNull($c->getPath('ai.daily_budget_usd'));
+        $this->assertNull($c->getPath('ai.daily_calls_limit'));
         $this->assertSame(30, $c->get('quotas')['chat_per_month']);
         $this->assertNull($c->get('quotas.chat_per_month'), 'get() takes a top-level key; the dotted form silently returns null');
         $c->set('quotas', ['chat_per_month' => 99]);

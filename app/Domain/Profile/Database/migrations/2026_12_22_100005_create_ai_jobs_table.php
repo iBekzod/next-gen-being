@@ -22,7 +22,7 @@ return new class extends Migration {
             $t->unsignedInteger('tokens_in')->default(0);
             $t->unsignedInteger('tokens_out')->default(0);
             $t->unsignedInteger('cache_read')->default(0);
-            $t->unsignedBigInteger('cost_micro_usd')->default(0); // pre-charged estimate, corrected from `usage`
+            $t->unsignedBigInteger('cost_micro_usd')->nullable(); // null with the CLI provider (no per-call USD); the daily limit counts calls
             $t->string('error_code', 40)->nullable();
             $t->text('input_encrypted')->nullable();       // CV text only (Crypt), nulled on terminal state / after 24 h
             $t->uuid('message_id')->nullable();

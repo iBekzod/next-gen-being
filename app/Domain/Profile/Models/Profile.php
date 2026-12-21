@@ -27,6 +27,7 @@ class Profile extends Model
         'index_allowed' => 'boolean',
         'is_paid' => 'boolean',
         'schema_version' => 'integer',
+        'version' => 'integer',
         'published_at' => 'datetime',
         'slug_changed_at' => 'datetime',
     ];
