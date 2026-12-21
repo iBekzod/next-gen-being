@@ -20,9 +20,9 @@ use App\Http\Controllers\WriteEarnController;
 use App\Http\Controllers\AiToolController;
 use Illuminate\Support\Facades\Auth;
 
-// profile.nextgenbeing.com/ -> owner profile page (same view as /bekzod). Must precede the generic '/'.
+// profile.nextgenbeing.com/ -> Profile Builder landing; owner resume lives at /bekzod (reserved slug). Must precede the generic '/'.
 Route::domain('profile.nextgenbeing.com')->group(function () {
-    Route::view('/', 'pages.bekzod')->name('bekzod.profile-host');
+    Route::view('/', 'pages.profile-landing')->name('profile.landing');
 });
 
 Route::get('/', [LandingPageController::class, 'index'])->name('home');

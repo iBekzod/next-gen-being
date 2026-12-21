@@ -29,10 +29,11 @@
         'AI and automation' => 'Telegram bots, Claude and Gemini integrations',
     ];
     $marquee = ['PHP', 'Laravel', 'Flutter', 'PostgreSQL', 'MongoDB', 'Redis', 'RabbitMQ', 'gRPC', 'Docker', 'Telegram bots', 'Claude', 'Gemini'];
-    $url = 'https://profile.nextgenbeing.com/';
+    $base = 'https://profile.nextgenbeing.com/';
+    $url = $base . 'bekzod';
     $title = 'Bekzod Erkinov - Senior Backend Engineer (Laravel, Flutter, Telegram bots)';
     $desc = 'Bekzod Erkinov is a back-end engineer from Tashkent who builds Laravel back ends, Flutter apps and Telegram bots with Claude and Gemini. Ex-CTO at Voltiva.';
-    $ogImage = $url . 'uploads/bekzod-og.png';
+    $ogImage = $base . 'uploads/bekzod-og.png';
     $person = [
         '@context' => 'https://schema.org',
         '@type' => 'Person',
