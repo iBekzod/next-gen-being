@@ -274,4 +274,23 @@ class AccountDeletionTest extends TestCase
         Http::assertNothingSent();
         $this->assertSame('apple-rt-xyz', UserIdentity::where('provider', 'apple')->first()->apple_refresh_token);
     }
+
+    public function test_purge_waits_for_a_pending_or_failed_apple_revoke(): void
+    {
+        Queue::fake();
+        [$u, $h, $p] = $this->publishedUser();
+        UserIdentity::create(['user_id' => $u->id, 'provider' => 'apple', 'subject' => 'a1', 'apple_refresh_token' => 'apple-rt-xyz']);
+        $this->api('DELETE', '/me', ['confirm' => 'DELETE'], $h)->assertStatus(202);
+        ProfileAccount::where('user_id', $u->id)->update(['apple_revoke_state' => 'failed']);
+
+        $this->travel(31)->days();
+        Artisan::call('profile:prune');
+        $this->assertNotNull(Profile::withTrashed()->find($p->id), 'not purged while Apple revoke is unresolved');
+        $this->assertSame('apple-rt-xyz', UserIdentity::where('provider', 'apple')->first()->apple_refresh_token);
+        Queue::assertPushed(RevokeAppleTokenJob::class);
+
+        $this->travel(15)->days(); // give up after 14 extra days
+        Artisan::call('profile:prune');
+        $this->assertNull(Profile::withTrashed()->find($p->id));
+    }
 }

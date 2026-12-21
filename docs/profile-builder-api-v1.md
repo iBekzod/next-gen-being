@@ -8,10 +8,12 @@ Host: `profile.nextgenbeing.com` (config `profile.domain`), prefix `/api/v1`, JS
 - Statuses: 401 `unauthenticated`/`invalid_token`/`invalid_refresh`/`refresh_reused`/`refresh_expired`, 403 `forbidden`/`profile_limit`/`account_disabled`, 404 `not_found` (also for foreign objects), 409 `account_exists`/`identity_taken`, 422 `validation_failed` (+`errors`)/`invalid_code`/`slug_unavailable` (+`reason`), 423 `account_pending_deletion`, 426, 429 `rate_limited`/`otp_*` (+`Retry-After`), 503 `maintenance`/`provider_unavailable`.
 - Tokens: access 15 min (Bearer), refresh 60 days, rotated on every `/auth/refresh`. Replaying an old refresh token kills that device's session (`refresh_reused`): always store the NEWEST refresh token before using it.
 
+Response shapes: `/me`, `/profiles*` return `{"data": ...}`; session endpoints return the session object (its `user` is the same as `data` of `/me`, unwrapped). Call `/auth/refresh` single-flight (one at a time) and persist the new refresh token before retrying anything.
+
 ## Auth (no Bearer)  - 10 req/min per IP
 | Call | Body | Result |
 |---|---|---|
-| `POST /auth/nonce` | - | `{nonce, expires_in}` one-time; needed for Apple, optional for Google |
+| `POST /auth/nonce` | - | `{nonce, expires_in}` one-time; required for Apple AND Google (the id_token's nonce claim may be the raw nonce or its sha256 hex) |
 | `POST /auth/google` | `id_token`, `nonce` (required; from /auth/nonce, pass it to the Google SDK), `device_name?`, `platform?` | session (201 new user / 200) |
 | `POST /auth/apple` | `id_token`, `nonce` (raw; send sha256(nonce) to Apple), `authorization_code?`, `name?` | session |
 | `POST /auth/email/request` | `email` | 202 `{ok, resend_after}` (same answer for unknown emails) |

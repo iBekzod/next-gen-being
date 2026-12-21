@@ -24,6 +24,12 @@ class PurgeDeletedAccounts
         $n = 0;
         ProfileAccount::whereNotNull('deletion_requested_at')->whereNull('purged_at')
             ->where('purge_after', '<=', now())->orderBy('id')->each(function (ProfileAccount $acc) use (&$n) {
+                // Apple token not revoked yet: keep the token (and retry the job) for up to 14 extra days.
+                if (in_array($acc->apple_revoke_state, ['pending', 'failed'], true) && $acc->purge_after->gt(now()->subDays(14))) {
+                    \App\Domain\Profile\Jobs\RevokeAppleTokenJob::dispatch($acc->user_id);
+
+                    return;
+                }
                 DB::transaction(function () use ($acc) {
                     $uid = $acc->user_id;
                     Profile::withTrashed()->where('user_id', $uid)->forceDelete();
