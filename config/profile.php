@@ -67,6 +67,7 @@ return [
         'api_per_minute' => 120,
         'chat_per_minute' => 10,
         'cv_per_hour' => 5,
+        'export_per_hour' => 6,
     ],
 
     'account' => [
@@ -133,6 +134,13 @@ return [
     ],
 
     // Private disk for CV originals, avatars and exported PDFs (never a public URL).
+    // PDF export. 'fake' (default) writes a stub PDF and is only for tests/dev; production sets PROFILE_EXPORT_DRIVER=chrome
+    // and needs chromium/google-chrome on the queue host (NOT installed on DO as of 2026-12-21, needs the owner's approval).
+    'export' => [
+        'driver' => env('PROFILE_EXPORT_DRIVER', 'fake'),
+        'chrome' => ['binary' => env('PROFILE_CHROME_BIN'), 'timeout' => 30],
+    ],
+
     'storage_disk' => env('PROFILE_STORAGE_DISK', 'local'),
 
     // Deploy-time AI settings (.env). Runtime switches (ai.enabled, budget) live in app_config, NOT here.

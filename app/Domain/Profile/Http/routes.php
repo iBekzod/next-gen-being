@@ -3,6 +3,7 @@
 use App\Domain\Profile\Http\Controllers\AuthController;
 use App\Domain\Profile\Http\Controllers\ConfigController;
 use App\Domain\Profile\Http\Controllers\CvController;
+use App\Domain\Profile\Http\Controllers\ExportController;
 use App\Domain\Profile\Http\Controllers\JobController;
 use App\Domain\Profile\Http\Controllers\MeController;
 use App\Domain\Profile\Http\Controllers\MessageController;
@@ -38,6 +39,9 @@ Route::domain(config('profile.domain'))->prefix('api/v1')->middleware([ProfileAp
         Route::post('/logout', [AuthController::class, 'logout']);
     });
 
+    // Signed download link (15 min): the signature is the credential, so no bearer token.
+    Route::get('/exports/{export}/download', [ExportController::class, 'download'])->whereUuid('export')->middleware('signed')->name('profile.exports.download');
+
     Route::middleware(['auth:sanctum', EnsureProfileToken::class])->group(function () {
         // Allowed while deletion is pending.
         Route::get('/me', [MeController::class, 'show']);
@@ -68,6 +72,9 @@ Route::domain(config('profile.domain'))->prefix('api/v1')->middleware([ProfileAp
             Route::get('/profiles/{profile}/versions', [VersionController::class, 'index'])->whereUuid('profile');
             Route::post('/profiles/{profile}/versions/{version}/restore', [VersionController::class, 'restore'])->whereUuid('profile')->whereNumber('version')
                 ->middleware(Idempotent::class.':required');
+            Route::post('/profiles/{profile}/exports', [ExportController::class, 'store'])->whereUuid('profile')
+                ->middleware(['throttle:profile-export', Idempotent::class.':required']);
+            Route::get('/exports/{export}', [ExportController::class, 'show'])->whereUuid('export');
             Route::get('/profiles/{profile}/jobs/{job}', [JobController::class, 'show'])->whereUuid(['profile', 'job']);
             // order: rate limit -> cv_disabled gate (no key claimed, file not read) -> Idempotent -> controller
             Route::post('/profiles/{profile}/cv', [CvController::class, 'store'])->whereUuid('profile')

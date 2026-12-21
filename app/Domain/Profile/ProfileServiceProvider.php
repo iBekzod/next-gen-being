@@ -42,6 +42,7 @@ class ProfileServiceProvider extends ServiceProvider
         $this->app->afterResolving(\App\Domain\Profile\Support\ReplayResolver::class, function ($r) {
             $r->register('message_pair', \App\Domain\Profile\Replay\MessagePairReplay::class);
             $r->register('undo', \App\Domain\Profile\Replay\UndoReplay::class);
+            $r->register('export', \App\Domain\Profile\Replay\ExportReplay::class);
             $r->register('restore', \App\Domain\Profile\Replay\RestoreReplay::class);
             $r->register('cv_job', \App\Domain\Profile\Replay\CvJobReplay::class);
         });
@@ -77,6 +78,7 @@ class ProfileServiceProvider extends ServiceProvider
         RateLimiter::for('profile-slug-check', fn (Request $r) => Limit::perMinute((int) config('profile.rate_limits.slug_check_per_minute'))->by('ps|'.($r->bearerToken() ? sha1($r->bearerToken()) : $r->ip())));
         RateLimiter::for('profile-chat', fn (Request $r) => Limit::perMinute((int) config('profile.rate_limits.chat_per_minute'))->by('pc|'.($r->user()?->id ?? $r->ip())));
         RateLimiter::for('profile-cv', fn (Request $r) => Limit::perHour((int) config('profile.rate_limits.cv_per_hour'))->by('pcv|'.($r->user()?->id ?? $r->ip())));
+        RateLimiter::for('profile-export', fn (Request $r) => Limit::perHour((int) config('profile.rate_limits.export_per_hour'))->by('pex|'.($r->user()?->id ?? $r->ip())));
         RateLimiter::for('profile-api', fn (Request $r) => Limit::perMinute((int) config('profile.rate_limits.api_per_minute'))->by('pi|'.($r->bearerToken() ? sha1($r->bearerToken()) : $r->ip())));
 
         $this->app->booted(function () {
