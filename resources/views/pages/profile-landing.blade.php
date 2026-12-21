@@ -113,7 +113,7 @@
 <div class="pg" id="top">
     <header class="top">
         <a class="logo d" href="{{ $url }}" aria-label="Profile Builder">P<span class="sig">.</span></a>
-        <span class="soon m"><i aria-hidden="true"></i>Tez orada: Android, iOS va veb</span>
+        <span class="soon m"><i aria-hidden="true"></i>Tez orada: veb, Android va iOS</span>
     </header>
 
     <main class="copy">
