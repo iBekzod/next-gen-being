@@ -138,7 +138,7 @@ class PatchEngineTest extends TestCase
             ['op' => 'set', 'section' => 'design', 'index' => null, 'value' => ['tone' => 'darker', 'accent' => '#12ab34']],
             ['op' => 'set', 'section' => 'language', 'index' => null, 'value' => 'ru'],
         ]);
-        $this->assertSame(['tone' => 'darker', 'accent' => '#12ab34'], $r->theme);
+        $this->assertSame(['tone' => 'darker', 'accent' => '#12ab34', 'template' => null, 'privacy' => ['contact_visibility' => 'hidden', 'index_allowed' => false]], $r->theme);
         $this->assertSame('ru', $r->lang);
         $this->assertSame(['design', 'language'], array_column($r->changes, 'section'));
     }

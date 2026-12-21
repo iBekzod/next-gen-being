@@ -22,7 +22,7 @@ class ProfileResource extends JsonResource
             'schema_version' => $p->schema_version,
             'version' => (int) $p->version,
             'profile_lang' => $p->profile_lang,
-            'data' => \App\Domain\Profile\Doc\ProfileDoc::normalize($p->data_json),
+            'data' => \App\Domain\Profile\Doc\ProfileDoc::forJson(\App\Domain\Profile\Doc\ProfileDoc::normalize($p->data_json)),
             'theme' => \App\Domain\Profile\Doc\ProfileDoc::theme($p->theme_json),
             'published_at' => $p->published_at?->toIso8601String(),
             'slug_changed_at' => $p->slug_changed_at?->toIso8601String(),

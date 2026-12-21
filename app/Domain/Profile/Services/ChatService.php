@@ -83,7 +83,7 @@ class ChatService
                 ProfileDoc::normalize($profile->data_json), ProfileDoc::theme($profile->theme_json), $profile->profile_lang,
                 $this->history($profile), $maskedText, $locale, $model, $deadline
             );
-            [$out, $patch] = $this->obtainPatch($input, $profile, $usage);
+            [$out, $patch] = $this->obtainPatch($input, $profile, $usage, $maskedText);
         } catch (AiProviderException $e) {
             $this->fail($jobId, $reservation, $e->errorCode, $usage);
             throw ProfileApiException::make($e->errorCode, $e->getMessage(), $e->status);
@@ -106,7 +106,7 @@ class ChatService
     }
 
     /** @return array{0:ChatOutput,1:PatchResult} one repair retry when the output breaks the schema */
-    private function obtainPatch(ChatInput $input, Profile $profile, array &$usage): array
+    private function obtainPatch(ChatInput $input, Profile $profile, array &$usage, string $evidenceText): array
     {
         $doc = ProfileDoc::normalize($profile->data_json);
         $theme = ProfileDoc::theme($profile->theme_json);
@@ -126,7 +126,7 @@ class ChatService
                 [$sug] = Masker::maskDeep($out->suggestions);
                 $out = new ChatOutput(mb_substr((string) $reply, 0, 600), array_slice(array_values(array_filter((array) $sug, 'is_string')), 0, 4), is_array($ops) ? $ops : [], $out->model, $out->tokensIn, $out->tokensOut, $out->cacheRead);
 
-                return [$out, $this->patcher->apply($doc, $theme, $profile->profile_lang, $out->ops)];
+                return [$out, $this->patcher->apply($doc, $theme, $profile->profile_lang, $out->ops, false, $evidenceText, 'chat')];
             } catch (InvalidProfileDoc $e) {
                 $fix = $e->getMessage();
             }

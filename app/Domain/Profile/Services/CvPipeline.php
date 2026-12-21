@@ -53,7 +53,7 @@ class CvPipeline
             $text = $this->obtainText($job);
             AiJob::whereKey($job->id)->update(['status' => 'analyzing', 'stage' => 'analyze', 'updated_at' => now()]);
             [$out] = $this->analyze($job, $profile, $text, $locale);
-            $this->commit($job, $out);
+            $this->commit($job, $out, $text);
         } catch (CvExtractionException $e) {
             $this->fail($job, $e->errorCode);
         } catch (AiProviderException $e) {
@@ -127,7 +127,7 @@ class CvPipeline
             [$reply] = Masker::maskDeep($out->reply);
             $out = new ChatOutput(mb_substr((string) $reply, 0, 600), array_slice(array_values(array_filter($out->suggestions, 'is_string')), 0, 4), is_array($ops) ? $ops : [], $out->model, $usage['in'], $usage['out'], $usage['cache']);
             try {
-                $this->patcher->apply($doc, ProfileDoc::theme($profile->theme_json), $profile->profile_lang, $out->ops); // validate against the analysed doc
+                $this->patcher->apply($doc, ProfileDoc::theme($profile->theme_json), $profile->profile_lang, $out->ops, false, $text, 'cv'); // validate against the analysed doc
                 AiJob::whereKey($job->id)->update(['tokens_in' => $usage['in'], 'tokens_out' => $usage['out'], 'cache_read' => $usage['cache'], 'model' => $out->model ?? $input->model]);
 
                 return [$out];
@@ -140,12 +140,12 @@ class CvPipeline
     }
 
     /** The patch is re-applied to the CURRENT document (another tab may have written during the analysis); 2 tries on a version race. */
-    private function commit(AiJob $job, ChatOutput $out): void
+    private function commit(AiJob $job, ChatOutput $out, string $text): void
     {
         for ($try = 0; $try < 2; $try++) {
-            $ok = DB::transaction(function () use ($job, $out) {
+            $ok = DB::transaction(function () use ($job, $out, $text) {
                 $p = Profile::findOrFail($job->profile_id);
-                $patch = $this->patcher->apply(ProfileDoc::normalize($p->data_json), ProfileDoc::theme($p->theme_json), $p->profile_lang, $out->ops);
+                $patch = $this->patcher->apply(ProfileDoc::normalize($p->data_json), ProfileDoc::theme($p->theme_json), $p->profile_lang, $out->ops, false, $text, 'cv');
                 $now = now();
                 $before = (int) $p->version;
                 $after = $before;

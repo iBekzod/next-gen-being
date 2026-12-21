@@ -12,7 +12,25 @@ final class ProfileDocValidator
 {
     private const ITEM_ID = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/';
 
+    /** Document that comes from outside (AI/client): a `verified` flag in it is never trusted. */
+    public function validateIncoming(array $doc): array
+    {
+        return $this->validateDoc($doc, keepVerified: false);
+    }
+
+    /** Whole stored document (end of every patch, restore): keeps a `verified` flag that is on the allowed list. */
+    public function validateStored(array $doc): array
+    {
+        return $this->validateDoc($doc, keepVerified: true);
+    }
+
+    /** @deprecated kept for existing callers: same as validateStored */
     public function validate(array $doc): array
+    {
+        return $this->validateStored($doc);
+    }
+
+    private function validateDoc(array $doc, bool $keepVerified): array
     {
         $out = ProfileDoc::empty();
         foreach (ProfileDocKeys::SCALARS as $k => $max) {
@@ -38,8 +56,162 @@ final class ProfileDocValidator
         if ($out['contacts']['email'] !== null && ! filter_var($out['contacts']['email'], FILTER_VALIDATE_EMAIL)) {
             throw new InvalidProfileDoc('contacts.email is not an email');
         }
+        $out['extras'] = $this->extras(is_array($doc['extras'] ?? null) ? $doc['extras'] : [], $keepVerified);
+        $this->dropOrphans($out);
+        if (strlen(json_encode($out['extras'], JSON_UNESCAPED_UNICODE)) > ProfileDocKeys::EXTRAS_MAX_BYTES) {
+            throw new InvalidProfileDoc('extras are too large');
+        }
+        if (strlen(json_encode($out, JSON_UNESCAPED_UNICODE)) > ProfileDocKeys::DATA_MAX_BYTES) {
+            throw new InvalidProfileDoc('profile data is too large');
+        }
 
         return $out;
+    }
+
+    /** @return array{common:array,it:array,chef:array} families are objects (assoc arrays), empty ones stay [] */
+    public function extras(array $extras, bool $keepVerified = false): array
+    {
+        $out = [];
+        foreach (ProfileDocKeys::EXTRAS as $family) {
+            $v = $extras[$family] ?? [];
+            $out[$family] = is_array($v) && ($v === [] || ! array_is_list($v)) ? $this->extrasFamily($family, $v, $keepVerified) : [];
+        }
+
+        return $out;
+    }
+
+    /** One family object. Unknown keys are dropped, out-of-range values REJECT, empty values are omitted. */
+    public function extrasFamily(string $family, array $v, bool $keepVerified = false): array
+    {
+        if ($v !== [] && array_is_list($v)) {
+            throw new InvalidProfileDoc("extras.$family must be an object");
+        }
+        $o = [];
+        if ($family === 'common') {
+            $this->put($o, 'tagline', $this->str($v['tagline'] ?? '', 90, 'tagline'));
+            $this->put($o, 'highlight', $this->str($v['highlight'] ?? '', 60, 'highlight'));
+            $this->put($o, 'stats', $this->objList($v['stats'] ?? [], 4, 'stats', fn ($i) => [
+                'value' => $this->req($this->str($i['value'] ?? '', 6, 'stats.value'), 'stats.value'), 'label' => $this->req($this->str($i['label'] ?? '', 24, 'stats.label'), 'stats.label'),
+            ]));
+            $this->put($o, 'skill_groups', $this->objList($v['skill_groups'] ?? [], 4, 'skill_groups', function ($i) {
+                $items = $i['items'] ?? [];
+                if (! is_array($items) || ! array_is_list($items) || count($items) > 12) {
+                    throw new InvalidProfileDoc('skill_groups.items must be a list of at most 12');
+                }
+
+                return ['name' => $this->req($this->str($i['name'] ?? '', 24, 'skill_groups.name'), 'skill_groups.name'),
+                    'items' => array_values(array_filter(array_map(fn ($x) => $this->str($x, 40, 'skill_groups.items[]'), $items), fn ($x) => $x !== ''))];
+            }));
+            $places = $v['exp_places'] ?? [];
+            if (! is_array($places) || ($places !== [] && array_is_list($places))) {
+                throw new InvalidProfileDoc('exp_places must be an object');
+            }
+            $pl = [];
+            foreach ($places as $id => $place) {
+                $t = $this->str($place, 40, 'exp_places');
+                if (is_string($id) && preg_match(self::ITEM_ID, $id) && $t !== '') {
+                    $pl[$id] = $t;
+                }
+            }
+            $this->put($o, 'exp_places', $pl);
+        } elseif ($family === 'it') {
+            $m = $v['metrics'] ?? null;
+            if ($m !== null && $m !== []) {
+                if (! is_array($m) || array_is_list($m)) {
+                    throw new InvalidProfileDoc('metrics must be an object');
+                }
+                $mm = ['label' => $this->req($this->str($m['label'] ?? '', 30, 'metrics.label'), 'metrics.label'),
+                    'from' => $this->req($this->str($m['from'] ?? '', 12, 'metrics.from'), 'metrics.from'),
+                    'to' => $this->req($this->str($m['to'] ?? '', 12, 'metrics.to'), 'metrics.to'),
+                    'unit' => $this->str($m['unit'] ?? '', 8, 'metrics.unit')];
+                if ($keepVerified && is_string($m['verified'] ?? null) && in_array($m['verified'], ProfileDocKeys::METRIC_VERIFIED, true)) {
+                    $mm['verified'] = $m['verified'];
+                }
+                $o['metrics'] = $mm;
+            }
+        } else { // chef
+            $this->put($o, 'ingredients', $this->objList($v['ingredients'] ?? [], 8, 'ingredients', function ($i) {
+                $slug = $i['slug'] ?? null;
+                if (! is_string($slug) || ! in_array($slug, ProfileDocKeys::CHEF_INGREDIENTS, true)) {
+                    throw new InvalidProfileDoc('unknown ingredient');
+                }
+
+                return ['slug' => $slug, 'label' => $this->req($this->str($i['label'] ?? '', 24, 'ingredients.label'), 'ingredients.label')];
+            }));
+            $this->put($o, 'signature_dishes', $this->objList($v['signature_dishes'] ?? [], 4, 'signature_dishes', fn ($i) => [
+                'name' => $this->req($this->str($i['name'] ?? '', 80, 'signature_dishes.name'), 'signature_dishes.name'), 'text' => $this->str($i['text'] ?? '', 300, 'signature_dishes.text', true),
+            ]));
+        }
+
+        return $o;
+    }
+
+    private function put(array &$o, string $k, mixed $v): void
+    {
+        if ($v !== '' && $v !== [] && $v !== null) {
+            $o[$k] = $v;
+        }
+    }
+
+    private function req(string $v, string $field): string
+    {
+        if ($v === '') {
+            throw new InvalidProfileDoc("$field is required");
+        }
+
+        return $v;
+    }
+
+    /** @param callable(array):array $each */
+    private function objList(mixed $list, int $max, string $field, callable $each): array
+    {
+        if (! is_array($list) || ($list !== [] && ! array_is_list($list))) {
+            throw new InvalidProfileDoc("$field must be a list");
+        }
+        if (count($list) > $max) {
+            throw new InvalidProfileDoc("$field allows at most $max items");
+        }
+        $out = [];
+        foreach ($list as $i) {
+            if (! is_array($i) || array_is_list($i)) {
+                throw new InvalidProfileDoc("$field item must be an object");
+            }
+            $out[] = $each($i);
+        }
+
+        return $out;
+    }
+
+    /** extras that point at things that no longer exist go (patch, restore of an older shape, any whole-document pass) */
+    private function dropOrphans(array &$doc): void
+    {
+        $c = &$doc['extras']['common'];
+        if (isset($c['exp_places'])) {
+            $ids = array_filter(array_column($doc['experience'], 'id'));
+            $c['exp_places'] = array_intersect_key($c['exp_places'], array_flip($ids));
+            if ($c['exp_places'] === []) {
+                unset($c['exp_places']);
+            }
+        }
+        if (isset($c['skill_groups'])) {
+            $byLower = [];
+            foreach ($doc['skills'] as $sk) {
+                $byLower[mb_strtolower($sk)] = true;
+            }
+            $groups = [];
+            foreach ($c['skill_groups'] as $g) {
+                $items = [];
+                foreach ($g['items'] as $it) {
+                    if (isset($byLower[mb_strtolower($it)])) {
+                        $items[] = $it;
+                    }
+                }
+                if ($items !== []) {
+                    $groups[] = ['name' => $g['name'], 'items' => array_values(array_unique($items))];
+                }
+            }
+            $groups === [] ? $c = array_diff_key($c, ['skill_groups' => 1]) : $c['skill_groups'] = $groups;
+        }
     }
 
     /** Validates ONE list item (used by the patch engine before it touches the document). */

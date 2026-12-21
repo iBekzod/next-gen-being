@@ -12,6 +12,8 @@ final class PatchResult
         public readonly array $changes,
         public readonly array $patch,
         private readonly bool $dirty,
+        /** @var list<string> */
+        public readonly array $warnings = [],
     ) {
     }
 

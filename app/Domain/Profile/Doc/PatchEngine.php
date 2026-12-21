@@ -2,6 +2,8 @@
 
 namespace App\Domain\Profile\Doc;
 
+use App\Domain\Profile\Templates\TemplateRegistry;
+
 /**
  * Applies AI `ops` to a profile document. The model never writes paths or HTML: it can only name a whitelisted
  * `section` plus an optional list `index`. The whole patch is applied to a COPY and every touched value goes through
@@ -10,7 +12,8 @@ namespace App\Domain\Profile\Doc;
  * Op = {op: set|add|remove, section, index: int|null, value}
  *  - scalar sections (name, role, bio, location): set (value string) | remove
  *  - list sections: add (index null = append, else insert before index) | set (index = replace item; null = replace whole list) | remove (index required)
- *  - design: set {tone?, accent?} ; language: set "uz|uz-Cyrl|ru|en"
+ *  - design: set {tone?, accent?, template?} (privacy only for a $privileged caller) ; language: set "uz|uz-Cyrl|ru|en"
+ *  - extras_common|extras_it|extras_chef: set (whole family object) | remove; no path, no index, no add
  */
 final class PatchEngine
 {
@@ -22,17 +25,21 @@ final class PatchEngine
     }
 
     /**
-     * @param array $doc current data (ProfileDoc shape), $theme {tone, accent}, $lang current profile_lang
+     * @param array $doc current data (ProfileDoc shape), $theme the stored theme, $lang current profile_lang
      * @param list<array> $ops
+     * @param bool $privileged only the owner's own privacy endpoint passes true: an AI/CV patch can never touch design.privacy
+     * @param ?string $evidenceText what the USER wrote (chat message / masked CV text): the only thing that can verify a metric
+     * @param string $evidenceSource chat|cv: stored as `verified` when the evidence matches
      * @throws InvalidProfileDoc
      */
-    public function apply(array $doc, array $theme, ?string $lang, array $ops): PatchResult
+    public function apply(array $doc, array $theme, ?string $lang, array $ops, bool $privileged = false, ?string $evidenceText = null, string $evidenceSource = 'chat'): PatchResult
     {
         $doc = ProfileDoc::normalize($doc);
         $theme = ProfileDoc::theme($theme);
         $before = [$doc, $theme, $lang];
         $changes = [];
         $patch = [];
+        $warnings = [];
 
         foreach ($ops as $i => $op) {
             if (! is_array($op)) {
@@ -50,6 +57,9 @@ final class PatchEngine
             if ($index !== null && (! is_int($index) || $index < 0)) {
                 throw new InvalidProfileDoc("op #$i: index must be a non-negative integer or null");
             }
+            if (isset(ProfileDocKeys::EXTRAS[$section]) && ($index !== null || array_key_exists('path', $op) || ! in_array($kind, ['set', 'remove'], true))) {
+                throw new InvalidProfileDoc("op #$i: $section takes set/remove of the whole object, no path/index");
+            }
             $hasValue = array_key_exists('value', $op);
 
             if (isset(ProfileDocKeys::SCALARS[$section])) {
@@ -57,17 +67,27 @@ final class PatchEngine
             } elseif (ProfileDocKeys::isList($section)) {
                 $this->listOp($doc, $changes, $section, $kind, $index, $hasValue, $op['value'] ?? null);
             } elseif ($section === 'design') {
-                $this->design($theme, $changes, $kind, $hasValue, $op['value'] ?? null);
+                $this->design($theme, $changes, $kind, $hasValue, $op['value'] ?? null, $privileged);
+            } elseif (isset(ProfileDocKeys::EXTRAS[$section])) {
+                $this->extras($doc, ProfileDocKeys::EXTRAS[$section], $kind, $hasValue, $op['value'] ?? null);
             } else {
                 $this->language($lang, $changes, $kind, $hasValue, $op['value'] ?? null);
             }
             $patch[] = ['op' => $kind, 'section' => $section, 'index' => $index] + ($hasValue ? ['value' => $op['value']] : []);
         }
 
-        $doc = $this->v->validate($doc); // whole-document pass: limits, shape
+        $doc = $this->v->validateStored($doc); // whole-document pass: limits, shape, orphan cleanup, keeps a valid stored `verified`
+        $this->verifyMetrics($doc, $before[0], $evidenceText, $evidenceSource, $warnings);
+        foreach (ProfileDocKeys::EXTRAS as $section => $family) { // extras changes are diffed AFTER cleanup/verification so they report what really changed
+            if (($before[0]['extras'][$family] ?? []) !== $doc['extras'][$family]) {
+                $old = $before[0]['extras'][$family] ?? [];
+                $kind = $old === [] ? 'added' : ($doc['extras'][$family] === [] ? 'removed' : 'modified');
+                $changes[] = $this->change($kind, $section, implode(', ', array_keys($doc['extras'][$family] === [] ? $old : $doc['extras'][$family])));
+            }
+        }
         $dirty = [$doc, $theme, $lang] !== $before;
 
-        return new PatchResult($doc, $theme, $lang, $changes, $patch, $dirty);
+        return new PatchResult($doc, $theme, $lang, $changes, $patch, $dirty, $warnings);
     }
 
     private function scalar(array &$doc, array &$changes, string $s, string $kind, ?int $index, bool $hasValue, mixed $value): void
@@ -171,10 +191,13 @@ final class PatchEngine
         $doc[$s] = $list;
     }
 
-    private function design(array &$theme, array &$changes, string $kind, bool $hasValue, mixed $value): void
+    private function design(array &$theme, array &$changes, string $kind, bool $hasValue, mixed $value, bool $privileged): void
     {
         if ($kind !== 'set' || ! $hasValue || ! is_array($value)) {
             throw new InvalidProfileDoc('design supports set with an object');
+        }
+        if (array_key_exists('privacy', $value) && ! $privileged) {
+            throw new InvalidProfileDoc('privacy is not patchable');
         }
         $new = $theme;
         if (array_key_exists('tone', $value)) {
@@ -189,10 +212,87 @@ final class PatchEngine
             }
             $new['accent'] = $value['accent'] === null ? null : strtolower($value['accent']);
         }
-        if ($new !== $theme) {
+        $templateChanged = false;
+        if (array_key_exists('template', $value)) {
+            $t = $value['template'];
+            if ($t !== null && ! is_string($t)) {
+                throw new InvalidProfileDoc('template must be an id or null');
+            }
+            if ($t !== null && $t !== $theme['template'] && ! TemplateRegistry::isActive($t)) {
+                throw new InvalidProfileDoc('unknown template');
+            }
+            $templateChanged = $t !== $theme['template'];
+            $new['template'] = $t;
+        }
+        $privacyChanged = false;
+        if (array_key_exists('privacy', $value)) {
+            $p = $value['privacy'];
+            if (! is_array($p) || array_is_list($p) || array_diff(array_keys($p), ['contact_visibility', 'index_allowed'])) {
+                throw new InvalidProfileDoc('privacy must be {contact_visibility?, index_allowed?}');
+            }
+            if (array_key_exists('contact_visibility', $p)) {
+                if (! in_array($p['contact_visibility'], ProfileDocKeys::CONTACT_VISIBILITY, true)) {
+                    throw new InvalidProfileDoc('contact_visibility must be hidden|public');
+                }
+                $new['privacy']['contact_visibility'] = $p['contact_visibility'];
+            }
+            if (array_key_exists('index_allowed', $p)) {
+                if (! is_bool($p['index_allowed'])) {
+                    throw new InvalidProfileDoc('index_allowed must be a boolean');
+                }
+                $new['privacy']['index_allowed'] = $p['index_allowed'];
+            }
+            $privacyChanged = $new['privacy'] !== $theme['privacy'];
+        }
+        if (($new['tone'] !== $theme['tone'] || $new['accent'] !== $theme['accent'])) {
             $changes[] = $this->change('modified', 'design', trim(($new['tone'] ?? '').' '.($new['accent'] ?? '')));
         }
+        if ($templateChanged) {
+            $changes[] = $this->change('modified', 'design', 'template: '.($new['template'] ?? 'plain'));
+        }
+        if ($privacyChanged) {
+            $changes[] = $this->change('modified', 'design', 'privacy');
+        }
         $theme = $new;
+    }
+
+    private function extras(array &$doc, string $family, string $kind, bool $hasValue, mixed $value): void
+    {
+        if ($kind === 'remove') {
+            $doc['extras'][$family] = [];
+
+            return;
+        }
+        if (! $hasValue || ! is_array($value) || ($value !== [] && array_is_list($value))) {
+            throw new InvalidProfileDoc("extras_$family: set needs an object");
+        }
+        // whole family replaced; a `verified` the sender wrote is dropped here and re-earned in verifyMetrics()
+        $doc['extras'][$family] = $this->v->extrasFamily($family, $value, keepVerified: false);
+    }
+
+    /**
+     * A metric is shown only when the numbers are backed by the user's own text. Evidence is validated AFTER the document
+     * is clean. Same from/to as before keeps the earlier verification; anything else needs fresh evidence or is removed.
+     */
+    private function verifyMetrics(array &$doc, array $before, ?string $evidenceText, string $source, array &$warnings): void
+    {
+        $now = $doc['extras']['it']['metrics'] ?? null;
+        if ($now === null || isset($now['verified'])) {
+            return; // nothing to check, or an untouched stored (already validated) flag
+        }
+        $old = $before['extras']['it']['metrics'] ?? null;
+        if (is_array($old) && isset($old['verified']) && ExtrasEvidence::sameValues($old, $now)) {
+            $doc['extras']['it']['metrics']['verified'] = $old['verified'];
+
+            return;
+        }
+        if (in_array($source, ['chat', 'cv'], true) && ExtrasEvidence::verify($now, $evidenceText)) {
+            $doc['extras']['it']['metrics']['verified'] = $source;
+
+            return;
+        }
+        unset($doc['extras']['it']['metrics']);
+        $warnings[] = 'metrics_unverified';
     }
 
     private function language(?string &$lang, array &$changes, string $kind, bool $hasValue, mixed $value): void

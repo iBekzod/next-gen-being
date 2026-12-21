@@ -141,6 +141,12 @@ return [
         'chrome' => ['binary' => env('PROFILE_CHROME_BIN'), 'timeout' => 30],
     ],
 
+    // Template catalogue (templates plan 1.1). status: active (choosable) | beta (listed, choosable) | hidden (kept for old profiles only).
+    // Manifests (tokens, caps, assets) join with the render pipeline; P0a needs ids and statuses.
+    'templates' => [
+        'plain' => ['family' => 'plain', 'character' => 'plain', 'status' => 'active', 'version' => 1, 'photo' => 'none', 'langs' => ['uz', 'uz-Cyrl', 'ru', 'en']],
+    ],
+
     'storage_disk' => env('PROFILE_STORAGE_DISK', 'local'),
 
     // Deploy-time AI settings (.env). Runtime switches (ai.enabled, budget) live in app_config, NOT here.
