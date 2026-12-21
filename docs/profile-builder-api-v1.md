@@ -36,3 +36,11 @@ While deletion is pending only `/me`, `/me/restore` and logout work (423 otherwi
 ## Ops
 - `php artisan profile:prune` (scheduled daily 03:10): purges accounts after 30 days (profile data deleted, shared `users` row anonymised), expired OTP/refresh/idempotency rows, expired slug holds.
 - Secrets only in `.env` (see `.env.example` PROFILE_*). Google/Apple unconfigured = those routes answer 503 `provider_not_configured` (fail closed).
+
+## Not in M1 / differences from the first Flutter assumptions
+- `409 account_exists` carries `methods: ["google","email",...]` (not a single `provider`); `field` is `email`.
+- `422 invalid_code` has NO `attempts_left` (after 3 wrong codes the next call is `429 otp_blocked` with `retry_after` seconds + `Retry-After`).
+- `503 maintenance` has `message` and a `Retry-After: 300` header; no `maintenance_minutes`. `/config` is the source: `maintenance: {enabled, message}`.
+- `/config` min version field is `min_app_version: {default, ios, android}` (not `min_version`); `426` responses carry `min_version`.
+- Slug suggestions are NOT implemented: `422 slug_unavailable` / `/slugs/check` return only `reason`.
+- A slug claim endpoint EXISTS already: `POST /profiles {slug}` creates the draft profile (1 free profile), `PATCH /profiles/{id}/slug` renames (once per 30 days). The app may call it right after login instead of holding a pending slug locally.
