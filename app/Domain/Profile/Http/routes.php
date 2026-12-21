@@ -73,7 +73,7 @@ Route::domain(config('profile.domain'))->prefix('api/v1')->middleware([ProfileAp
             Route::post('/profiles/{profile}/versions/{version}/restore', [VersionController::class, 'restore'])->whereUuid('profile')->whereNumber('version')
                 ->middleware(Idempotent::class.':required');
             Route::post('/profiles/{profile}/exports', [ExportController::class, 'store'])->whereUuid('profile')
-                ->middleware(['throttle:profile-export', Idempotent::class.':required']);
+                ->middleware(Idempotent::class.':required'); // the export limit lives in ExportService (counts new renders only; replays and cache hits are free)
             Route::get('/exports/{export}', [ExportController::class, 'show'])->whereUuid('export');
             Route::get('/profiles/{profile}/jobs/{job}', [JobController::class, 'show'])->whereUuid(['profile', 'job']);
             // order: rate limit -> cv_disabled gate (no key claimed, file not read) -> Idempotent -> controller

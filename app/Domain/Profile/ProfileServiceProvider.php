@@ -78,7 +78,6 @@ class ProfileServiceProvider extends ServiceProvider
         RateLimiter::for('profile-slug-check', fn (Request $r) => Limit::perMinute((int) config('profile.rate_limits.slug_check_per_minute'))->by('ps|'.($r->bearerToken() ? sha1($r->bearerToken()) : $r->ip())));
         RateLimiter::for('profile-chat', fn (Request $r) => Limit::perMinute((int) config('profile.rate_limits.chat_per_minute'))->by('pc|'.($r->user()?->id ?? $r->ip())));
         RateLimiter::for('profile-cv', fn (Request $r) => Limit::perHour((int) config('profile.rate_limits.cv_per_hour'))->by('pcv|'.($r->user()?->id ?? $r->ip())));
-        RateLimiter::for('profile-export', fn (Request $r) => Limit::perHour((int) config('profile.rate_limits.export_per_hour'))->by('pex|'.($r->user()?->id ?? $r->ip())));
         RateLimiter::for('profile-api', fn (Request $r) => Limit::perMinute((int) config('profile.rate_limits.api_per_minute'))->by('pi|'.($r->bearerToken() ? sha1($r->bearerToken()) : $r->ip())));
 
         $this->app->booted(function () {
@@ -91,10 +90,11 @@ class ProfileServiceProvider extends ServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PruneProfileData::class, \App\Domain\Profile\Console\SweepReservations::class]);
+            $this->commands([PruneProfileData::class, \App\Domain\Profile\Console\SweepReservations::class, \App\Domain\Profile\Console\SweepExports::class]);
         }
         $this->callAfterResolving(Schedule::class, function (Schedule $s) {
             $s->command('profile:prune')->dailyAt('03:10')->onOneServer();
+            $s->command('profile:sweep-exports')->everyTenMinutes()->onOneServer();
             $s->command('profile:sweep-reservations')->everyFiveMinutes()->onOneServer();
         });
     }

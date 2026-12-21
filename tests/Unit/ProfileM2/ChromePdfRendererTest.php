@@ -31,6 +31,7 @@ class ChromePdfRendererTest extends TestCase
         $this->assertContains('--no-pdf-header-footer', $seen['cmd']);
         $this->assertContains('--disable-extensions', $seen['cmd']);
         $this->assertContains('--disable-javascript', $seen['cmd']);
+        $this->assertContains('--host-resolver-rules=MAP * ~NOTFOUND', $seen['cmd'], 'DNS is blocked');
         $this->assertLessThanOrEqual(30, $seen['timeout']);
         $file = array_values(array_filter($seen['cmd'], fn ($a) => str_starts_with($a, 'file://')));
         $this->assertCount(1, $file);

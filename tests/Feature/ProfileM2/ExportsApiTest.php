@@ -155,11 +155,13 @@ class ExportsApiTest extends TestCase
 
     public function test_rate_limit_is_six_per_hour_per_user(): void
     {
-        RateLimiter::clear('pex|'.$this->user->id);
+        RateLimiter::clear('export-render|'.$this->user->id);
         foreach (range(1, 6) as $i) {
-            $this->export([], "r$i")->assertStatus(202);
+            $this->export(['lang' => ['uz', 'ru', 'en', 'uz-Cyrl'][$i % 4], 'paper' => $i > 3 ? 'letter' : 'a4', 'format' => $i % 2 ? 'pdf' : 'pdf-ats'], "r$i")->assertStatus(202);
         }
-        $this->export([], 'r7')->assertStatus(429);
+        $this->assertSame(6, Export::count());
+        $this->export(['paper' => 'letter', 'lang' => 'ru', 'format' => 'pdf-ats'], 'r7')->assertStatus(429)->assertJsonPath('code', 'rate_limited');
+        $this->assertSame(6, Export::count());
     }
 
     public function test_job_is_queued_with_only_the_export_id(): void
@@ -194,5 +196,62 @@ class ExportsApiTest extends TestCase
         $path = Export::find($id)->file_path;
         Storage::disk('local')->assertExists($path);
         $this->assertSame(1, DB::table('exports')->count());
+    }
+
+    public function test_contact_visibility_is_part_of_the_cache_key_and_decides_the_contacts_in_the_pdf(): void
+    {
+        $this->api('PATCH', "/profiles/{$this->pid}", ['contact_visibility' => 'public'], $this->h); // may be unsupported by the API; set directly below
+        DB::table('profiles')->where('id', $this->pid)->update(['contact_visibility' => 'hidden', 'data_json' => json_encode(['name' => 'Ali Valiyev', 'contacts' => ['email' => 'ali@example.test']])]);
+        $a = $this->export([], 'c1')->json('data.export.id');
+        $this->assertStringNotContainsString('ali@example.test', $this->pdf->htmls[0]);
+        DB::table('profiles')->where('id', $this->pid)->update(['contact_visibility' => 'public']);
+        $b = $this->export([], 'c2')->json('data.export.id');
+        $this->assertNotSame($a, $b, 'same version but different visibility must not reuse the old file');
+        $this->assertStringContainsString('ali@example.test', $this->pdf->htmls[1]);
+        $this->assertTrue((bool) Export::find($b)->show_contacts);
+        $this->assertSame($b, $this->export([], 'c3')->json('data.export.id'));
+    }
+
+    public function test_stale_in_flight_exports_are_not_reused_and_the_sweeper_fails_them(): void
+    {
+        Queue::fake();
+        $a = $this->export([], 's1')->json('data.export.id');
+        $this->assertSame($a, $this->export([], 's2')->json('data.export.id'), 'a fresh queued export is shared');
+        Export::whereKey($a)->update(['updated_at' => now()->subMinutes(6)]);
+        $b = $this->export([], 's3')->json('data.export.id');
+        $this->assertNotSame($a, $b, 'a stuck queued export must not capture new requests');
+        Export::whereKey($b)->update(['status' => 'rendering', 'updated_at' => now()->subMinutes(6)]);
+        $r = app(\App\Domain\Profile\Services\ExportSweeper::class)->sweep();
+        $this->assertSame(2, $r['failed']);
+        $this->assertSame('stale', Export::find($a)->error_code);
+        $this->api('GET', "/exports/$b", [], $this->h)->assertJsonPath('data.export.status', 'failed');
+    }
+
+    public function test_sweeper_deletes_expired_files_and_the_command_is_scheduled(): void
+    {
+        $id = $this->export()->json('data.export.id');
+        $path = Export::find($id)->file_path;
+        Storage::disk('local')->assertExists($path);
+        Export::whereKey($id)->update(['expires_at' => now()->subMinute()]);
+        $this->artisan('profile:sweep-exports')->expectsOutputToContain('expired=1')->assertSuccessful();
+        Storage::disk('local')->assertMissing($path);
+        $e = Export::find($id);
+        $this->assertSame(['expired', null], [$e->status, $e->file_path]);
+        $this->assertTrue(collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events())->contains(fn ($ev) => str_contains($ev->command, 'profile:sweep-exports')));
+    }
+
+    public function test_replays_do_not_consume_the_export_rate_limit_and_a_429_frees_the_key(): void
+    {
+        $combos = [['pdf', 'a4'], ['pdf', 'letter'], ['pdf-ats', 'a4'], ['pdf-ats', 'letter'], ['pdf', 'a4', 'ru'], ['pdf', 'a4', 'en']];
+        foreach ($combos as $i => $c) {
+            $this->export(['format' => $c[0], 'paper' => $c[1], 'lang' => $c[2] ?? 'uz'], "p$i")->assertStatus(202);
+        }
+        foreach (range(1, 5) as $_) {
+            $this->export(['format' => 'pdf', 'paper' => 'letter', 'lang' => 'uz'], 'p1')->assertStatus(202)->assertHeader('Idempotent-Replayed', 'true');
+        }
+        $this->export(['paper' => 'letter', 'lang' => 'ru'], 'p7')->assertStatus(429);
+        $this->export(['format' => 'pdf', 'paper' => 'a4', 'lang' => 'uz'], 'cachehit')->assertStatus(202); // cache hit is free even at the limit
+        RateLimiter::clear('export-render|'.$this->user->id);
+        $this->export(['paper' => 'letter', 'lang' => 'ru'], 'p7')->assertStatus(202); // same key works after the limit passes
     }
 }

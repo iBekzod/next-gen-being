@@ -44,7 +44,7 @@ class ChromePdfRenderer implements PdfRenderer
         $in = $dir.'/in.html';
         $out = $dir.'/out.pdf';
         file_put_contents($in, $html);
-        $cmd = [$bin, '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--disable-javascript', '--no-pdf-header-footer',
+        $cmd = [$bin, '--headless=new', '--disable-gpu', '--no-sandbox', '--disable-extensions', '--disable-javascript', '--host-resolver-rules=MAP * ~NOTFOUND', '--no-pdf-header-footer',
             '--user-data-dir='.$dir.'/profile', '--print-to-pdf='.$out, 'file://'.$in];
         try {
             [$code, $err] = $this->runner ? ($this->runner)($cmd, $timeout) : $this->run($cmd, $timeout);

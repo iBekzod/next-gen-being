@@ -12,6 +12,7 @@ use App\Domain\Profile\Models\Profile;
 use App\Domain\Profile\Support\ProfileApiException;
 use Illuminate\Contracts\Filesystem\Factory as Disks;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
@@ -25,15 +26,24 @@ class ExportService
     {
         $export = DB::transaction(function () use ($profile, $userId, $format, $paper, $lang) {
             $cur = Profile::whereKey($profile->id)->lockForUpdate()->firstOrFail();
+            $show = $cur->contact_visibility !== 'hidden';
             $hit = Export::where('profile_id', $cur->id)->where('profile_version', $cur->version)->where('format', $format)
-                ->where('paper', $paper)->where('lang', $lang)->whereIn('status', ['queued', 'rendering', 'ready'])
-                ->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+                ->where('paper', $paper)->where('lang', $lang)->where('show_contacts', $show)
+                ->where(fn ($q) => $q->where(fn ($r) => $r->where('status', 'ready')->where('expires_at', '>', now()))
+                    ->orWhere(fn ($r) => $r->whereIn('status', ['queued', 'rendering'])->where('updated_at', '>', now()->subMinutes(ExportSweeper::STALE_MINUTES))))
                 ->orderByDesc('created_at')->first();
             if ($hit) {
                 return [$hit, false];
             }
 
-            return [Export::create(['profile_id' => $cur->id, 'user_id' => $userId, 'format' => $format, 'paper' => $paper, 'lang' => $lang,
+            $key = 'export-render|'.$userId;
+            $max = (int) config('profile.rate_limits.export_per_hour');
+            if (RateLimiter::tooManyAttempts($key, $max)) {
+                throw ProfileApiException::make('rate_limited', 'Eksport limiti: soatiga '.$max.' ta.', 429, null, ['retry_after' => RateLimiter::availableIn($key)]);
+            }
+            RateLimiter::hit($key, 3600);
+
+            return [Export::create(['profile_id' => $cur->id, 'user_id' => $userId, 'format' => $format, 'paper' => $paper, 'lang' => $lang, 'show_contacts' => $show,
                 'profile_version' => $cur->version, 'status' => 'queued']), true];
         });
         [$row, $created] = $export;
@@ -62,7 +72,7 @@ class ExportService
             if (! $snap) {
                 throw new ExportRenderException('version_gone', 'snapshot is gone');
             }
-            $html = ExportHtml::render($snap['data'], $snap['theme'], (string) $e->lang, $e->format, $e->paper, $p->contact_visibility !== 'hidden');
+            $html = ExportHtml::render($snap['data'], $snap['theme'], (string) $e->lang, $e->format, $e->paper, (bool) $e->show_contacts);
             $pdf = $renderer->render($html);
             $path = 'profile-exports/'.$e->profile_id.'/'.$e->id.'.pdf';
             $disks->disk(config('profile.storage_disk'))->put($path, $pdf);

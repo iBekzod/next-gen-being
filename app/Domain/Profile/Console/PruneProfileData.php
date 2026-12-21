@@ -37,14 +37,7 @@ class PruneProfileData extends Command
             DB::table('profile_assets')->where('id', $a->id)->update(['storage_path' => null, 'status' => 'deleted', 'updated_at' => now()]);
             $assets++;
         });
-        $exports = 0;
-        DB::table('exports')->where('status', '!=', 'expired')->where('expires_at', '<', now())->orderBy('created_at')->each(function ($e) use ($disk, &$exports) {
-            if ($e->file_path) {
-                $disk->delete($e->file_path);
-            }
-            DB::table('exports')->where('id', $e->id)->update(['file_path' => null, 'status' => 'expired', 'updated_at' => now()]);
-            $exports++;
-        });
+        $exports = app(\App\Domain\Profile\Services\ExportSweeper::class)->sweep()['expired'];
         $failedMsgs = DB::table('profile_messages')->where('status', 'failed')->where('created_at', '<', now()->subDay())->delete();
         $swept = app(ReservationSweeper::class)->sweep();
 
