@@ -48,3 +48,22 @@ While deletion is pending only `/me`, `/me/restore` and logout work (423 otherwi
 ## Deploy checklist
 - `app/helpers.php` had a UTF-8 BOM (every response body started with U+FEFF). BOM bytes removed, nothing else changed; blog responses are not affected except that the stray leading character is gone.
 - Run `composer install` (firebase/php-jwt is now a direct dependency), `php artisan migrate`, set PROFILE_* env keys.
+
+---
+## M2 (chat, quota) - backend branch `feat/profile-builder-m2`
+
+All routes: Bearer, `{data: ...}` envelope, errors `{code, message, field?, ...}`. **`Idempotency-Key` is REQUIRED** on `POST /profiles/{id}/messages` and `POST /profiles/{id}/messages/{mid}/undo` (missing = 400 `idempotency_key_required`). A retry with the same key replays the answer (`Idempotent-Replayed: true`, rebuilt from the database, so `profile.version`/`quota` are current) and is never charged twice.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/profiles/{id}/messages?limit=30&before=<messageId>` | `{data:[Message], next_cursor}` oldest to newest; only `status=done` |
+| POST | `/profiles/{id}/messages` | `{text 1..2000, base_version?, locale?}` -> `{user_message, assistant_message, profile{version,updated_at,data,theme,profile_lang}, patch, quota{used,limit,remaining,resets_at,chat_day}, pii[]}` |
+| POST | `/profiles/{id}/messages/{mid}/undo` | last patch only -> `{message, profile}`; no quota |
+| GET | `/quota` | `{period, resets_at, chat{used,limit,remaining}, files{...}, chat_day{used,limit}, capabilities{cv_upload}}` |
+| GET | `/profiles/{id}` | now also `version`, `profile_lang`, `data`, `theme` |
+
+Names are fixed: section `experience` (not `jobs`), `profile_lang` (not `langRu`), `theme.tone`. `Message = {id, role, kind, text, file, changes[{kind added|modified|removed, section, detail}], undoable, undone, suggestions[], created_at, job_id}`.
+
+Errors: 400 `idempotency_key_required`; 409 `version_conflict` (+`current_version`), `chat_busy`, `undo_stale`, `request_in_progress`; 422 `validation_failed`, `idempotency_key_reuse`; 423 `account_pending_deletion`; 429 `quota_exceeded` (`scope`, `used`, `limit`, `resets_at`), `daily_limit` (`scope: chat_day`), `rate_limited` (10/min), `ai_new_account_limit`; 502 `ai_bad_output`; 503 `ai_budget` (AI off / daily call limit), `provider_unavailable`; 504 `ai_timeout`.
+Transient codes (409 `chat_busy`/`version_conflict`, 429, >=500, 401/423/426) are NOT stored: retry with the SAME key. Deterministic ones (`undo_stale`, ...) are stored and replayed.
+Quota month/day are Asia/Tashkent; `resets_at` carries `+05:00`. The default `chat_per_day` is 10, `chat_per_month` 30. `GET /config` never exposes `ai.*`.
