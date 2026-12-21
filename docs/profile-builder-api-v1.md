@@ -44,3 +44,7 @@ While deletion is pending only `/me`, `/me/restore` and logout work (423 otherwi
 - `/config` min version field is `min_app_version: {default, ios, android}` (not `min_version`); `426` responses carry `min_version`.
 - Slug suggestions are NOT implemented: `422 slug_unavailable` / `/slugs/check` return only `reason`.
 - A slug claim endpoint EXISTS already: `POST /profiles {slug}` creates the draft profile (1 free profile), `PATCH /profiles/{id}/slug` renames (once per 30 days). The app may call it right after login instead of holding a pending slug locally.
+
+## Deploy checklist
+- `app/helpers.php` had a UTF-8 BOM (every response body started with U+FEFF). BOM bytes removed, nothing else changed; blog responses are not affected except that the stray leading character is gone.
+- Run `composer install` (firebase/php-jwt is now a direct dependency), `php artisan migrate`, set PROFILE_* env keys.
