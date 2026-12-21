@@ -17,7 +17,7 @@ class ProfileResource extends JsonResource
             'slug' => $p->slug,
             'url' => 'https://'.config('profile.domain').'/'.$p->slug,
             'status' => $p->status,
-            'template' => $p->template,
+            'template' => \App\Domain\Profile\Doc\ProfileDoc::theme($p->theme_json)['template'],
             'is_paid' => $p->is_paid,
             'schema_version' => $p->schema_version,
             'version' => (int) $p->version,

@@ -48,6 +48,7 @@ class ProfileServiceProvider extends ServiceProvider
             $r->register('message_pair', \App\Domain\Profile\Replay\MessagePairReplay::class);
             $r->register('undo', \App\Domain\Profile\Replay\UndoReplay::class);
             $r->register('export', \App\Domain\Profile\Replay\ExportReplay::class);
+            $r->register('profile_state', \App\Domain\Profile\Replay\ProfileStateReplay::class);
             $r->register('restore', \App\Domain\Profile\Replay\RestoreReplay::class);
             $r->register('cv_job', \App\Domain\Profile\Replay\CvJobReplay::class);
         });

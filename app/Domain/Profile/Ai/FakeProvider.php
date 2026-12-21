@@ -61,6 +61,9 @@ class FakeProvider implements ProfileAiProvider
                 $ops[] = ['op' => 'set', 'section' => $s, 'index' => null, 'value' => trim($m[1])];
             }
         }
+        if (preg_match('/^template:\s*(\S+)$/mi', $input->userText, $m)) {
+            $ops[] = ['op' => 'set', 'section' => 'design', 'index' => null, 'value' => ['template' => trim($m[1])]];
+        }
         if (preg_match_all('/^skill:\s*(.+)$/mi', $input->userText, $m)) {
             foreach ($m[1] as $v) {
                 $ops[] = ['op' => 'add', 'section' => 'skills', 'index' => null, 'value' => trim($v)];

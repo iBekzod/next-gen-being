@@ -200,11 +200,10 @@ class ExportsApiTest extends TestCase
 
     public function test_contact_visibility_is_part_of_the_cache_key_and_decides_the_contacts_in_the_pdf(): void
     {
-        $this->api('PATCH', "/profiles/{$this->pid}", ['contact_visibility' => 'public'], $this->h); // may be unsupported by the API; set directly below
-        DB::table('profiles')->where('id', $this->pid)->update(['contact_visibility' => 'hidden', 'data_json' => json_encode(['name' => 'Ali Valiyev', 'contacts' => ['email' => 'ali@example.test']])]);
+        DB::table('profiles')->where('id', $this->pid)->update(['theme_json' => json_encode(['privacy' => ['contact_visibility' => 'hidden']]), 'data_json' => json_encode(['name' => 'Ali Valiyev', 'contacts' => ['email' => 'ali@example.test']])]);
         $a = $this->export([], 'c1')->json('data.export.id');
         $this->assertStringNotContainsString('ali@example.test', $this->pdf->htmls[0]);
-        DB::table('profiles')->where('id', $this->pid)->update(['contact_visibility' => 'public']);
+        DB::table('profiles')->where('id', $this->pid)->update(['theme_json' => json_encode(['privacy' => ['contact_visibility' => 'public']])]);
         $b = $this->export([], 'c2')->json('data.export.id');
         $this->assertNotSame($a, $b, 'same version but different visibility must not reuse the old file');
         $this->assertStringContainsString('ali@example.test', $this->pdf->htmls[1]);

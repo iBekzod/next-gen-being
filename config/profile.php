@@ -91,6 +91,8 @@ return [
             'checkout', 'billing', 'payment', 'webhook', 'webhooks', 'config', 'health', 'up', 'staging', 'test',
             'null', 'undefined', 'ru', 'uz', 'en', 'oz', 'bekzod', 'posts', 'post', 'tutorials', 'go', 'search',
             'nextgenbeing', 'ngb', 'mystatus', 'official', 'staff', 'team', 'moderator', 'mod', 'owner',
+            // public paths of the template site renderer (templates plan 6.1)
+            'credits', 'profile-static', 'uploads', 'photo', 'exports',
         ],
         // Brand / famous-name stems: slug equal or starting with these (after folding) is blocked.
         'protected_stems' => [
@@ -140,6 +142,9 @@ return [
         'driver' => env('PROFILE_EXPORT_DRIVER', 'dompdf'),
         'chrome' => ['binary' => env('PROFILE_CHROME_BIN'), 'timeout' => 30],
     ],
+
+    // Cloudflare edge purge (token needs Cache Purge on the zone). Empty = no-op (stage/local).
+    'edge' => ['token' => env('PROFILE_EDGE_TOKEN', ''), 'zone_id' => env('PROFILE_EDGE_ZONE_ID', '')],
 
     // Template catalogue (templates plan 1.1). status: active (choosable) | beta (listed, choosable) | hidden (kept for old profiles only).
     // Manifests (tokens, caps, assets) join with the render pipeline; P0a needs ids and statuses.

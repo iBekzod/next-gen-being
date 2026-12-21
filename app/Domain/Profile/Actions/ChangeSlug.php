@@ -35,7 +35,8 @@ class ChangeSlug
         }
 
         try {
-            return DB::transaction(function () use ($user, $profile, $new) {
+            $old0 = $profile->slug;
+            $out = DB::transaction(function () use ($user, $profile, $new) {
                 $profile = Profile::whereKey($profile->id)->lockForUpdate()->firstOrFail();
                 $old = $profile->slug;
                 // Reclaiming an own previous slug frees its redirect/hold row first.
@@ -54,6 +55,9 @@ class ChangeSlug
 
                 return $profile;
             });
+            \App\Domain\Profile\Jobs\PurgeEdgeCacheJob::forProfile($out->id, $old0, $out->slug); // the old URL redirects now, the new one is live
+
+            return $out;
         } catch (UniqueConstraintViolationException) {
             throw CreateProfile::unavailable(SlugPolicy::TAKEN);
         }

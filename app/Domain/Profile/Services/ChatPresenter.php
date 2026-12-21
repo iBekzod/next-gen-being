@@ -35,6 +35,8 @@ class ChatPresenter
     {
         return [
             'version' => (int) $p->version,
+            'status' => $p->status,
+            'published_at' => $p->published_at?->toIso8601String(),
             'updated_at' => $p->updated_at?->toIso8601String(),
             'data' => ProfileDoc::forJson(ProfileDoc::normalize($p->data_json)),
             'theme' => ProfileDoc::theme($p->theme_json),

@@ -17,14 +17,13 @@ class Profile extends Model
     public const SUSPENDED = 'suspended';
 
     // user_id / status / is_paid are never mass-assignable from a request.
-    protected $fillable = ['slug', 'template', 'theme_json', 'data_json', 'section_order', 'section_hidden', 'index_allowed', 'contact_visibility'];
+    protected $fillable = ['slug', 'theme_json', 'data_json', 'section_order', 'section_hidden'];
 
     protected $casts = [
         'theme_json' => 'array',
         'data_json' => 'array',
         'section_order' => 'array',
         'section_hidden' => 'array',
-        'index_allowed' => 'boolean',
         'is_paid' => 'boolean',
         'schema_version' => 'integer',
         'version' => 'integer',

@@ -11,6 +11,7 @@ use App\Domain\Profile\Http\Controllers\QuotaController;
 use App\Domain\Profile\Http\Controllers\ProfileController;
 use App\Domain\Profile\Http\Controllers\SlugController;
 use App\Domain\Profile\Http\Controllers\VersionController;
+use App\Domain\Profile\Http\Controllers\ProfileSettingsController;
 use App\Domain\Profile\Http\Middleware\BlockPendingDeletion;
 use App\Domain\Profile\Http\Middleware\EnsureProfileToken;
 use App\Domain\Profile\Http\Middleware\Idempotent;
@@ -69,6 +70,10 @@ Route::domain(config('profile.domain'))->prefix('api/v1')->middleware([ProfileAp
             Route::post('/profiles/{profile}/messages/{message}/undo', [MessageController::class, 'undo'])->whereUuid(['profile', 'message'])
                 ->middleware(Idempotent::class.':required');
 
+            Route::put('/profiles/{profile}/template', [ProfileSettingsController::class, 'template'])->whereUuid('profile')->middleware(Idempotent::class.':required');
+            Route::put('/profiles/{profile}/privacy', [ProfileSettingsController::class, 'privacy'])->whereUuid('profile')->middleware(Idempotent::class.':required');
+            Route::post('/profiles/{profile}/publish', [ProfileSettingsController::class, 'publish'])->whereUuid('profile')->middleware(Idempotent::class.':required');
+            Route::post('/profiles/{profile}/unpublish', [ProfileSettingsController::class, 'unpublish'])->whereUuid('profile')->middleware(Idempotent::class.':required');
             Route::get('/profiles/{profile}/versions', [VersionController::class, 'index'])->whereUuid('profile');
             Route::post('/profiles/{profile}/versions/{version}/restore', [VersionController::class, 'restore'])->whereUuid('profile')->whereNumber('version')
                 ->middleware(Idempotent::class.':required');

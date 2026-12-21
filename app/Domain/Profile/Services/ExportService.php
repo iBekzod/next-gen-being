@@ -26,7 +26,7 @@ class ExportService
     {
         $export = DB::transaction(function () use ($profile, $userId, $format, $paper, $lang) {
             $cur = Profile::whereKey($profile->id)->lockForUpdate()->firstOrFail();
-            $show = $cur->contact_visibility !== 'hidden';
+            $show = ProfileDoc::theme($cur->theme_json)['privacy']['contact_visibility'] === 'public';
             $hit = Export::where('profile_id', $cur->id)->where('profile_version', $cur->version)->where('format', $format)
                 ->where('paper', $paper)->where('lang', $lang)->where('show_contacts', $show)
                 ->where(fn ($q) => $q->where(fn ($r) => $r->where('status', 'ready')->where('expires_at', '>', now()))
@@ -72,11 +72,13 @@ class ExportService
             if (! $snap) {
                 throw new ExportRenderException('version_gone', 'snapshot is gone');
             }
-            $html = ExportHtml::render($snap['data'], $snap['theme'], (string) $e->lang, $e->format, $e->paper, (bool) $e->show_contacts);
+            // a queued export re-checks the CURRENT privacy: contacts that were hidden after the request must not end up in the file
+            $show = (bool) $e->show_contacts && $p && ProfileDoc::theme($p->theme_json)['privacy']['contact_visibility'] === 'public';
+            $html = ExportHtml::render($snap['data'], $snap['theme'], (string) $e->lang, $e->format, $e->paper, $show);
             $pdf = $renderer->render($html);
             $path = 'profile-exports/'.$e->profile_id.'/'.$e->id.'.pdf';
             $disks->disk(config('profile.storage_disk'))->put($path, $pdf);
-            Export::whereKey($e->id)->update(['status' => 'ready', 'file_path' => $path, 'size' => strlen($pdf), 'error_code' => null,
+            Export::whereKey($e->id)->update(['status' => 'ready', 'show_contacts' => $show, 'file_path' => $path, 'size' => strlen($pdf), 'error_code' => null,
                 'expires_at' => now()->addHours(self::TTL_HOURS), 'updated_at' => now()]);
         } catch (ExportRenderException $x) {
             $this->fail($e->id, $x->errorCode);
