@@ -350,8 +350,10 @@ class CvApiTest extends TestCase
         $this->assertSame(1, AiJob::count());
     }
 
-    public function test_job_class_declares_the_extract_queue_and_carries_only_the_id(): void
+    public function test_job_queue_is_configurable_and_carries_only_the_id(): void
     {
+        $this->assertSame('default', (new ProcessCvJob('11111111-1111-1111-1111-111111111111'))->queue);
+        config(['profile.cv.queue' => 'cv']);
         $j = new ProcessCvJob('11111111-1111-1111-1111-111111111111');
         $this->assertSame('cv', $j->queue);
         $this->assertSame(1, $j->tries);

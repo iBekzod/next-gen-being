@@ -19,7 +19,7 @@ class ProcessCvJob implements ShouldQueue
 
     public function __construct(public readonly string $aiJobId)
     {
-        $this->queue = (string) config('profile.cv.queue', 'cv');
+        $this->queue = (string) config('profile.cv.queue', 'default');
     }
 
     public function handle(CvPipeline $pipeline): void

@@ -121,7 +121,10 @@ return [
         // polls a job that is already finished or times out). POST /cv therefore answers 503 provider_unavailable unless a
         // real queue is configured. Set true only for local/dev.
         'allow_sync_queue' => (bool) env('PROFILE_CV_ALLOW_SYNC_QUEUE', false),
-        'queue' => env('PROFILE_CV_QUEUE', 'cv'),
+        // Queue name. The existing `nextgenbeing-queue.service` runs `queue:work` WITHOUT --queue, i.e. only `default`: a job on
+        // another queue would never run. Default stays `default`; for a dedicated `cv` queue add `--queue=cv,default` to that unit
+        // (and keep redis `retry_after` > the job timeout of 600 s).
+        'queue' => env('PROFILE_CV_QUEUE', 'default'),
         'max_upload_mb' => 10,
         // Binaries (null = look them up in PATH). tesseract is NOT installed on the servers we know; images then end as no_text_found.
         'pdftotext' => env('PROFILE_CV_PDFTOTEXT'),

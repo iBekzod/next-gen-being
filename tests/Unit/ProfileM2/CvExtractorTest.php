@@ -139,4 +139,10 @@ class CvExtractorTest extends TestCase
         $this->assertSame('stdout', $seen[2]);
         $this->assertContains('uzb+uzb_cyrl+rus+eng', $seen);
     }
+
+    public function test_missing_poppler_binaries_end_as_file_unreadable(): void
+    {
+        $x = new CvExtractor(['pdfinfo' => 'definitely-not-installed-pdfinfo', 'pdftotext' => 'definitely-not-installed-pdftotext']);
+        $this->assertSame('file_unreadable', $this->code(fn () => $x->extract($this->file($this->pdfBytes()), 'pdf')));
+    }
 }
