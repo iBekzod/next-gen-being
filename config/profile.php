@@ -5,8 +5,10 @@
  */
 
 return [
-    // Host that serves the mobile API (/api/v1/...) and public profile pages.
-    'domain' => env('PROFILE_DOMAIN') ?: 'profile.nextgenbeing.com',
+    // Host that serves the mobile API (/api/v1/...) and public profile pages. Production host is portfolio.nextgenbeing.com.
+    // The legacy owner-page host profile.nextgenbeing.com is bound separately in routes/web.php (Route::domain, `/` only);
+    // keep the two DIFFERENT, otherwise that single route would shadow the profile host root.
+    'domain' => env('PROFILE_DOMAIN') ?: 'portfolio.nextgenbeing.com',
 
     // Key prefix for every cache/redis key and cache store used by this module.
     'cache_prefix' => env('PROFILE_CACHE_PREFIX', 'profile:'),
@@ -113,7 +115,8 @@ return [
         ],
         // Fail-closed: AI is OFF until the owner enables it AND sets a daily call limit (null = off). Admin changes these at runtime.
         'ai' => ['enabled' => false, 'daily_calls_limit' => null],
-        'flags' => ['phone_otp' => false, 'apple_login' => true, 'google_login' => true, 'email_login' => true],
+        // Social logins are OFF without client IDs; with IDs they are on unless an app_config row switches them off (AppConfigService::all).
+        'flags' => ['phone_otp' => false, 'apple_login' => false, 'google_login' => false, 'email_login' => true],
         'announcement' => null,
     ],
 
@@ -161,6 +164,9 @@ return [
         'chat_model' => env('PROFILE_AI_CHAT_MODEL', 'claude-sonnet-5-5'),
         'cv_model' => env('PROFILE_AI_CV_MODEL', 'claude-sonnet-5-5'),
         'max_tokens' => 2048,
+        // Global ceiling of parallel AI calls (each `claude -p` is a ~200-400 MB Node process; 2 GB box shared with the site).
+        // Over the ceiling a chat answers 503 ai_busy at once instead of holding an fpm worker. Needs a lock-capable CACHE_STORE (redis).
+        'max_parallel' => (int) env('PROFILE_AI_MAX_PARALLEL', 2),
         'chat_deadline_seconds' => 45,     // whole chat call incl. one repair retry; also the CLI subprocess timeout
         'cv_deadline_seconds' => 240,      // whole CV analysis incl. one repair retry (the CLI subprocess timeout)
         'chat_stale_seconds' => 90,        // running chat job older than this is failed(stale); must stay > deadline
@@ -173,11 +179,18 @@ return [
             // process and is never logged, stored or returned.
             'token_file' => env('PROFILE_AI_CLI_TOKEN_FILE', '/root/secrets/claude_oauth_token'),
             'cwd' => env('PROFILE_AI_CLI_CWD'),
+            // Token isolation. Comma separated argv prefix, e.g. `sudo,-n,-u,folia-ai,--` with binary=/usr/local/bin/folia-claude
+            // (ops/folia-claude.sh). When set, the token file belongs to the `folia-ai` OS user and is read ONLY by that wrapper;
+            // PHP never opens it, so an LFI/RCE in php-fpm (www-data) cannot reach the Claude account. See docs/profile-builder-RUNBOOK.md.
+            'run_as_prefix' => array_values(array_filter(array_map('trim', explode(',', (string) env('PROFILE_AI_CLI_RUN_AS', ''))))),
+            // Without a prefix PHP itself reads token_file. That is allowed for queue workers / CLI (own OS user) but REFUSED inside
+            // a web (fpm) request unless this is true (dev only): fail closed, the chat then answers provider_unavailable.
+            'allow_direct_token_in_web' => (bool) env('PROFILE_AI_CLI_ALLOW_DIRECT_WEB', false),
             // Extra argv for `claude -p` (comma separated). Known: ~6k cache_creation tokens per call remain from Claude Code's
             // built-in scaffolding even with --system-prompt; --bare would drop it but needs an API key (no OAuth). Untested flags go here.
             'extra_args' => array_values(array_filter(array_map('trim', explode(',', (string) env('PROFILE_AI_CLI_EXTRA_ARGS', ''))))),
         ],
-        // Optional fallback: Messages API (not used by the CLI driver).
+        // RESERVED for a future ClaudeApiProvider (Messages API fallback). NOT implemented: no class reads these keys yet (docs/profile-builder-RUNBOOK.md, section 6).
         'anthropic_version' => env('PROFILE_AI_ANTHROPIC_VERSION', '2026-10-21'),
         'key' => env('PROFILE_AI_KEY'),
         'real_cv_enabled' => (bool) env('PROFILE_AI_REAL_CV', false),
@@ -193,7 +206,7 @@ return [
         'transient_statuses' => [401, 423, 426, 429],
         'transient_codes' => [
             'chat_busy', 'version_conflict', 'rate_limited', 'quota_exceeded', 'daily_limit', 'ai_new_account_limit',
-            'ai_bad_output', 'ai_budget', 'provider_unavailable', 'maintenance', 'ai_timeout', 'cv_busy',
+            'ai_bad_output', 'ai_budget', 'ai_busy', 'provider_unavailable', 'maintenance', 'ai_timeout', 'cv_busy',
         ],
     ],
 ];

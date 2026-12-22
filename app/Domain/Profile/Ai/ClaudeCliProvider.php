@@ -9,6 +9,13 @@ use Symfony\Component\Process\Process;
  * Runs `claude -p` as a subprocess authenticated by the server's setup-token (CLAUDE_CODE_OAUTH_TOKEN, read from a file
  * at call time). No shell (argv array), prompt on stdin, ALL tools off, no session files, timeout = the chat deadline.
  * The token and the child's stderr are never logged, stored or put into exceptions.
+ *
+ * Token ownership (design review 2026-12-22, finding 1): two modes.
+ *  - run_as_prefix set (production web): argv becomes [...prefix, binary, ...args], e.g. `sudo -n -u folia-ai -- folia-claude -p ...`.
+ *    The wrapper (ops/folia-claude.sh) runs as the `folia-ai` OS user and reads the token file itself; PHP never opens it,
+ *    so a file-read/RCE bug in php-fpm (www-data) cannot reach the Claude account.
+ *  - no prefix: PHP reads token_file and passes it as env. Meant for queue workers / CLI (their own OS user). Refused in a
+ *    web SAPI unless allow_direct_token_in_web=true (dev), so the unsafe setup fails closed instead of silently working.
  */
 class ClaudeCliProvider implements ProfileAiProvider
 {
@@ -33,8 +40,10 @@ class ClaudeCliProvider implements ProfileAiProvider
         if ($remaining <= 1) {
             throw AiProviderException::timeout();
         }
-        $token = $this->token();
+        $prefix = array_values(array_filter((array) ($this->cfg['run_as_prefix'] ?? []), 'is_string'));
+        $token = $prefix === [] ? $this->token() : null; // wrapper mode: the token never enters this process
         $cmd = [
+            ...$prefix,
             $this->cfg['binary'] ?? 'claude', '-p',
             '--model', $model,
             '--output-format', 'json',
@@ -46,10 +55,12 @@ class ClaudeCliProvider implements ProfileAiProvider
             ...(array) ($this->cfg['extra_args'] ?? []),
         ];
         $env = [
-            'CLAUDE_CODE_OAUTH_TOKEN' => $token,
             'ANTHROPIC_API_KEY' => false, 'ANTHROPIC_AUTH_TOKEN' => false, // force the setup-token
             'TELEGRAM_BOT_TOKEN' => false, 'TELEGRAM_STATE_DIR' => false,   // never inherit another bot's token
         ];
+        if ($token !== null) {
+            $env['CLAUDE_CODE_OAUTH_TOKEN'] = $token;
+        }
         [$exit, $stdout] = $this->run($cmd, $prompt, $env, $remaining);
         if ($exit !== 0) {
             throw AiProviderException::unavailable();
@@ -78,6 +89,10 @@ class ClaudeCliProvider implements ProfileAiProvider
 
     private function token(): string
     {
+        $sapi = (string) ($this->cfg['sapi'] ?? PHP_SAPI);
+        if (! in_array($sapi, ['cli', 'phpdbg'], true) && empty($this->cfg['allow_direct_token_in_web'])) {
+            throw AiProviderException::unavailable(); // web request without run_as_prefix: never let www-data read the token
+        }
         $file = (string) ($this->cfg['token_file'] ?? '');
         $t = $file !== '' && is_readable($file) ? trim((string) file_get_contents($file)) : '';
         if ($t === '') {

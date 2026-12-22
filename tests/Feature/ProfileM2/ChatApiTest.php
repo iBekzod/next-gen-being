@@ -465,4 +465,34 @@ class ChatApiTest extends TestCase
     {
         $this->api('GET', '/quota')->assertStatus(401);
     }
+
+    public function test_global_parallel_ceiling_answers_ai_busy_fast_without_spending_quota(): void
+    {
+        config(['profile.ai.max_parallel' => 2]);
+        $store = \Illuminate\Support\Facades\Cache::store(config('profile.cache_store'));
+        $held = [$store->lock(config('profile.cache_prefix').'ai-slot:0', 60), $store->lock(config('profile.cache_prefix').'ai-slot:1', 60)];
+        foreach ($held as $l) {
+            $this->assertTrue($l->get());
+        }
+        $before = $this->ai->calls;
+        $this->say('salom')->assertStatus(503)->assertJsonPath('code', 'ai_busy');
+        $this->assertSame($before, $this->ai->calls, 'provider not called');
+        $this->assertSame(0, $this->quotaUsed());
+        $this->assertSame(0, AiJob::where('profile_id', $this->pid)->count(), 'no job row for a rejected call');
+
+        $held[1]->release(); // a slot frees up: the very same user is served
+        $this->say('salom', [], 'msg-after')->assertOk();
+        $held[0]->release();
+        // the slot of the finished call is released too (otherwise two calls would exhaust a ceiling of 2 for good)
+        $this->say('yana', [], 'msg-after-2')->assertOk();
+        $this->say('va yana', [], 'msg-after-3')->assertOk();
+    }
+
+    public function test_slot_is_released_when_the_provider_fails(): void
+    {
+        config(['profile.ai.max_parallel' => 1]);
+        $this->ai->push(AiProviderException::unavailable());
+        $this->say('x', [], 'k-fail')->assertStatus(503);
+        $this->say('x', [], 'k-ok')->assertOk();
+    }
 }

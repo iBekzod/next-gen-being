@@ -1,6 +1,6 @@
 # Profile Builder mobile API v1 (M1)
 
-Host: `profile.nextgenbeing.com` (config `profile.domain`), prefix `/api/v1`, JSON only. Code: `app/Domain/Profile`.
+Host: `portfolio.nextgenbeing.com` (config `profile.domain`, env PROFILE_DOMAIN), prefix `/api/v1`, JSON only. Code: `app/Domain/Profile`.
 
 ## Conventions
 - Error body: `{"code": "...", "message": "...", "field": "slug"|null, ...extras}`. Switch on `code`, show `message`.
@@ -64,7 +64,7 @@ All routes: Bearer, `{data: ...}` envelope, errors `{code, message, field?, ...}
 
 Names are fixed: section `experience` (not `jobs`), `profile_lang` (not `langRu`), `theme.tone`. `Message = {id, role, kind, text, file, changes[{kind added|modified|removed, section, detail}], undoable, undone, suggestions[], created_at, job_id}`.
 
-Errors: 400 `idempotency_key_required`; 409 `version_conflict` (+`current_version`), `chat_busy`, `undo_stale`, `request_in_progress`; 422 `validation_failed`, `idempotency_key_reuse`; 423 `account_pending_deletion`; 429 `quota_exceeded` (`scope`, `used`, `limit`, `resets_at`), `daily_limit` (`scope: chat_day`), `rate_limited` (10/min), `ai_new_account_limit`; 502 `ai_bad_output`; 503 `ai_budget` (AI off / daily call limit), `provider_unavailable`; 504 `ai_timeout`.
+Errors: 400 `idempotency_key_required`; 409 `version_conflict` (+`current_version`), `chat_busy`, `undo_stale`, `request_in_progress`; 422 `validation_failed`, `idempotency_key_reuse`; 423 `account_pending_deletion`; 429 `quota_exceeded` (`scope`, `used`, `limit`, `resets_at`), `daily_limit` (`scope: chat_day`), `rate_limited` (10/min), `ai_new_account_limit`; 502 `ai_bad_output`; 503 `ai_budget` (AI off / daily call limit), `ai_busy` (global parallel-AI ceiling, retry in a few seconds), `provider_unavailable`; 504 `ai_timeout`.
 Transient codes (409 `chat_busy`/`version_conflict`, 429, >=500, 401/423/426) are NOT stored: retry with the SAME key. Deterministic ones (`undo_stale`, ...) are stored and replayed.
 Quota month/day are Asia/Tashkent; `resets_at` carries `+05:00`. The default `chat_per_day` is 10, `chat_per_month` 30. `GET /config` never exposes `ai.*`.
 

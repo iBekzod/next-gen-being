@@ -36,6 +36,7 @@ class ChatService
         private readonly AppConfigService $config,
         private readonly PatchEngine $patcher,
         private readonly ChatPresenter $presenter,
+        private readonly AiConcurrency $slots,
     ) {
     }
 
@@ -45,6 +46,18 @@ class ChatService
         $this->gate->assertEnabled();
         $this->gate->assertNewAccountIp($user, $request);
 
+        // global parallel-AI ceiling: fast 503 ai_busy BEFORE quota is reserved or a job row is written
+        $slot = $this->slots->acquire((int) config('profile.ai.chat_deadline_seconds') + 15);
+        try {
+            return $this->turn($user, $profile, $text, $baseVersion, $locale);
+        } finally {
+            $slot->release();
+        }
+    }
+
+    /** @return array{0:ProfileMessage,1:ProfileMessage,2:Profile,3:list<string>} */
+    private function turn(User $user, Profile $profile, string $text, ?int $baseVersion, string $locale): array
+    {
         $profile->refresh();
         $expected = $baseVersion ?? (int) $profile->version;
         if ($baseVersion !== null && $baseVersion !== (int) $profile->version) {

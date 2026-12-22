@@ -162,4 +162,41 @@ class ClaudeCliProviderTest extends TestCase
         $this->assertStringContainsString('no ``` code fence', $sys);
         $this->assertContains('--tools', $seen['cmd']);
     }
+
+    public function test_run_as_prefix_wraps_argv_and_the_token_never_enters_php(): void
+    {
+        $seen = null;
+        $missing = sys_get_temp_dir().'/no-such-token-'.uniqid(); // unreadable on purpose: in wrapper mode PHP must not even look at it
+        $p = new ClaudeCliProvider(
+            ['binary' => '/usr/local/bin/folia-claude', 'token_file' => $missing, 'sapi' => 'fpm-fcgi', 'run_as_prefix' => ['sudo', '-n', '-u', 'folia-ai', '--']],
+            function ($cmd, $stdin, $env) use (&$seen) {
+                $seen = compact('cmd', 'env');
+
+                return [0, json_encode(['result' => '{"reply":"ok","ops":[]}'])];
+            }
+        );
+        $this->assertSame('ok', $p->chat($this->input())->reply);
+        $this->assertSame(['sudo', '-n', '-u', 'folia-ai', '--', '/usr/local/bin/folia-claude', '-p'], array_slice($seen['cmd'], 0, 7));
+        $this->assertArrayNotHasKey('CLAUDE_CODE_OAUTH_TOKEN', $seen['env']);
+    }
+
+    public function test_direct_token_is_refused_inside_a_web_request_without_prefix(): void
+    {
+        $called = false;
+        $p = new ClaudeCliProvider(['binary' => 'claude', 'token_file' => $this->tokenFile, 'sapi' => 'fpm-fcgi'], function () use (&$called) {
+            $called = true;
+
+            return [0, '{}'];
+        });
+        try {
+            $p->chat($this->input());
+            $this->fail('expected provider_unavailable');
+        } catch (AiProviderException $e) {
+            $this->assertSame('provider_unavailable', $e->errorCode);
+        }
+        $this->assertFalse($called, 'the CLI is never started and the token never read in a web SAPI');
+
+        $dev = new ClaudeCliProvider(['binary' => 'claude', 'token_file' => $this->tokenFile, 'sapi' => 'fpm-fcgi', 'allow_direct_token_in_web' => true], fn () => [0, json_encode(['result' => '{"reply":"ok"}'])]);
+        $this->assertSame('ok', $dev->chat($this->input())->reply);
+    }
 }
