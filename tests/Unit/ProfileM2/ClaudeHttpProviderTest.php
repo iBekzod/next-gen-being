@@ -45,6 +45,12 @@ class ClaudeHttpProviderTest extends TestCase
         return fn ($m) => $m === 'GET' ? [200, [], '{"ok":true}'] : $r;
     }
 
+    /** health 200, the real request answered with a correctly SIGNED status/body (as the Mac does for every authenticated request) */
+    private function signed(int $status, string $body = '{}'): callable
+    {
+        return fn ($m, $u, $h) => $m === 'GET' ? [200, [], '{"ok":true}'] : [$status, ['x-resp-sig' => hash_hmac('sha256', "resp\n".$h['X-Nonce']."\n".$body, self::SECRET)], $body];
+    }
+
     /** a correctly signed 200 */
     private function ok(string $result = '{"reply":"salom","suggestions":["a"],"ops":[]}'): callable
     {
@@ -140,20 +146,36 @@ class ClaudeHttpProviderTest extends TestCase
     {
         $cache = fn () => new Repository(new ArrayStore());
         $c = $cache();
-        $this->assertSame('ai_busy', $this->code(fn () => $this->provider($this->post([429, [], '{"error":"busy"}']), $c)->chat($this->input())));
+        $this->assertSame('ai_busy', $this->code(fn () => $this->provider($this->signed(429, '{"error":"busy"}'), $c)->chat($this->input())));
         $this->assertFalse($c->has('ai-http:open'), '429 never opens the breaker');
         foreach ([400, 401, 413] as $st) {
             $c = $cache();
-            $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider($this->post([$st, [], '{}']), $c)->chat($this->input())));
+            $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider($this->signed($st, '{}'), $c)->chat($this->input())));
             $this->assertFalse($c->has('ai-http:open'), "$st is a config problem, not an outage");
         }
-        $c = $cache();
-        $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider($this->post([502, [], '{}']), $c)->chat($this->input())));
+        $c = $cache(); // a Mac 502 (claude failed) once is not an outage; twice in a row is
+        $p = $this->provider($this->signed(502), $c);
+        $this->assertSame('provider_unavailable', $this->code(fn () => $p->chat($this->input())));
+        $this->assertFalse($c->has('ai-http:open'));
+        $this->assertSame('provider_unavailable', $this->code(fn () => $p->chat($this->input())));
         $this->assertTrue($c->has('ai-http:open'));
         $c = $cache();
-        $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider($this->post([503, [], '{"error":"quota"}']), $c)->chat($this->input())));
+        $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider($this->signed(503, '{"error":"quota"}'), $c)->chat($this->input())));
         $this->assertTrue($c->has('ai-http:open'), 'quota exhausted: long breaker');
-        $this->assertSame('ai_timeout', $this->code(fn () => $this->provider($this->post([504, [], '{}']), $cache())->chat($this->input())));
+        $this->assertSame('ai_timeout', $this->code(fn () => $this->provider($this->signed(504, '{}'), $cache())->chat($this->input())));
+    }
+
+    public function test_unsigned_error_statuses_are_an_impostor_and_open_the_breaker_but_unsigned_413_is_only_a_config_error(): void
+    {
+        foreach ([429, 502, 503, 504, 200] as $st) {
+            $c = new Repository(new ArrayStore());
+            $this->code(fn () => $this->provider($this->post([$st, [], '{"error":"quota"}']), $c)->chat($this->input()));
+            $this->assertTrue($c->has('ai-http:open'), "unsigned $st");
+            $this->assertFalse($c->has('ai-http:alive'), "unsigned $st");
+        }
+        $c = new Repository(new ArrayStore());
+        $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider($this->post([413, [], '{"error":"too_large"}']), $c)->chat($this->input())));
+        $this->assertFalse($c->has('ai-http:open'));
     }
 
     public function test_bad_model_output_is_ai_bad_output_and_breaker_stays_closed(): void

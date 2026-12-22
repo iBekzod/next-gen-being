@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\Log;
  *  - connect timeout 2 s; connect error / 5xx / 502 open a circuit breaker for `breaker_seconds` (30): calls fail at once with
  *    provider_unavailable. A 2 s GET /health runs before the real request whenever nothing succeeded in the last 20 s: it also catches a stale tunnel
  *    listener (Mac asleep, sshd still holding the port) that would accept the connection and then hang until the deadline.
- *  - timeouts open it only after `timeouts_to_open` (2) in a row (one slow answer must not switch AI off for everybody).
+ *  - timeouts and Mac 502s (claude failed) open it only after `timeouts_to_open` (2) in a row (one bad request must not switch AI off for everybody).
+ *  - every answer to an authenticated request is signed; an unsigned 200/429/502/503/504 is an impostor: breaker opens, nothing is believed.
  *  - 429 (Mac busy / rate cap) = ai_busy, breaker stays closed. 503 quota (Claude limit hit) opens it for `quota_breaker_seconds`.
  *  - 400/401/413 = misconfiguration: provider_unavailable + a log line (no payload), breaker stays closed.
  */
@@ -69,6 +70,10 @@ class ClaudeHttpProvider implements ProfileAiProvider
             $cache->put(self::K_ALIVE, 1, (int) ($this->cfg['alive_seconds'] ?? 20));
         }
 
+        $remaining = (float) now()->diffInSeconds($deadline, false); // the health pre-check may have used up to 2 s
+        if ($remaining <= 1) {
+            throw AiProviderException::timeout();
+        }
         $margin = (float) ($this->cfg['timeout_margin'] ?? 2);
         $timeoutS = max(1, (int) floor($remaining - $margin));
         $body = json_encode(['model' => $model, 'system' => $system, 'prompt' => $prompt, 'timeout_s' => $timeoutS, 'lane' => $lane], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -80,19 +85,22 @@ class ClaudeHttpProvider implements ProfileAiProvider
             [$status, $rh, $rb] = $this->send('POST', $url.'/v1/run', $headers, $body, (float) ($this->cfg['connect_timeout'] ?? 2), $remaining);
         } catch (HttpTransportException $e) {
             if ($e->timeout) {
-                $this->countTimeout();
+                $this->countFailure();
                 throw AiProviderException::timeout();
             }
             $this->open($this->breakerSeconds());
             throw AiProviderException::unavailable();
         }
 
+        // Every answer to an authenticated request is signed by the Mac. A statement that is not (an impostor on the port, e.g. while the
+        // tunnel is down) is never believed, and the breaker opens so the prompt stops going to it.
+        $signed = hash_equals(hash_hmac('sha256', "resp\n".$nonce."\n".$rb, $secret), (string) ($rh['x-resp-sig'] ?? ''));
+        if (! $signed && ($status === 200 || in_array($status, [429, 502, 503, 504], true))) {
+            $this->warn('profile.ai.http: unsigned/invalid response', ['status' => $status]);
+            $this->open($this->breakerSeconds());
+            throw AiProviderException::unavailable();
+        }
         if ($status === 200) {
-            $exp = hash_hmac('sha256', "resp\n".$nonce."\n".$rb, $secret);
-            if (! hash_equals($exp, (string) ($rh['x-resp-sig'] ?? ''))) {
-                $this->warn('profile.ai.http: response signature mismatch');
-                throw AiProviderException::unavailable();
-            }
             $cache->forget(self::K_TIMEOUTS);
             $cache->put(self::K_ALIVE, 1, (int) ($this->cfg['alive_seconds'] ?? 20));
 
@@ -102,11 +110,15 @@ class ClaudeHttpProvider implements ProfileAiProvider
             throw AiProviderException::busy();
         }
         if ($status === 504) {
-            $this->countTimeout();
+            $this->countFailure();
             throw AiProviderException::timeout();
         }
         if ($status === 503 && str_contains($rb, 'quota')) {
             $this->open((int) ($this->cfg['quota_breaker_seconds'] ?? 300));
+            throw AiProviderException::unavailable();
+        }
+        if ($status === 502) { // claude failed once (bad request/exit): not an outage, only repeated failures open the breaker
+            $this->countFailure();
             throw AiProviderException::unavailable();
         }
         if ($status >= 500) {
@@ -149,7 +161,7 @@ class ClaudeHttpProvider implements ProfileAiProvider
         $this->cache()->forget(self::K_TIMEOUTS);
     }
 
-    private function countTimeout(): void
+    private function countFailure(): void
     {
         $c = $this->cache();
         $n = (int) $c->get(self::K_TIMEOUTS, 0) + 1;
