@@ -19,6 +19,13 @@ class AppConfigService
             }
             // Phone OTP is only really on when the server flag AND an SMS provider say so.
             $out['flags']['phone_otp'] = (bool) config('profile.auth.phone_otp.enabled');
+            // Social logins are advertised only when their client IDs are configured (an admin row can still switch them OFF).
+            // The static default is false, so a server without IDs never shows a login button that would answer provider_not_configured.
+            $stored = is_array($rows['flags'] ?? null) ? $rows['flags'] : [];
+            foreach (['apple_login' => 'apple', 'google_login' => 'google'] as $flag => $provider) {
+                $configured = ! empty(config("profile.auth.$provider.client_ids"));
+                $out['flags'][$flag] = $configured && (bool) ($stored[$flag] ?? true);
+            }
 
             return $out;
         });

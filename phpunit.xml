@@ -23,6 +23,7 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CONTENT_REQUIRE_REVIEW" value="false"/>
         <env name="CACHE_STORE" value="array"/>
+        <env name="PROFILE_DOMAIN" value="profile.nextgenbeing.com"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

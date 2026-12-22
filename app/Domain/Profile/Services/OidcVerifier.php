@@ -23,6 +23,7 @@ class OidcVerifier
     public function google(string $idToken, ?string $nonce): VerifiedIdentity
     {
         $cfg = config('profile.auth.google');
+        $this->assertConfigured($cfg['client_ids']);
         $claims = $this->decode($idToken, $cfg['jwks_url']);
 
         $this->assertClaims($claims, $cfg['issuers'], $cfg['client_ids'], 'google');
@@ -44,6 +45,7 @@ class OidcVerifier
     public function apple(string $idToken, ?string $nonce, ?string $authorizationCode = null): VerifiedIdentity
     {
         $cfg = config('profile.auth.apple');
+        $this->assertConfigured($cfg['client_ids']);
         $claims = $this->decode($idToken, $cfg['jwks_url']);
 
         $this->assertClaims($claims, [$cfg['issuer']], $cfg['client_ids'], 'apple');
@@ -60,6 +62,14 @@ class OidcVerifier
         );
     }
 
+    /** Fail closed BEFORE any JWKS download: an unconfigured provider answers 503 provider_not_configured, never 500. */
+    private function assertConfigured(array $audiences): void
+    {
+        if (empty($audiences)) {
+            throw ProfileApiException::make('provider_not_configured', 'Bu kirish usuli hozircha sozlanmagan.', 503);
+        }
+    }
+
     private function assertNonce(?string $claimNonce, ?string $rawNonce): void
     {
         $raw = $this->nonces->consume($rawNonce);
@@ -71,10 +81,7 @@ class OidcVerifier
 
     private function assertClaims(object $claims, array $issuers, array $audiences, string $provider): void
     {
-        if (empty($audiences)) {
-            // Fail closed: an unconfigured provider must not accept any token.
-            throw ProfileApiException::make('provider_not_configured', 'Bu kirish usuli hozircha sozlanmagan.', 503);
-        }
+        $this->assertConfigured($audiences);
         $aud = (array) ($claims->aud ?? []);
         if (! in_array($claims->iss ?? null, $issuers, true) || ! array_intersect($aud, $audiences) || empty($claims->sub)) {
             throw $this->invalid();
