@@ -131,7 +131,7 @@ Mac side (repo `jarvis`, `tools/folia-ai-svc.js`, launchd `uz.jarvis.folia-ai` +
 Secret rotation: set `FOLIA_AI_SECRET_PREV` on the Mac to the old value, change the server `.env`, restart both, then drop PREV.
 
 Tunnel user on the server: `folia-tunnel` (nologin, locked password). Its only key line (authorized_keys):
-`restrict,port-forwarding,permitopen="127.0.0.1:9,permitlisten="127.0.0.1:9777",command="/bin/false"` (checked: no shell, `-R` to another port and `-L` refused).
+`restrict,port-forwarding,permitopen="127.0.0.1:9",permitlisten="127.0.0.1:9777",command="/bin/false"` (checked: no shell, `-R` to another port and `-L` refused).
 A sleeping Mac leaves a stale listener until sshd's ClientAlive (30 s x 3) drops it; the provider's 2 s `/health` pre-check (when nothing succeeded
 in the last 20 s) turns that into a fast 503/fallback instead of a hung request.
 
