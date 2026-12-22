@@ -20,8 +20,8 @@ use App\Http\Controllers\WriteEarnController;
 use App\Http\Controllers\AiToolController;
 use Illuminate\Support\Facades\Auth;
 
-// profile.nextgenbeing.com/ -> Profile Builder landing; owner resume lives at /bekzod (reserved slug). Must precede the generic '/'.
-Route::domain('profile.nextgenbeing.com')->group(function () {
+// portfolio.nextgenbeing.com/ -> Folia (Profile Builder) landing; profile.nextgenbeing.com 301s here in nginx; owner resume lives at /bekzod (reserved slug). Must precede the generic '/'.
+Route::domain('portfolio.nextgenbeing.com')->group(function () {
     Route::view('/', 'pages.profile-landing')->name('profile.landing');
 });
 

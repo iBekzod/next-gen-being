@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {{-- Standalone page: own head, no site layout, no Alpine/Livewire/cookie/help widgets, no external CDN. --}}
 @php
-    $url = 'https://profile.nextgenbeing.com/';
-    $title = 'Profile Builder - CV’ingni yukla, AI sayting yig‘adi';
-    $desc = 'CV’ni yukla, AI uni jonli profil sahifasiga yig‘adi, o‘zing manzil tanlaysan: profile.nextgenbeing.com/sizning-ism. Ilova tez orada.';
+    $url = 'https://portfolio.nextgenbeing.com/';
+    $title = 'Folia - CV’ingni yukla, AI sayting yig‘adi';
+    $desc = 'CV’ni yukla, AI uni jonli profil sahifasiga yig‘adi, o‘zing manzil tanlaysan: portfolio.nextgenbeing.com/sizning-ism. Ilova tez orada.';
     $og = $url . 'profile-landing/og.jpg';
     $a = fn ($f) => asset('profile-landing/' . $f);
     $ld = [
         '@context' => 'https://schema.org',
         '@type' => 'WebSite',
-        'name' => 'Profile Builder',
+        'name' => 'Folia',
         'url' => $url,
         'inLanguage' => 'uz',
         'description' => $desc,
@@ -25,7 +25,7 @@
     <meta name="theme-color" content="#0c0d0f">
     <link rel="canonical" href="{{ $url }}">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Profile Builder">
+    <meta property="og:site_name" content="Folia">
     <meta property="og:title" content="{{ $title }}">
     <meta property="og:description" content="{{ $desc }}">
     <meta property="og:url" content="{{ $url }}">
@@ -37,7 +37,8 @@
     <meta name="twitter:title" content="{{ $title }}">
     <meta name="twitter:description" content="{{ $desc }}">
     <meta name="twitter:image" content="{{ $og }}">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c0d0f'/%3E%3Ctext x='9' y='24' font-family='Arial Black,Arial' font-weight='900' font-size='22' fill='%23ece8df'%3EP%3C/text%3E%3Ccircle cx='24' cy='23' r='3' fill='%23ff5a1f'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="{{ $a('favicon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ $a('apple-touch-icon.png') }}">
     <link rel="preload" href="{{ $a('Unbounded-800-clean.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ $a('Onest-500.woff2') }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" as="image" href="{{ $a('poster.webp') }}">
@@ -112,7 +113,7 @@
 <body>
 <div class="pg" id="top">
     <header class="top">
-        <a class="logo d" href="{{ $url }}" aria-label="Profile Builder">P<span class="sig">.</span></a>
+        <a class="logo d" href="{{ $url }}" aria-label="Folia"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 100" height="34" width="106" aria-hidden="true" focusable="false"><g transform="translate(0 0)"><path fill="#f4f3ee" d="M24 14 H60 L76 30 H40 V46 H64 V62 H40 V86 H24 Z"/><path fill="#ff6a2b" d="M60 14 L76 30 H60 Z"/></g><g transform="translate(126 6.600000000000001) scale(0.62)"><g fill="none" stroke="#f4f3ee" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M16 100 V32 A22 22 0 0 1 38 10"/><path transform="translate(0 0)" d="M0 40 H36"/><path transform="translate(69 0)" d="M0 70 A30 30 0 1 1 60 70 A30 30 0 1 1 0 70"/><path transform="translate(162 0)" d="M0 10 V100"/><path transform="translate(195 0)" d="M0 40 V100"/><path transform="translate(228 0)" d="M0 70 A30 30 0 1 1 60 70 A30 30 0 1 1 0 70"/><path transform="translate(228 0)" d="M60 40 V100"/></g><circle cx="195" cy="12" r="6.82" fill="#ff6a2b" stroke="none"/></g></svg></a>
         <span class="soon m"><i aria-hidden="true"></i>Tez orada: veb, Android va iOS</span>
     </header>
 
@@ -129,7 +130,7 @@
         </ol>
 
         <div class="addrw">
-            <p class="addr m" aria-label="Namuna manzil: profile.nextgenbeing.com/sizning-ism">profile.nextgenbeing.com/<b>sizning-ism</b><em aria-hidden="true"></em></p>
+            <p class="addr m" aria-label="Namuna manzil: portfolio.nextgenbeing.com/sizning-ism">portfolio.nextgenbeing.com/<b>sizning-ism</b><em aria-hidden="true"></em></p>
             <p class="addr-l m">Manzil namunasi. Ilova chiqqach o‘zing tanlaysan.</p>
         </div>
     </main>
@@ -141,7 +142,7 @@
                 <div class="ghost g1"><img src="{{ $a('frame-01-hook.webp') }}" alt="" width="540" height="960" loading="lazy"></div>
                 <div class="ghost g2"><img src="{{ $a('frame-04-havola.webp') }}" alt="" width="540" height="960" loading="lazy"></div>
                 <div class="main">
-                    <video id="v" muted loop playsinline autoplay preload="metadata" poster="{{ $a('poster.webp') }}" aria-label="Profile Builder: CV’dan jonli profil sahifasigacha, 18 soniya">
+                    <video id="v" muted loop playsinline autoplay preload="metadata" poster="{{ $a('poster.webp') }}" aria-label="Folia: CV’dan jonli profil sahifasigacha, 18 soniya">
                         <source src="{{ $a('promo.mp4') }}" type="video/mp4">
                     </video>
                     <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Ovozni yoqish">
@@ -156,7 +157,7 @@
     </section>
 
     <footer class="foot m">
-        <span>© Profile Builder, NextGenBeing</span>
+        <span>© Folia, NextGenBeing</span>
         <a href="{{ url('/bekzod') }}">Men kimman: /bekzod</a>
     </footer>
 </div>
