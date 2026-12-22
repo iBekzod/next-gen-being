@@ -111,3 +111,29 @@ Staging check: `curl -H 'CF-Connecting-IP: 1.2.3.4' https://<origin-direct>/api/
 - Real CVs stay off (`PROFILE_AI_REAL_CV=false`) until the lawyer's answer.
 - CI: PR run must show green; locally 26 tests outside the profile module fail on a bare checkout because `public/build/manifest.json`
   (Vite) is missing, identically on the branch base. Profile suites need Postgres and `php -d memory_limit=2G`.
+
+## AI on the Mac, fallback on the server (2026-12-22)
+
+`PROFILE_AI_DRIVER=http,cli` = try the Mac AI service first (reverse SSH tunnel), fall back to the on-server `cli` (folia-claude) only when the Mac is
+unreachable. `http` alone = Mac only (tunnel down = fast 503 `provider_unavailable`, the site keeps working). Unknown driver names throw at boot.
+
+| Env | Value |
+|---|---|
+| `PROFILE_AI_HTTP_URL` | `http://127.0.0.1:9777` (the tunnel's server end, loopback only) |
+| `PROFILE_AI_HTTP_SECRET` | same value as `FOLIA_AI_SECRET` in the Mac's `~/.config/folia-ai/env` (HMAC key, never sent raw) |
+| `PROFILE_AI_FALLBACK_PARALLEL` | `1` (own semaphore, separate from `PROFILE_AI_MAX_PARALLEL`) |
+| `PROFILE_AI_FALLBACK_MIN_MEM_MB` | `300`: below this MemAvailable the fallback is skipped and the chat answers `ai_busy` at once |
+| `PROFILE_AI_FALLBACK_MAX_SWAP_PCT` | `100` = swap not checked (a box whose swap is already full would refuse forever); lower it deliberately |
+| `PROFILE_AI_FALLBACK_CV` | `false`: CV analysis (up to 240 s) never falls back to the server |
+
+Mac side (repo `jarvis`, `tools/folia-ai-svc.js`, launchd `uz.jarvis.folia-ai` + `uz.jarvis.folia-tunnel`): claude runs with tools off and an empty cwd;
+2 parallel (1 of them at most for CV), 20/min, 400/day, bodies <= 1 MB, models allow-listed, request AND response HMAC-signed, +-30 s clock, nonce replay cache.
+Secret rotation: set `FOLIA_AI_SECRET_PREV` on the Mac to the old value, change the server `.env`, restart both, then drop PREV.
+
+Tunnel user on the server: `folia-tunnel` (nologin, locked password). Its only key line (authorized_keys):
+`restrict,port-forwarding,permitopen="127.0.0.1:9,permitlisten="127.0.0.1:9777",command="/bin/false"` (checked: no shell, `-R` to another port and `-L` refused).
+A sleeping Mac leaves a stale listener until sshd's ClientAlive (30 s x 3) drops it; the provider's 2 s `/health` pre-check (when nothing succeeded
+in the last 20 s) turns that into a fast 503/fallback instead of a hung request.
+
+Memory cap of the fallback child = the cgroup of the php-fpm unit: stage has `MemoryMax=450M` in `php8.4-fpm-folia-stage.service`. PROD STILL NEEDS the same
+`MemoryMax` (and ideally `MemorySwapMax=0`) on its fpm unit before `cli` may run there (owner "ha").
