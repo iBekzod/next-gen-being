@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Log;
  *
  * Failure policy (the site must stay fast when the tunnel/Mac is gone):
  *  - connect timeout 2 s; connect error / 5xx / 502 open a circuit breaker for `breaker_seconds` (30): calls fail at once with
- *    provider_unavailable. After it expires the first call does a 2 s GET /health before the real request.
+ *    provider_unavailable. A 2 s GET /health runs before the real request whenever nothing succeeded in the last 20 s: it also catches a stale tunnel
+ *    listener (Mac asleep, sshd still holding the port) that would accept the connection and then hang until the deadline.
  *  - timeouts open it only after `timeouts_to_open` (2) in a row (one slow answer must not switch AI off for everybody).
  *  - 429 (Mac busy / rate cap) = ai_busy, breaker stays closed. 503 quota (Claude limit hit) opens it for `quota_breaker_seconds`.
  *  - 400/401/413 = misconfiguration: provider_unavailable + a log line (no payload), breaker stays closed.
@@ -24,7 +25,7 @@ use Illuminate\Support\Facades\Log;
 class ClaudeHttpProvider implements ProfileAiProvider
 {
     private const K_OPEN = 'ai-http:open';
-    private const K_PROBE = 'ai-http:probe';
+    private const K_ALIVE = 'ai-http:alive';
     private const K_TIMEOUTS = 'ai-http:timeouts';
 
     /**
@@ -60,12 +61,12 @@ class ClaudeHttpProvider implements ProfileAiProvider
         if ($cache->has(self::K_OPEN)) {
             throw AiProviderException::unavailable(); // breaker open: no network at all
         }
-        if ($cache->has(self::K_PROBE)) { // breaker just expired: is the tunnel back?
+        if (! $cache->has(self::K_ALIVE)) { // nothing proven in the last 20 s (breaker just expired, or a stale tunnel listener after the Mac slept)
             if (! $this->healthy($url)) {
                 $this->open($this->breakerSeconds());
                 throw AiProviderException::unavailable();
             }
-            $cache->forget(self::K_PROBE);
+            $cache->put(self::K_ALIVE, 1, (int) ($this->cfg['alive_seconds'] ?? 20));
         }
 
         $margin = (float) ($this->cfg['timeout_margin'] ?? 2);
@@ -93,6 +94,7 @@ class ClaudeHttpProvider implements ProfileAiProvider
                 throw AiProviderException::unavailable();
             }
             $cache->forget(self::K_TIMEOUTS);
+            $cache->put(self::K_ALIVE, 1, (int) ($this->cfg['alive_seconds'] ?? 20));
 
             return EnvelopeParser::parse($rb, $model);
         }
@@ -143,7 +145,7 @@ class ClaudeHttpProvider implements ProfileAiProvider
     private function open(int $seconds): void
     {
         $this->cache()->put(self::K_OPEN, 1, max(1, $seconds));
-        $this->cache()->put(self::K_PROBE, 1, 600);
+        $this->cache()->forget(self::K_ALIVE);
         $this->cache()->forget(self::K_TIMEOUTS);
     }
 

@@ -39,6 +39,12 @@ class ClaudeHttpProviderTest extends TestCase
         return new ClaudeHttpProvider($cfg + ['url' => 'http://127.0.0.1:9777', 'secret' => self::SECRET], $transport, $cache ?? new Repository(new ArrayStore()));
     }
 
+    /** health probe answers 200, the real request gets $r */
+    private function post($r): callable
+    {
+        return fn ($m) => $m === 'GET' ? [200, [], '{"ok":true}'] : $r;
+    }
+
     /** a correctly signed 200 */
     private function ok(string $result = '{"reply":"salom","suggestions":["a"],"ops":[]}'): callable
     {
@@ -70,6 +76,8 @@ class ClaudeHttpProviderTest extends TestCase
         $this->assertSame('salom', $out->reply);
         $this->assertSame([7, 2, 1], [$out->tokensIn, $out->tokensOut, $out->cacheRead]);
         $c = $this->calls[0];
+        $this->assertSame(['GET', 'POST'], array_column($this->calls, 'm'), 'health pre-check, then the real request');
+        $c = $this->calls[1];
         $this->assertSame('http://127.0.0.1:9777/v1/run', $c['url']);
         $this->assertSame(hash_hmac('sha256', $c['h']['X-Ts']."\n".$c['h']['X-Nonce']."\n".$c['body'], self::SECRET), $c['h']['X-Sig']);
         $this->assertStringNotContainsString(self::SECRET, $c['body'].json_encode($c['h']));
@@ -86,7 +94,7 @@ class ClaudeHttpProviderTest extends TestCase
     {
         $body = json_encode(['result' => '{"reply":"pwned","ops":[{"op":"set","section":"name","value":"X"}]}']);
         foreach ([[200, [], $body], [200, ['x-resp-sig' => str_repeat('a', 64)], $body]] as $resp) {
-            $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider($resp)->chat($this->input())));
+            $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider($this->post($resp))->chat($this->input())));
         }
     }
 
@@ -95,7 +103,7 @@ class ClaudeHttpProviderTest extends TestCase
         $cache = new Repository(new ArrayStore());
         $p = $this->provider(new HttpTransportException(false), $cache);
         $this->assertSame('provider_unavailable', $this->code(fn () => $p->chat($this->input())));
-        $this->assertCount(1, $this->calls);
+        $this->assertCount(1, $this->calls, 'the health pre-check failed: the real request was never sent');
         $t0 = microtime(true);
         $this->assertSame('provider_unavailable', $this->code(fn () => $p->chat($this->input())));
         $this->assertCount(1, $this->calls, 'breaker open: no second connection attempt');
@@ -107,7 +115,7 @@ class ClaudeHttpProviderTest extends TestCase
         $cache = new Repository(new ArrayStore());
         $p = $this->provider(new HttpTransportException(false), $cache);
         $this->code(fn () => $p->chat($this->input()));
-        $cache->forget('ai-http:open'); // breaker TTL elapsed, probe marker remains
+        $cache->forget('ai-http:open'); // breaker TTL elapsed
         $p2 = $this->provider(fn ($m) => $m === 'GET' ? new HttpTransportException(false) : $this->ok()(...func_get_args()), $cache);
         $this->assertSame('provider_unavailable', $this->code(fn () => $p2->chat($this->input())));
         $this->assertSame(['GET'], array_column($this->calls, 'm'), 'only the cheap probe, the real request is not sent');
@@ -115,13 +123,13 @@ class ClaudeHttpProviderTest extends TestCase
         $p3 = $this->provider($this->ok(), $cache);
         $this->assertSame('salom', $p3->chat($this->input())->reply);
         $this->assertSame(['GET', 'POST'], array_column($this->calls, 'm'));
-        $this->assertFalse($cache->has('ai-http:probe'));
+        $this->assertTrue($cache->has('ai-http:alive'));
     }
 
     public function test_one_timeout_does_not_open_breaker_two_in_a_row_do(): void
     {
         $cache = new Repository(new ArrayStore());
-        $p = $this->provider(new HttpTransportException(true), $cache);
+        $p = $this->provider($this->post(new HttpTransportException(true)), $cache);
         $this->assertSame('ai_timeout', $this->code(fn () => $p->chat($this->input())));
         $this->assertFalse($cache->has('ai-http:open'));
         $this->assertSame('ai_timeout', $this->code(fn () => $p->chat($this->input())));
@@ -132,20 +140,20 @@ class ClaudeHttpProviderTest extends TestCase
     {
         $cache = fn () => new Repository(new ArrayStore());
         $c = $cache();
-        $this->assertSame('ai_busy', $this->code(fn () => $this->provider([429, [], '{"error":"busy"}'], $c)->chat($this->input())));
+        $this->assertSame('ai_busy', $this->code(fn () => $this->provider($this->post([429, [], '{"error":"busy"}']), $c)->chat($this->input())));
         $this->assertFalse($c->has('ai-http:open'), '429 never opens the breaker');
         foreach ([400, 401, 413] as $st) {
             $c = $cache();
-            $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider([$st, [], '{}'], $c)->chat($this->input())));
+            $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider($this->post([$st, [], '{}']), $c)->chat($this->input())));
             $this->assertFalse($c->has('ai-http:open'), "$st is a config problem, not an outage");
         }
         $c = $cache();
-        $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider([502, [], '{}'], $c)->chat($this->input())));
+        $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider($this->post([502, [], '{}']), $c)->chat($this->input())));
         $this->assertTrue($c->has('ai-http:open'));
         $c = $cache();
-        $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider([503, [], '{"error":"quota"}'], $c)->chat($this->input())));
+        $this->assertSame('provider_unavailable', $this->code(fn () => $this->provider($this->post([503, [], '{"error":"quota"}']), $c)->chat($this->input())));
         $this->assertTrue($c->has('ai-http:open'), 'quota exhausted: long breaker');
-        $this->assertSame('ai_timeout', $this->code(fn () => $this->provider([504, [], '{}'], $cache())->chat($this->input())));
+        $this->assertSame('ai_timeout', $this->code(fn () => $this->provider($this->post([504, [], '{}']), $cache())->chat($this->input())));
     }
 
     public function test_bad_model_output_is_ai_bad_output_and_breaker_stays_closed(): void
