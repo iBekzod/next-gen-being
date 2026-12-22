@@ -9,15 +9,15 @@ class ProfileLandingTest extends TestCase
 {
     public function test_profile_host_root_is_the_landing_page(): void
     {
-        $r = $this->get('https://portfolio.nextgenbeing.com/');
+        $r = $this->withHeaders(['Accept-Language' => ''])->get('https://portfolio.nextgenbeing.com/');
         $r->assertOk();
-        $r->assertSee('rel="canonical" href="https://portfolio.nextgenbeing.com/"', false);
+        $r->assertSee('rel="canonical" href="https://portfolio.nextgenbeing.com/?lang=uz"', false);
         $r->assertSee('portfolio.nextgenbeing.com/', false);
         $r->assertSee('href="'.url('/bekzod').'"', false);
         $r->assertDontSee('Senior Backend Engineer');
         $r->assertDontSee('cdn.', false);
         $r->assertDontSee('googleapis', false);
-        $r->assertSee('Tez orada: veb, Android va iOS');
+        $r->assertDontSee('Tez orada');
     }
 
     public function test_owner_resume_moved_to_bekzod_with_matching_canonical(): void

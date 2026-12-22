@@ -1,21 +1,26 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="{{ $loc }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {{-- Standalone page: own head, no site layout, no Alpine/Livewire/cookie/help widgets, no external CDN. --}}
 @php
-    $url = 'https://portfolio.nextgenbeing.com/';
-    $title = 'Folia - CV’ingni yukla, AI sayting yig‘adi';
-    $desc = 'CV’ni yukla, AI uni jonli profil sahifasiga yig‘adi, o‘zing manzil tanlaysan: portfolio.nextgenbeing.com/sizning-ism. Ilova tez orada.';
-    $og = $url . 'profile-landing/og.jpg';
+    // $loc (uz|ru|en), $appLive, $appPath come from ProfileLandingController.
+    $t = fn (string $k) => __('folia.'.$k, [], $loc);
+    $base = 'https://portfolio.nextgenbeing.com/';
+    $url = $base . '?lang=' . $loc;
+    $title = $t('title');
+    $desc = $t('description');
+    $og = $base . 'profile-landing/og.jpg';
     $a = fn ($f) => asset('profile-landing/' . $f);
+    $appHref = rtrim(url($appPath), '/') . '/?lang=' . $loc;
+    $langs = ['uz' => 'UZ', 'ru' => 'RU', 'en' => 'EN'];
     $ld = [
         '@context' => 'https://schema.org',
         '@type' => 'WebSite',
         'name' => 'Folia',
-        'url' => $url,
-        'inLanguage' => 'uz',
+        'url' => $base,
+        'inLanguage' => $loc,
         'description' => $desc,
     ];
 @endphp
@@ -24,6 +29,10 @@
     <meta name="robots" content="index, follow, max-image-preview:large">
     <meta name="theme-color" content="#0c0d0f">
     <link rel="canonical" href="{{ $url }}">
+    @foreach ($langs as $code => $label)
+    <link rel="alternate" hreflang="{{ $code }}" href="{{ $base }}?lang={{ $code }}">
+    @endforeach
+    <link rel="alternate" hreflang="x-default" href="{{ $base }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Folia">
     <meta property="og:title" content="{{ $title }}">
@@ -32,7 +41,10 @@
     <meta property="og:image" content="{{ $og }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:locale" content="uz_UZ">
+    <meta property="og:locale" content="{{ $t('og_locale') }}">
+    @foreach ($langs as $code => $label)
+    @if ($code !== $loc)<meta property="og:locale:alternate" content="{{ __('folia.og_locale', [], $code) }}">@endif
+    @endforeach
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $title }}">
     <meta name="twitter:description" content="{{ $desc }}">
@@ -61,10 +73,21 @@
         .pg{overflow-x:clip;position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 20px 28px;display:grid;gap:36px}
         .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:.78rem}
         .logo{font-size:1.15rem;text-decoration:none}
-        .soon{display:inline-flex;align-items:center;gap:.55rem;border:1px solid var(--line);border-radius:99px;padding:.4rem .85rem;color:var(--paper);background:rgba(21,23,26,.7);letter-spacing:.08em;text-transform:uppercase}
-        .soon i{width:.5rem;height:.5rem;border-radius:50%;background:var(--sig);box-shadow:0 0 0 0 rgba(255,90,31,.7);animation:pulse 2s infinite}
-        @keyframes pulse{70%{box-shadow:0 0 0 .6rem rgba(255,90,31,0)}100%{box-shadow:0 0 0 0 rgba(255,90,31,0)}}
+        .lg{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:99px;background:rgba(21,23,26,.7)}
+        .lg a{display:grid;place-items:center;min-width:2.6rem;height:2.2rem;border-radius:99px;text-decoration:none;letter-spacing:.08em;color:var(--mute);transition:color .16s ease-out,background-color .16s ease-out,transform .16s ease-out}
+        .lg a[aria-current=true]{background:var(--paper);color:var(--ink)}
+        .lg a:active{transform:scale(.96)}
+        .lg a:focus-visible,.cta:focus-visible{outline:2px solid var(--paper);outline-offset:3px}
+        @media(hover:hover){.lg a:not([aria-current=true]):hover{color:var(--paper)}}
+        .cta{display:inline-flex;align-items:center;gap:.7rem;min-height:3.4rem;padding:0 1.6rem;border-radius:99px;background:var(--sig);color:var(--ink);text-decoration:none;font-size:1rem;letter-spacing:.01em;transition:transform .16s ease-out,box-shadow .16s ease-out;box-shadow:0 12px 30px rgba(255,90,31,.28)}
+        .cta svg{width:1.1rem;height:1.1rem;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s ease-out}
+        .cta:active{transform:scale(.97)}
+        @media(hover:hover){.cta:hover{box-shadow:0 14px 38px rgba(255,90,31,.42)}.cta:hover svg{transform:translateX(3px)}}
+        .ctab{display:grid;gap:.65rem;justify-items:start;margin-top:1.5rem}
+        .cta-n{margin:0;font-size:.74rem;color:var(--mute);letter-spacing:.02em}
+        .vnote{margin:.9rem 0 0;text-align:center;font-size:.7rem;color:var(--mute)}
         h1{margin:0;font-size:clamp(2.35rem,11.4vw,4.1rem)}
+        h1 .nw{white-space:nowrap}
         h1 .q{display:inline-block;color:var(--sig);transform:rotate(8deg)}
         .lead{margin:1rem 0 0;max-width:34ch;color:#c9c5bb;font-size:1.05rem}
         /* layered stage */
@@ -114,61 +137,77 @@
 <div class="pg" id="top">
     <header class="top">
         <a class="logo d" href="{{ $url }}" aria-label="Folia"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 100" height="34" width="106" aria-hidden="true" focusable="false"><g transform="translate(0 0)"><path fill="#f4f3ee" d="M24 14 H60 L76 30 H40 V46 H64 V62 H40 V86 H24 Z"/><path fill="#ff6a2b" d="M60 14 L76 30 H60 Z"/></g><g transform="translate(126 6.600000000000001) scale(0.62)"><g fill="none" stroke="#f4f3ee" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(0 0)" d="M16 100 V32 A22 22 0 0 1 38 10"/><path transform="translate(0 0)" d="M0 40 H36"/><path transform="translate(69 0)" d="M0 70 A30 30 0 1 1 60 70 A30 30 0 1 1 0 70"/><path transform="translate(162 0)" d="M0 10 V100"/><path transform="translate(195 0)" d="M0 40 V100"/><path transform="translate(228 0)" d="M0 70 A30 30 0 1 1 60 70 A30 30 0 1 1 0 70"/><path transform="translate(228 0)" d="M60 40 V100"/></g><circle cx="195" cy="12" r="6.82" fill="#ff6a2b" stroke="none"/></g></svg></a>
-        <span class="soon m"><i aria-hidden="true"></i>Tez orada: veb, Android va iOS</span>
+        <nav class="lg m" aria-label="{{ $t('lang_aria') }}">
+            @foreach ($langs as $code => $label)
+            <a href="?lang={{ $code }}" lang="{{ $code }}" hreflang="{{ $code }}" @if ($code === $loc) aria-current="true" @endif>{{ $label }}</a>
+            @endforeach
+        </nav>
     </header>
 
     <main class="copy">
         <div class="h">
-            <h1 class="d">CV’ing hali PDF’dami<span class="q">?</span></h1>
-            <p class="lead">CV’ni yukla. AI uni jonli profil sahifasiga yig‘adi. Havolani o‘zing tanlaysan.</p>
+            @php $h1 = $t('h1'); $cut = strrpos($h1, ' '); @endphp
+            <h1 class="d">{{ substr($h1, 0, $cut) }} <span class="nw">{{ substr($h1, $cut + 1) }}<span class="q">?</span></span></h1>
+            <p class="lead">{{ $t('lead') }}</p>
+            @if ($appLive)
+            <div class="ctab">
+                <a class="cta d" href="{{ $appHref }}" data-cta="hero">{{ $t('cta') }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                <p class="cta-n m">{{ $t('cta_note') }}</p>
+            </div>
+            @endif
         </div>
 
         <ol class="rail">
-            <li><span class="n m" aria-hidden="true">1</span><h2 class="d">CV’ni yukla.</h2><p>PDF, rasm yoki oddiy matn. Ism, lavozim va tajriba maydonlarga ajraladi.</p></li>
-            <li><span class="n m" aria-hidden="true">2</span><h2 class="d">AI yig‘adi.</h2><p>Natijani chatda to‘g‘rilaysan: nimani qoldirish, nimani o‘zgartirish o‘zingda.</p></li>
-            <li><span class="n m" aria-hidden="true">3</span><h2 class="d">Manzil tanla.</h2><p>Sahifang manzili ism bilan. Tayyor bo‘lgach havola, QR va PDF chiqadi.</p></li>
+            <li><span class="n m" aria-hidden="true">1</span><h2 class="d">{{ $t('step1_h') }}</h2><p>{{ $t('step1_p') }}</p></li>
+            <li><span class="n m" aria-hidden="true">2</span><h2 class="d">{{ $t('step2_h') }}</h2><p>{{ $t('step2_p') }}</p></li>
+            <li><span class="n m" aria-hidden="true">3</span><h2 class="d">{{ $t('step3_h') }}</h2><p>{{ $t('step3_p') }}</p></li>
         </ol>
 
         <div class="addrw">
-            <p class="addr m" aria-label="Namuna manzil: portfolio.nextgenbeing.com/sizning-ism">portfolio.nextgenbeing.com/<b>sizning-ism</b><em aria-hidden="true"></em></p>
-            <p class="addr-l m">Manzil namunasi. Ilova chiqqach o‘zing tanlaysan.</p>
+            <p class="addr m" aria-label="{{ $t('addr_aria') }}">portfolio.nextgenbeing.com/<b>{{ $t('slug') }}</b><em aria-hidden="true"></em></p>
+            <p class="addr-l m">{{ $t('addr_note') }}</p>
+            @if ($appLive)
+            <div class="ctab"><a class="cta d" href="{{ $appHref }}" data-cta="foot">{{ $t('cta') }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+            @endif
         </div>
     </main>
 
-    <section class="stagewrap" aria-label="Qisqa video">
+    <section class="stagewrap" aria-label="{{ $t('video_section') }}">
         <div class="stage" id="stage">
             <div class="rig" id="rig">
                 <div class="ghost g3"><img src="{{ $a('frame-03-slug.webp') }}" alt="" width="540" height="960" loading="lazy"></div>
                 <div class="ghost g1"><img src="{{ $a('frame-01-hook.webp') }}" alt="" width="540" height="960" loading="lazy"></div>
                 <div class="ghost g2"><img src="{{ $a('frame-04-havola.webp') }}" alt="" width="540" height="960" loading="lazy"></div>
                 <div class="main">
-                    <video id="v" muted loop playsinline autoplay preload="metadata" poster="{{ $a('poster.webp') }}" aria-label="Folia: CV’dan jonli profil sahifasigacha, 18 soniya">
+                    <video id="v" muted loop playsinline autoplay preload="metadata" poster="{{ $a('poster.webp') }}" aria-label="{{ $t('video_aria') }}">
                         <source src="{{ $a('promo.mp4') }}" type="video/mp4">
                     </video>
-                    <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Ovozni yoqish">
+                    <button class="snd" id="snd" type="button" aria-pressed="false" aria-label="{{ $t('sound_on') }}">
                         <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.4-2.4-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4z"/></svg>
                         <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm11.5 3A4.5 4.5 0 0 0 12 8v8a4.5 4.5 0 0 0 2.5-4zM12 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
-                        <span id="sndl">Ovoz</span>
+                        <span id="sndl">{{ $t('sound') }}</span>
                     </button>
                 </div>
-                <span class="tag m">Tez orada</span>
+                @if ($appLive)<span class="tag m">{{ $t('tag') }}</span>@endif
             </div>
         </div>
+        @if ($loc !== 'uz')<p class="vnote m">{{ $t('video_note') }}</p>@endif
     </section>
 
     <footer class="foot m">
         <span>© Folia, NextGenBeing</span>
-        <a href="{{ url('/bekzod') }}">Men kimman: /bekzod</a>
+        <a href="{{ url('/bekzod') }}">{{ $t('footer_owner') }}</a>
     </footer>
 </div>
 <script>
 (function(){
     var v=document.getElementById('v'),b=document.getElementById('snd'),l=document.getElementById('sndl'),rig=document.getElementById('rig'),st=document.getElementById('stage');
+    var T={on:@json($t('sound_on')),off:@json($t('sound_off')),idle:@json($t('sound')),playing:@json($t('sound_playing'))};
     var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reduce){v.removeAttribute('autoplay');v.pause()}
     b.addEventListener('click',function(){
         var on=v.muted;v.muted=!on;b.setAttribute('aria-pressed',on?'true':'false');
-        b.setAttribute('aria-label',on?'Ovozni o‘chirish':'Ovozni yoqish');l.textContent=on?'Ovoz yoqilgan':'Ovoz';
+        b.setAttribute('aria-label',on?T.off:T.on);l.textContent=on?T.playing:T.idle;
         if(on){v.currentTime=0}
         if(v.paused){var p=v.play();if(p&&p.catch)p.catch(function(){})}
     });
