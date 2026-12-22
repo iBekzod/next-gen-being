@@ -29,10 +29,10 @@ TXT;
         $esc = fn (string $s) => str_replace(['<', '>'], ['‹', '›'], $s); // a data block cannot close itself
         $history = '';
         foreach ($in->history as $h) {
-            $history .= '['.$h['role'].'] '.$esc($h['text'])."\n";
+            $history .= '['.(($h['role'] ?? '') === 'assistant' ? 'assistant' : 'user').'] '.$esc((string) $h['text'])."\n";
         }
-        $out = "<profile_json>\n".json_encode(['data' => $in->profileData, 'theme' => $in->theme, 'profile_lang' => $in->profileLang], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
-            ."\n</profile_json>\n<history>\n".$history."</history>\n<user_message>\n".$esc($in->userText)."\n</user_message>\nlocale: ".$in->locale."\n";
+        $out = "<profile_json>\n".json_encode(['data' => $in->profileData, 'theme' => $in->theme, 'profile_lang' => $in->profileLang], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG)
+            ."\n</profile_json>\n<history>\n".$history."</history>\n<user_message>\n".$esc($in->userText)."\n</user_message>\nlocale: ".self::locale($in->locale)."\n";
         if ($in->fix !== null) {
             $out .= 'Your previous answer was rejected: '.$esc($in->fix)."\nReturn a corrected JSON object.\n";
         }
@@ -59,12 +59,18 @@ TXT;
     public static function cvUser(CvInput $in): string
     {
         $esc = fn (string $s) => str_replace(['<', '>'], ['‹', '›'], $s);
-        $out = "<profile_json>\n".json_encode(['data' => $in->profileData, 'theme' => $in->theme, 'profile_lang' => $in->profileLang], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
-            ."\n</profile_json>\nprofile_is_empty: ".($in->profileEmpty ? 'true' : 'false')."\n<cv_document>\n".$esc($in->cvText)."\n</cv_document>\nlocale: ".$in->locale."\n";
+        $out = "<profile_json>\n".json_encode(['data' => $in->profileData, 'theme' => $in->theme, 'profile_lang' => $in->profileLang], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG)
+            ."\n</profile_json>\nprofile_is_empty: ".($in->profileEmpty ? 'true' : 'false')."\n<cv_document>\n".$esc($in->cvText)."\n</cv_document>\nlocale: ".self::locale($in->locale)."\n";
         if ($in->fix !== null) {
             $out .= 'Your previous answer was rejected: '.$esc($in->fix)."\nReturn a corrected JSON object.\n";
         }
 
         return $out;
+    }
+
+    /** The locale line sits OUTSIDE the data blocks, so only a plain language tag may reach it. */
+    private static function locale(string $l): string
+    {
+        return preg_match('/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/', $l) === 1 ? $l : 'uz';
     }
 }

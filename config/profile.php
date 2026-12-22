@@ -160,7 +160,7 @@ return [
 
     // Deploy-time AI settings (.env). Runtime switches (ai.enabled, budget) live in app_config, NOT here.
     'ai' => [
-        'driver' => env('PROFILE_AI_DRIVER', 'fake'),    // fake (tests, no cost) | cli (Claude setup-token via `claude -p`)
+        'driver' => env('PROFILE_AI_DRIVER', 'fake'),    // fake (tests, no cost) | cli (`claude -p` on this server) | http (Mac service over a tunnel) | `http,cli` (Mac first, server fallback)
         'chat_model' => env('PROFILE_AI_CHAT_MODEL', 'claude-sonnet-5-5'),
         'cv_model' => env('PROFILE_AI_CV_MODEL', 'claude-sonnet-5-5'),
         'max_tokens' => 2048,
@@ -173,6 +173,24 @@ return [
         'cv_stale_minutes' => 30,
         'reservation_chat_minutes' => 2,
         'reservation_cv_minutes' => 15,
+        // `http` driver: the Mac AI service (tools/folia-ai-svc.js) reached through a reverse SSH tunnel on 127.0.0.1:9777.
+        'http' => [
+            'url' => env('PROFILE_AI_HTTP_URL'),
+            'secret' => env('PROFILE_AI_HTTP_SECRET'),
+            'connect_timeout' => 2,
+            'breaker_seconds' => (int) env('PROFILE_AI_HTTP_BREAKER_SECONDS', 30),
+            'quota_breaker_seconds' => 300,
+            'timeouts_to_open' => 2,
+            'timeout_margin' => 2, // the Mac is told to give up this many seconds before our own deadline
+        ],
+        // On-server fallback of the `http,cli` chain (see ChainProvider). The claude child is memory-capped by the cgroup of the
+        // php-fpm unit (MemoryMax). `fallback_parallel` is a separate semaphore from max_parallel.
+        'fallback' => [
+            'fallback_parallel' => (int) env('PROFILE_AI_FALLBACK_PARALLEL', 1),
+            'min_mem_available_mb' => (int) env('PROFILE_AI_FALLBACK_MIN_MEM_MB', 300),
+            'max_swap_used_pct' => (int) env('PROFILE_AI_FALLBACK_MAX_SWAP_PCT', 100), // 100 = swap is not checked
+            'fallback_cv' => (bool) env('PROFILE_AI_FALLBACK_CV', false),
+        ],
         'cli' => [
             'binary' => env('PROFILE_AI_CLI_BINARY', 'claude'),
             // File with the setup-token (server only). Its content is passed as CLAUDE_CODE_OAUTH_TOKEN to the child

@@ -22,6 +22,11 @@ class AiProviderException extends RuntimeException
         return new self('provider_unavailable', 503, 'AI xizmati hozir mavjud emas.');
     }
 
+    public static function busy(): self
+    {
+        return new self('ai_busy', 503, 'AI hozir band. Bir ozdan keyin urinib ko\'ring.');
+    }
+
     public static function badOutput(): self
     {
         return new self('ai_bad_output', 502, 'AI javobi yaroqsiz.');

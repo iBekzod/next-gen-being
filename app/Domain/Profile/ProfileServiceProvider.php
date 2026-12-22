@@ -40,9 +40,24 @@ class ProfileServiceProvider extends ServiceProvider
             default => new \App\Domain\Profile\Export\DompdfRenderer(),
         });
         $this->app->singleton(\App\Domain\Profile\Ai\FakeProvider::class);
-        $this->app->singleton(\App\Domain\Profile\Ai\ProfileAiProvider::class, fn ($app) => config('profile.ai.driver') === 'cli'
-            ? new \App\Domain\Profile\Ai\ClaudeCliProvider((array) config('profile.ai.cli'))
-            : $app->make(\App\Domain\Profile\Ai\FakeProvider::class));
+        // PROFILE_AI_DRIVER: fake | cli | http | a chain `http,cli` (Mac first, on-server fallback). Unknown names fail loudly
+        // instead of silently answering from the fake provider.
+        $this->app->singleton(\App\Domain\Profile\Ai\ProfileAiProvider::class, function ($app) {
+            $make = fn (string $d) => match ($d) {
+                'fake' => $app->make(\App\Domain\Profile\Ai\FakeProvider::class),
+                'cli' => new \App\Domain\Profile\Ai\ClaudeCliProvider((array) config('profile.ai.cli')),
+                'http' => new \App\Domain\Profile\Ai\ClaudeHttpProvider((array) config('profile.ai.http')),
+                default => throw new \InvalidArgumentException("Unknown PROFILE_AI_DRIVER '{$d}'"),
+            };
+            $names = array_values(array_filter(array_map('trim', explode(',', (string) config('profile.ai.driver')))));
+            if ($names === [] || count($names) > 2) {
+                throw new \InvalidArgumentException('PROFILE_AI_DRIVER must be one driver or `primary,fallback`');
+            }
+
+            return count($names) === 1
+                ? $make($names[0])
+                : new \App\Domain\Profile\Ai\ChainProvider($make($names[0]), $make($names[1]), (array) config('profile.ai.fallback'));
+        });
 
         $this->app->afterResolving(\App\Domain\Profile\Support\ReplayResolver::class, function ($r) {
             $r->register('message_pair', \App\Domain\Profile\Replay\MessagePairReplay::class);
