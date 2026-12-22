@@ -1,0 +1,31 @@
+<?php
+
+// Folia landing (portfolio.nextgenbeing.com). Keys identical in uz/ru/en.
+return [
+    'title' => 'Folia - CV’ingni yukla, AI sayting yig‘adi',
+    'description' => 'CV’ni yukla, AI uni jonli profil sahifasiga yig‘adi, o‘zing manzil tanlaysan: portfolio.nextgenbeing.com/sizning-ism.',
+    'og_locale' => 'uz_UZ',
+    'h1' => 'CV’ing hali PDF’dami',
+    'lead' => 'CV’ni yukla. AI uni jonli profil sahifasiga yig‘adi. Havolani o‘zing tanlaysan.',
+    'cta' => 'Boshlash',
+    'cta_note' => 'Veb ilova ochiq. Android va iOS keyin.',
+    'tag' => 'Veb ochiq',
+    'step1_h' => 'CV’ni yukla.',
+    'step1_p' => 'PDF, rasm yoki oddiy matn. Ism, lavozim va tajriba maydonlarga ajraladi.',
+    'step2_h' => 'AI yig‘adi.',
+    'step2_p' => 'Natijani chatda to‘g‘rilaysan: nimani qoldirish, nimani o‘zgartirish o‘zingda.',
+    'step3_h' => 'Manzil tanla.',
+    'step3_p' => 'Sahifang manzili ism bilan. Tayyor bo‘lgach havola, QR va PDF chiqadi.',
+    'slug' => 'sizning-ism',
+    'addr_aria' => 'Namuna manzil: portfolio.nextgenbeing.com/sizning-ism',
+    'addr_note' => 'Manzil namunasi. Ilovada o‘zing tanlaysan.',
+    'video_section' => 'Qisqa video',
+    'video_aria' => 'Folia: CV’dan jonli profil sahifasigacha, 18 soniya',
+    'sound_on' => 'Ovozni yoqish',
+    'sound_off' => 'Ovozni o‘chirish',
+    'sound' => 'Ovoz',
+    'sound_playing' => 'Ovoz yoqilgan',
+    'video_note' => 'Video o‘zbek tilida',
+    'footer_owner' => 'Men kimman: /bekzod',
+    'lang_aria' => 'Til',
+];

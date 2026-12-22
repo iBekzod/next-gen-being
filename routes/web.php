@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Auth;
 
 // portfolio.nextgenbeing.com/ -> Folia (Profile Builder) landing; profile.nextgenbeing.com 301s here in nginx; owner resume lives at /bekzod (reserved slug). Must precede the generic '/'.
 Route::domain('portfolio.nextgenbeing.com')->group(function () {
-    Route::view('/', 'pages.profile-landing')->name('profile.landing');
+    Route::get('/', \App\Http\Controllers\ProfileLandingController::class)->name('profile.landing');
 });
 
 Route::get('/', [LandingPageController::class, 'index'])->name('home');
