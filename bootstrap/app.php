@@ -14,6 +14,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // /ru and /uz: language from the URL prefix, request rewritten to the
         // English route path (task #837).
+        // Real client IP behind Cloudflare (rate limits key on $request->ip()); runs before everything else.
+        $middleware->prepend(\App\Http\Middleware\CloudflareRealIp::class);
+        // X-Forwarded-* is honoured only from Cloudflare edges (config/cloudflare.php is plain PHP, loadable before the app boots).
+        $middleware->trustProxies(at: (require __DIR__.'/../config/cloudflare.php')['ranges']);
         $middleware->append(\App\Http\Middleware\DetectLocale::class);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         // Guest checkout: link the Lemon Squeezy webhook to an account by email.
