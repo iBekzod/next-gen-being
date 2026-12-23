@@ -747,6 +747,38 @@ class Post extends Model implements HasMedia
             }
         });
 
+        // Publish gate (#1204): a post without a featured image must not go live.
+        // Try auto image (Stability/Unsplash); if that fails, keep it as a draft.
+        static::saving(function ($post) {
+            if ($post->status !== 'published' || filled($post->featured_image)) {
+                return;
+            }
+            if (!$post->isDirty('status') && !$post->isDirty('featured_image') && $post->exists) {
+                // Already-published legacy post being edited for other reasons: don't block.
+                return;
+            }
+            try {
+                $topic = $post->category?->name ?? (string) $post->title;
+                $img = app(\App\Services\ImageGenerationService::class)
+                    ->generateFeaturedImage((string) $post->title, $topic);
+            } catch (\Throwable $e) {
+                $img = null;
+                \Illuminate\Support\Facades\Log::error('Publish gate: image fetch failed', ['error' => $e->getMessage()]);
+            }
+            if (!empty($img['url'])) {
+                $post->featured_image = $img['url'];
+                if (!empty($img['attribution'])) {
+                    $post->image_attribution = $img['attribution'];
+                }
+                return;
+            }
+            \Illuminate\Support\Facades\Log::warning('Publish gate: no featured image, reverting to draft', [
+                'post_id' => $post->id, 'title' => $post->title,
+            ]);
+            $post->status = 'draft';
+            $post->published_at = null;
+        });
+
         static::saved(function ($post) {
             Cache::forget('seo:sitemap.xml');
             // The English text changed after it was translated: hide the ru/uz
