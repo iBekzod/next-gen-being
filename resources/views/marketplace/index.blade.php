@@ -40,6 +40,33 @@
       <li><b>3</b><span><strong>Make it yours</strong>Paste the prompt into Claude or ship the source.</span></li>
     </ol>
 
+    @if($pass)
+      <section id="all-access" class="m-pass" aria-labelledby="m-pass-h">
+        <div>
+          <p class="m-pass-kicker">One payment · no subscription</p>
+          <h2 id="m-pass-h" class="m-display">All Access: ${{ rtrim(rtrim(number_format($pass->price, 2), '0'), '.') }}</h2>
+          <p class="m-pass-lead">Get the paid download of every NextGenBeing product on this page{{ $passCount ? ' ('.$passCount.' today)' : '' }}, and of the ones we add to /market later. The bundle ZIP where there is one, otherwise the full design file.</p>
+          <ul class="m-pass-list">
+            <li>Products added later appear in your downloads at no extra cost.</li>
+            <li>"Lifetime" means these products, for as long as this marketplace is online. It does not promise any specific future release.</li>
+            <li>Not included: free prompt plans (already free), third-party sellers, and anything not yet a published download.</li>
+            <li>Each file can be downloaded up to 10 times. A full refund removes access.</li>
+          </ul>
+        </div>
+        <div class="m-pass-buy">
+          @if($ownsPass)
+            <a href="{{ route('digital-products.download-index') }}" class="m-cta">You own this: open your downloads</a>
+          @else
+            <form method="POST" action="{{ route('digital-products.purchase', $pass) }}">
+              @csrf
+              <button type="submit" class="m-cta">Get All Access · ${{ rtrim(rtrim(number_format($pass->price, 2), '0'), '.') }}</button>
+            </form>
+            <p class="m-pass-note">Secure checkout by Lemon Squeezy. You will be asked to sign in first.</p>
+          @endif
+        </div>
+      </section>
+    @endif
+
     @if($__is3d)
       <div style="margin:-8px 0 22px; padding:14px 16px; border:1px solid var(--line-strong); border-radius:12px; background:var(--surface); color:var(--ink-soft); font-size:.9rem; line-height:1.6; max-width:78ch;">
         <b style="color:var(--ink);">3D Scenes</b> are original three.js hero backgrounds. Each one has a live demo on its page, a master prompt you can paste into Claude to recreate or customise it, and the full single-file source. They pause off screen, respect reduced motion, and fall back gracefully without WebGL.
@@ -111,6 +138,15 @@
   #ngb-market .m-thumb:has(.m-poster){ height:190px; background:#0b0f1c; }
   @media (prefers-reduced-motion: reduce){ #ngb-market .m-thumb .m-poster{ transition:none; } }
 
+  #ngb-market .m-pass{ display:grid; grid-template-columns:1fr; gap:20px; align-items:center; margin:0 0 34px; padding:22px 24px; border:1px solid var(--signal); border-radius:14px; background:var(--surface); scroll-margin-top:90px; }
+  @media (min-width:800px){ #ngb-market .m-pass{ grid-template-columns:1.6fr 1fr; } }
+  #ngb-market .m-pass-kicker{ color:var(--signal-ink); font-weight:600; letter-spacing:.14em; text-transform:uppercase; font-size:.72rem; margin:0 0 4px; }
+  #ngb-market .m-pass h2{ font-size:1.6rem; margin:0 0 8px; color:var(--ink); }
+  #ngb-market .m-pass-lead{ color:var(--ink-soft); line-height:1.55; margin:0 0 10px; max-width:62ch; }
+  #ngb-market .m-pass-list{ margin:0; padding-left:1.1rem; color:var(--ink-soft); font-size:.86rem; line-height:1.55; }
+  #ngb-market .m-pass-buy{ text-align:center; }
+  #ngb-market .m-pass-buy .m-cta{ cursor:pointer; font-family:inherit; }
+  #ngb-market .m-pass-note{ color:var(--ink-faint); font-size:.78rem; margin:10px 0 0; }
   #ngb-market .m-hero{ display:grid; grid-template-columns:1fr; gap:28px; align-items:center; }
   @media (min-width:900px){ #ngb-market .m-hero{ grid-template-columns:1.05fr 1fr; gap:48px; } }
   #ngb-market .m-cta{ display:inline-flex; align-items:center; padding:11px 20px; border-radius:999px; background:var(--signal); color:#fff; font-weight:700; font-size:.92rem; text-decoration:none; border:1px solid var(--signal); transition:transform .15s, box-shadow .15s; }

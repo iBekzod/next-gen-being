@@ -29,6 +29,10 @@ class DigitalProduct extends Model implements HasMedia
     public const TIER_CODE   = 'code';
     public const TIER_BUNDLE = 'bundle';
 
+    /** One-time "everything" pass. Not tied to a listing; grants rows for the real products (see AllAccessService). */
+    public const TIER_ALL_ACCESS = 'all_access';
+    public const ALL_ACCESS_SLUG = 'market-all-access';
+
     /** Platform keeps 10% on marketplace tiers. */
     public const MARKETPLACE_REVENUE_SHARE = 90.00;
 
@@ -107,6 +111,11 @@ class DigitalProduct extends Model implements HasMedia
             ->where('user_id', $user->id)
             ->where('status', 'completed')
             ->exists();
+    }
+
+    public function isAllAccess(): bool
+    {
+        return $this->tier === self::TIER_ALL_ACCESS;
     }
 
     // Methods

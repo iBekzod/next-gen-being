@@ -64,7 +64,7 @@
                                         @if($purchase->amount > 0)
                                             ${{ number_format($purchase->amount, 2) }}
                                         @else
-                                            <span class="text-green-600 dark:text-green-400">FREE</span>
+                                            <span class="text-green-600 dark:text-green-400">{{ $purchase->lemonsqueezy_order_id ? 'INCLUDED' : 'FREE' }}</span>
                                         @endif
                                     </td>
                                     <td class="px-6 py-4">
@@ -79,7 +79,9 @@
                                         {{ $purchase->created_at->format('M d, Y') }}
                                     </td>
                                     <td class="px-6 py-4">
-                                        @if($purchase->canDownload())
+                                        @if($purchase->product->isAllAccess())
+                                            <span class="text-sm text-gray-600 dark:text-gray-400">Unlocks the downloads below</span>
+                                        @elseif($purchase->canDownload())
                                             <form action="{{ route('digital-products.download', $purchase) }}" method="GET" class="inline">
                                                 <button type="submit" class="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition inline-flex items-center gap-2">
                                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
