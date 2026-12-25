@@ -32,6 +32,20 @@ class GoRedirectAndSiteLanguageTest extends TestCase
         $this->assertSame(64, strlen($click->ip_hash));
     }
 
+    public function test_go_attributes_click_to_post_from_translated_referrer(): void
+    {
+        config(['affiliate.links.elevenlabs.url' => 'https://try.elevenlabs.io/test123']);
+        $post = Post::factory()->create(['slug' => 'voice-tools']);
+
+        foreach (['', '/ru', '/uz'] as $prefix) {
+            $this->withHeaders(['User-Agent' => self::BROWSER_UA, 'Referer' => "https://nextgenbeing.com{$prefix}/posts/voice-tools"])
+                ->get('/go/elevenlabs')
+                ->assertStatus(302);
+        }
+
+        $this->assertSame([$post->id, $post->id, $post->id], OutboundClick::orderBy('id')->pluck('post_id')->all());
+    }
+
     public function test_go_falls_back_to_homepage_when_no_referral_url(): void
     {
         config(['affiliate.links.murf.url' => null]);

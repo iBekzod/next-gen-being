@@ -103,7 +103,7 @@ class GoController extends Controller
         }
 
         $path = (string) parse_url($referrer, PHP_URL_PATH);
-        if (preg_match('#^/posts/([a-z0-9-]+)/?$#i', $path, $m)) {
+        if (preg_match('#^(?:/(?:ru|uz))?/posts/([a-z0-9-]+)/?$#i', $path, $m)) {
             return Post::where('slug', $m[1])->value('id');
         }
 
