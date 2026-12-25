@@ -54,7 +54,11 @@
 
                             <!-- Download Button & Purchased Date -->
                             <div class="flex flex-col gap-3">
-                                @if($purchase->canDownload())
+                                @if($purchase->product->isAllAccess())
+                                    <p class="text-sm text-gray-700 dark:text-gray-300 text-center">
+                                        This pass unlocks the downloads listed on this page. New NextGenBeing marketplace products appear here automatically.
+                                    </p>
+                                @elseif($purchase->canDownload())
                                     <form action="{{ route('digital-products.download', $purchase) }}" method="GET">
                                         <button type="submit" class="w-full py-3 px-4 bg-green-600 text-white font-bold rounded-lg hover:bg-green-700 transition flex items-center justify-center gap-2">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

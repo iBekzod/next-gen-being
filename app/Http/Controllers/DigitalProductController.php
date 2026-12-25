@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\DigitalProduct;
 use App\Models\ProductPurchase;
+use App\Services\AllAccessService;
 use App\Services\DigitalProductService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -11,7 +12,8 @@ use Illuminate\Support\Facades\Storage;
 class DigitalProductController extends Controller
 {
     public function __construct(
-        protected DigitalProductService $productService
+        protected DigitalProductService $productService,
+        protected AllAccessService $allAccess
     ) {}
 
     /**
@@ -19,7 +21,9 @@ class DigitalProductController extends Controller
      */
     public function index(Request $request)
     {
-        $query = DigitalProduct::published();
+        $query = DigitalProduct::published()
+            // The all-access pass is sold on /market only.
+            ->where(fn ($q) => $q->whereNull('tier')->orWhere('tier', '!=', DigitalProduct::TIER_ALL_ACCESS));
 
         // Filter by type
         if ($request->filled('type')) {
@@ -65,6 +69,11 @@ class DigitalProductController extends Controller
             abort(404);
         }
 
+        // The all-access pass has no product page of its own; it lives on /market.
+        if ($product->isAllAccess()) {
+            return redirect()->to(route('marketplace.index').'#all-access');
+        }
+
         $isPurchased = auth()->check() && $product->isPurchasedBy(auth()->user());
 
         $relatedProducts = DigitalProduct::published()
@@ -101,6 +110,10 @@ class DigitalProductController extends Controller
             return redirect()->route('login')->with('redirect', route('digital-products.show', $product));
         }
 
+        // Pass holders may own this product via All Access before they opened
+        // their downloads page; grant first so they are never charged twice.
+        $this->allAccess->sync(auth()->user());
+
         // Check if already purchased
         if ($product->isPurchasedBy(auth()->user())) {
             return redirect()->route('digital-products.download-index')
@@ -109,6 +122,7 @@ class DigitalProductController extends Controller
 
         // A marketplace tier with no deliverable yet isn't for sale (e.g. the
         // full-code / bundle tiers before their files are uploaded).
+        // (The all-access pass has no file of its own: it grants the real products.)
         if ($product->listing_id && empty($product->file_path)) {
             return back()->with('info', 'This option isn\'t available yet — check back soon.');
         }
@@ -141,7 +155,7 @@ class DigitalProductController extends Controller
         $variantId = $product->lemonsqueezy_variant_id;
         $customPrice = null;
 
-        if (empty($variantId) && $product->listing_id) {
+        if (empty($variantId) && ($product->listing_id || $product->isAllAccess())) {
             $variantId = config('services.lemonsqueezy.marketplace_variant_id');
             $customPrice = (int) round($product->price * 100); // cents
         }
@@ -240,6 +254,8 @@ class DigitalProductController extends Controller
     {
         $this->middleware('auth');
 
+        $this->allAccess->sync(auth()->user());
+
         $purchases = auth()->user()
             ->purchases()
             ->with('product')
@@ -255,6 +271,8 @@ class DigitalProductController extends Controller
     public function downloadIndex()
     {
         $this->middleware('auth');
+
+        $this->allAccess->sync(auth()->user());
 
         $purchases = auth()->user()
             ->purchases()

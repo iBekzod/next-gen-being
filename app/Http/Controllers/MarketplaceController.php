@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\MarketplaceListing;
+use App\Services\AllAccessService;
 use App\Services\DemoStorageService;
 use Illuminate\Http\Request;
 
 class MarketplaceController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, AllAccessService $allAccess)
     {
         $query = MarketplaceListing::published()->withCount('tiers')->with('tiers');
 
@@ -33,7 +34,18 @@ class MarketplaceController extends Controller
         $categories = MarketplaceListing::published()
             ->whereNotNull('category')->distinct()->pluck('category');
 
-        return view('marketplace.index', compact('listings', 'categories'));
+        // "All access" pass: shown on the unfiltered first page only.
+        $pass = $passCount = null;
+        $ownsPass = false;
+        if (! $request->filled('category') && ! $request->filled('q') && $listings->currentPage() === 1) {
+            $pass = $allAccess->pass();
+            if ($pass) {
+                $passCount = $allAccess->coveredProducts($pass)->count();
+                $ownsPass = $pass->isPurchasedBy($request->user());
+            }
+        }
+
+        return view('marketplace.index', compact('listings', 'categories', 'pass', 'passCount', 'ownsPass'));
     }
 
     public function show(MarketplaceListing $listing, DemoStorageService $demos)

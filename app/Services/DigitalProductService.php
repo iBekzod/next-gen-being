@@ -36,6 +36,17 @@ class DigitalProductService
         $product = DigitalProduct::findOrFail($productId);
 
         // Calculate revenue split
+        // The all-access pass is charged via the catch-all variant with a custom
+        // price: refuse an order whose pre-tax, pre-discount subtotal is below the
+        // pass price, so a mismatched checkout can never unlock the whole catalogue.
+        if ($product->isAllAccess()) {
+            $subtotal = (int) ($webhookData['data']['attributes']['subtotal'] ?? 0);
+            $paid = (int) ($webhookData['data']['attributes']['total'] ?? 0);
+            if ($subtotal < (int) round($product->price * 100) || $paid <= 0) {
+                throw new \RuntimeException("All-access order subtotal {$subtotal} is below the pass price");
+            }
+        }
+
         $orderAmount = $webhookData['data']['attributes']['total'] / 100; // Convert from cents
         $creatorRevenue = $orderAmount * ($product->revenue_share_percentage / 100);
         $platformRevenue = $orderAmount - $creatorRevenue;
@@ -64,6 +75,19 @@ class DigitalProductService
 
         // Keep the marketplace listing's real sales_count in step.
         $product->listing?->refreshStats();
+
+        // A failed grant must never undo or hide a successful payment: the pass
+        // row is already saved, and sync() re-runs on the buyer's next visit.
+        if ($product->isAllAccess()) {
+            try {
+                app(AllAccessService::class)->sync($purchase->user);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::error('All-access grant failed; will retry on next visit', [
+                    'purchase_id' => $purchase->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
 
         return $purchase;
     }

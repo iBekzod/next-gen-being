@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use Database\Seeders\AllAccessSeeder;
 use Database\Seeders\AscendListingSeeder;
 use Database\Seeders\FitTrackListingSeeder;
 use Database\Seeders\HaloListingSeeder;
@@ -38,6 +39,7 @@ class SyncMarketplaceListings extends Command
         AscendListingSeeder::class,
         LandingPacksSeeder::class,
         ThreeDScenesSeeder::class,
+        AllAccessSeeder::class, // keep last: the pass covers the listings above
     ];
 
     public function handle(): int
