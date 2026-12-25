@@ -5,7 +5,7 @@
 @section('description', 'Original three.js 3D hero scenes with live demos: particle galaxy, liquid glass blob, wireframe terrain. Copy the Claude prompt, get the full source. $4 each, one free.')
 @else
 @section('title', 'Marketplace — live products you can try before you buy')
-@section('description', 'Buy working web products with real, interactive live demos: SaaS dashboards, landing pages, 3D scenes and full projects. Try each one live, then get the prompt plan, design, or full code.')
+@section('description', 'Web products with real, interactive live demos: SaaS dashboards, landing pages and 3D scenes. Try each one live. Many prompt plans are free for your email.')
 @endif
 
 @section('content')
@@ -20,7 +20,7 @@
       <div>
         <p style="color:var(--signal-ink); font-weight:600; letter-spacing:.14em; text-transform:uppercase; font-size:.72rem;">Live product marketplace</p>
         <h1 class="m-display" style="font-size:clamp(2.1rem,5vw,3.4rem); line-height:1.02; margin:.4rem 0 .8rem;">Try it live.<br>Then buy.</h1>
-        <p style="color:var(--ink-soft); max-width:52ch; font-size:1.02rem; line-height:1.6;">Every product is a real, running app, not a screenshot. Open the demo, click around, then buy the prompt plan, the design, or the full code.</p>
+        <p style="color:var(--ink-soft); max-width:52ch; font-size:1.02rem; line-height:1.6;">Every product is a real, running app, not a screenshot. Open the demo and click around. Many prompt plans are free for your email; buy the design when you want the finished page.</p>
         <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;">
           <a href="#m-grid" class="m-cta">Browse {{ $listings->total() }} live demos</a>
           @if($__feat)<a href="{{ route('marketplace.show', $__feat) }}" class="m-cta m-cta-ghost">Open {{ Str::before($__feat->title, ' - ') }}</a>@endif
@@ -36,7 +36,7 @@
 
     <ol class="m-steps">
       <li><b>1</b><span><strong>Try it live</strong>Open any demo and click around, no signup.</span></li>
-      <li><b>2</b><span><strong>Pick what you need</strong>The prompt plan, the design, or the full code.</span></li>
+      <li><b>2</b><span><strong>Pick what you need</strong>A prompt plan (many are free for your email) or the finished design.</span></li>
       <li><b>3</b><span><strong>Make it yours</strong>Paste the prompt into Claude or ship the source.</span></li>
     </ol>
 
