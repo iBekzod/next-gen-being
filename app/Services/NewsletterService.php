@@ -12,17 +12,29 @@ use Illuminate\Support\Facades\Log;
 
 class NewsletterService
 {
-    public function subscribe(string $email, ?int $userId = null, string $frequency = 'weekly', ?array $preferences = null): NewsletterSubscription
+    /**
+     * Create a subscription or reactivate an existing one.
+     *
+     * A null argument means "the caller did not say": an existing subscriber
+     * keeps the stored user_id, frequency and preferences. Passed preferences
+     * are merged, so a pending prompt download survives a second signup.
+     */
+    public function subscribe(string $email, ?int $userId = null, ?string $frequency = null, ?array $preferences = null): NewsletterSubscription
     {
-        $subscription = NewsletterSubscription::updateOrCreate(
-            ['email' => $email],
-            [
-                'user_id' => $userId,
-                'frequency' => $frequency,
-                'preferences' => $preferences,
-                'is_active' => true,
-            ]
-        );
+        $subscription = NewsletterSubscription::firstOrNew(['email' => $email]);
+
+        $subscription->fill([
+            'user_id' => $userId ?? $subscription->user_id,
+            'frequency' => $frequency ?? $subscription->frequency ?? 'weekly',
+            'is_active' => true,
+        ]);
+
+        if ($preferences !== null) {
+            $subscription->preferences = array_merge($subscription->preferences ?? [], $preferences);
+        }
+
+        // save() writes only changed columns, same as updateOrCreate() did.
+        $subscription->save();
 
         if (!$subscription->verified_at) {
             $this->sendVerificationEmail($subscription);

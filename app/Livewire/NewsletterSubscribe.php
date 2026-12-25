@@ -64,7 +64,8 @@ class NewsletterSubscribe extends Component
             $subscription = $newsletterService->subscribe(
                 $this->email,
                 $userId,
-                $this->frequency
+                // The compact form has no frequency select.
+                $this->compact ? null : $this->frequency
             );
 
             $this->subscribed = true;
