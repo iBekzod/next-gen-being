@@ -18,6 +18,8 @@ class UserController extends Controller
     public function profile(Request $request): JsonResponse
     {
         $user = $request->user();
+        // LemonSqueezy Billable: subscription() is a plain method returning ?Subscription, not a relation.
+        $subscription = $user->subscription();
 
         return response()->json([
             'data' => [
@@ -31,11 +33,11 @@ class UserController extends Controller
                 'linkedin' => $user->linkedin,
                 'email_verified_at' => $user->email_verified_at?->toISOString(),
                 'is_premium' => $user->isPremium(),
-                'subscription' => $user->subscription ? [
-                    'status' => $user->subscription->status,
-                    'name' => $user->subscription->name,
-                    'renews_at' => $user->subscription->renews_at?->toISOString(),
-                    'ends_at' => $user->subscription->ends_at?->toISOString(),
+                'subscription' => $subscription ? [
+                    'status' => $subscription->status,
+                    'name' => $subscription->type,
+                    'renews_at' => $subscription->renews_at?->toISOString(),
+                    'ends_at' => $subscription->ends_at?->toISOString(),
                 ] : null,
                 'stats' => [
                     'posts_count' => $user->posts()->published()->count(),
