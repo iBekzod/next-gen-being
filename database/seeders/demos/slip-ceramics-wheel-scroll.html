@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slip - Ceramics Studio (pottery-wheel scroll website)</title>
+<meta name="description" content="Slip is a fictional ceramics studio. A lump of clay is thrown into a finished glazed vase as you scroll: the profile morphs live on a spinning wheel, then a pinned shelf slides sideways.">
+<meta property="og:title" content="Slip - Ceramics Studio">
+<meta property="og:description" content="Scroll to throw a pot: a live lathe-profile morph from lump to glazed vase, in pure SVG and GSAP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#efe9df;--sand:#e2d8c7;--ink:#1c1916;--cobalt:#2447c8;--clay:#c98a62;--gut:clamp(18px,4vw,64px);
+  --sans:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;--mono:'DM Mono','Courier New',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+svg{display:block;max-width:100%}
+.mono{font:400 12px/1.5 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px var(--gut);background:rgba(239,233,223,.92);backdrop-filter:blur(6px)}
+.logo{font:800 26px/1 var(--sans);letter-spacing:-.04em;text-decoration:none}
+.logo b{color:var(--cobalt)}
+nav ul{display:flex;gap:26px;list-style:none}
+nav a.l{text-decoration:none}nav a.l:hover{color:var(--cobalt)}
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--cobalt);transform:scaleX(0);transform-origin:0 0;z-index:60}
+/* hero */
+.hero{min-height:100svh;display:grid;align-content:end;padding:110px var(--gut) 40px;position:relative}
+.hero h1{font:800 clamp(56px,13.5vw,210px)/.86 var(--sans);letter-spacing:-.055em;font-variation-settings:"opsz" 96}
+.hero h1 span{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 i{font-style:normal;display:inline-block}
+.hero h1 .o{color:var(--cobalt);font-weight:inherit}
+.hero .meta{display:flex;justify-content:space-between;gap:24px;margin-top:34px;border-top:1px solid var(--ink);padding-top:14px}
+.hero p{max-width:34ch}
+.pebble{position:absolute;right:var(--gut);top:120px;width:clamp(90px,16vw,220px)}
+/* wheel scene */
+.wheel{position:relative;height:100svh;background:var(--ink);color:var(--paper);overflow:hidden}
+.wheel .in{height:100%;display:grid;grid-template-columns:1fr 1.1fr;align-items:center;padding:80px var(--gut) 40px;gap:20px}
+.wheel h2{font:700 clamp(34px,4.6vw,68px)/.95 var(--sans);letter-spacing:-.04em;text-wrap:balance}
+.steps{list-style:none;margin-top:26px;display:grid;gap:8px}
+.steps li{display:flex;gap:14px;opacity:.28;transition:opacity .3s}
+.steps li.on{opacity:1}
+.steps li.on em{color:var(--clay)}
+.steps em{font-style:normal;min-width:2.2em;margin-right:.5em}
+.steps .d{display:none}
+.steps li.on .d{display:inline}
+#potsvg{width:100%;height:min(78svh,720px)}
+.pct{position:absolute;right:var(--gut);bottom:26px;font:800 clamp(60px,10vw,150px)/1 var(--sans);letter-spacing:-.06em;color:rgba(239,233,223,.12)}
+/* manifesto */
+.mani{padding:18vh var(--gut)}
+.mani p{font:700 clamp(32px,6.4vw,100px)/.98 var(--sans);letter-spacing:-.045em;max-width:16em}
+.mani p .w{display:inline-block;opacity:1}
+.anim .mani p .w{opacity:.14}
+.mani small{display:block;margin-top:30px;max-width:44ch;opacity:.75}
+/* shelf */
+.shelf{background:var(--sand);height:100svh;overflow:hidden;position:relative}
+.shelf .hd{position:absolute;left:var(--gut);top:90px;z-index:2}
+.shelf .hd h2{font:700 clamp(30px,4vw,56px)/1 var(--sans);letter-spacing:-.04em}
+.track{display:flex;align-items:flex-end;gap:clamp(28px,6vw,90px);height:100%;padding:0 var(--gut) 11vh;width:max-content}
+.pot{flex:none;width:clamp(180px,24vw,340px);text-align:left}
+.pot svg{width:100%;height:auto;margin-bottom:12px;overflow:visible}
+.pot h3{font:700 22px/1.1 var(--sans);letter-spacing:-.03em}
+.pot .mono{opacity:.65;display:block;margin-top:4px}
+.shelfline{position:absolute;left:0;right:0;bottom:calc(11vh + 62px);height:2px;background:var(--ink)}
+/* classes */
+.cls{padding:16vh var(--gut) 10vh}
+.cls h2{font:700 clamp(34px,5.5vw,84px)/.95 var(--sans);letter-spacing:-.045em;margin-bottom:5vh}
+.row{display:grid;grid-template-columns:90px 1.4fr 1fr 110px;gap:16px;align-items:baseline;padding:22px 0;border-top:1px solid var(--ink);text-decoration:none;position:relative;transition:padding .3s}
+.row:last-child{border-bottom:1px solid var(--ink)}
+.row h3{font:600 clamp(22px,3vw,40px)/1 var(--sans);letter-spacing:-.035em}
+.row:hover,.row:focus-visible{padding-left:18px;color:var(--cobalt)}
+.row .pr{text-align:right}
+/* contact */
+.contact{background:var(--cobalt);color:var(--paper);padding:14vh var(--gut) 8vh}
+.contact h2{font:800 clamp(44px,10vw,160px)/.88 var(--sans);letter-spacing:-.055em;max-width:9em}
+.contact form{display:flex;gap:10px;margin-top:5vh;max-width:560px;flex-wrap:wrap}
+.contact input{flex:1 1 220px;padding:16px 18px;border:2px solid var(--paper);background:transparent;color:var(--paper);font:inherit;border-radius:0}
+.contact input::placeholder{color:rgba(239,233,223,.7)}
+.contact button{padding:16px 26px;background:var(--paper);color:var(--ink);border:2px solid var(--paper);font:700 16px var(--sans);cursor:pointer;border-radius:0}
+.contact button:hover{background:transparent;color:var(--paper)}
+#note{margin-top:14px;min-height:1.5em}
+footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:12vh;border-top:1px solid rgba(239,233,223,.5);padding-top:14px;opacity:.85}
+/* reveal states only when JS is ready */
+.anim .rv{opacity:0;transform:translateY(34px)}
+@media (max-width:860px){
+  nav ul{display:none}
+  .hero .meta{flex-direction:column;gap:10px}
+  .pebble{top:84px;width:84px}
+  .wheel .in{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:70px var(--gut) 20px;align-content:start;gap:0}
+  .wheel h2{font-size:clamp(28px,8vw,40px)}
+  .steps{grid-template-columns:repeat(3,1fr);margin-top:12px;gap:4px 10px;font-size:13px}
+  .steps li{display:block}
+  #potsvg{height:min(52svh,460px)}
+  .pct{bottom:14px;font-size:64px}
+  .row{grid-template-columns:1fr auto;gap:4px 12px}
+  .row .mono:nth-child(1){grid-column:1/-1}
+  .row .mono.when{grid-column:1}
+  .shelf .hd{top:76px}
+  .pot{width:62vw}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav>
+  <a class="logo" href="#top">slip<b>.</b></a>
+  <ul class="mono"><li><a class="l" href="#wheel">The wheel</a></li><li><a class="l" href="#shelf">Shelf</a></li><li><a class="l" href="#classes">Classes</a></li><li><a class="l" href="#contact">Visit</a></li></ul>
+</nav>
+
+<header class="hero" id="top">
+  <svg class="pebble" viewBox="0 0 100 100" aria-hidden="true"><path d="M10 62C8 38 30 14 56 16c24 2 38 22 33 44-4 20-24 28-44 26C24 84 11 76 10 62Z" fill="#c98a62"/><path d="M26 38c8-10 20-14 32-12" stroke="#efe9df" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></svg>
+  <h1 aria-label="Thrown, not made.">
+    <span><i class="l">Thrown,</i></span>
+    <span><i class="l">not <b class="o">made.</b></i></span>
+  </h1>
+  <div class="meta mono">
+    <p>Slip is a small ceramics studio. One wheel, one kiln, about forty pots a week. (Fictional studio, placeholder copy.)</p>
+    <p>Scroll to throw a pot &darr;</p>
+  </div>
+</header>
+
+<section class="wheel" id="wheel" aria-label="A pot is thrown as you scroll">
+  <div class="in">
+    <div class="txt">
+      <p class="mono" style="opacity:.6;margin-bottom:14px">The wheel / one pot, six moves</p>
+      <h2>Watch a lump of clay become a vase.</h2>
+      <ol class="steps mono" id="steps">
+        <li><em>01</em><span>Wedge <span class="d">- press out the air, make a ball</span></span></li>
+        <li><em>02</em><span>Centre <span class="d">- the wheel at full speed, hands still</span></span></li>
+        <li><em>03</em><span>Open <span class="d">- thumb down, walls begin</span></span></li>
+        <li><em>04</em><span>Pull <span class="d">- three lifts, the wall climbs</span></span></li>
+        <li><em>05</em><span>Shape <span class="d">- belly out, neck in</span></span></li>
+        <li><em>06</em><span>Glaze <span class="d">- cobalt, 1240&deg;C, fired</span></span></li>
+      </ol>
+    </div>
+    <svg id="potsvg" viewBox="0 0 400 520" role="img" aria-label="Clay profile that changes shape as you scroll, spinning on a wheel">
+      <defs>
+        <linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".3" stop-color="#000" stop-opacity="0"/><stop offset=".62" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
+      </defs>
+      <ellipse cx="200" cy="452" rx="168" ry="30" fill="#2a2622"/>
+      <ellipse id="head" cx="200" cy="446" rx="150" ry="24" fill="none" stroke="#efe9df" stroke-opacity=".5" stroke-width="2" stroke-dasharray="3 14"/>
+      <ellipse cx="200" cy="440" rx="126" ry="19" fill="#3a352f"/>
+      <ellipse id="shadow" cx="200" cy="440" rx="80" ry="12" fill="#000" opacity=".4"/>
+      <g id="rings" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.2"></g>
+      <path id="body" d="M0 0" fill="#c98a62"/>
+      <path id="shadeP" d="M0 0" fill="url(#shade)"/>
+      <g id="ribs" fill="none" stroke="#efe9df" stroke-width="1.4"></g>
+      <ellipse id="rim" cx="200" cy="300" rx="40" ry="8" fill="#14110f" stroke="#efe9df" stroke-opacity=".6"/>
+    </svg>
+  </div>
+  <div class="pct" id="pct" aria-hidden="true">00</div>
+</section>
+
+<section class="mani">
+  <p id="mani">Every pot is one of one. The wall is thicker where a thumb pressed, thinner where it climbed. We leave the marks in.</p>
+  <small class="rv">All the pots below are drawn by one small function: radius at each height. Change six numbers and you have a new shape.</small>
+</section>
+
+<section class="shelf" id="shelf" aria-label="Studio shelf, scrolls sideways">
+  <div class="hd"><p class="mono" style="opacity:.6">The shelf / this week</p><h2>Six pots, one afternoon</h2></div>
+  <div class="shelfline"></div>
+  <div class="track" id="track"></div>
+</section>
+
+<section class="cls" id="classes">
+  <h2 class="rv">Come and get muddy.</h2>
+  <a class="row rv" href="#contact"><span class="mono">Tue</span><h3>First pot (3 h)</h3><span class="mono when">18:30 / 8 seats</span><span class="pr mono">$55</span></a>
+  <a class="row rv" href="#contact"><span class="mono">Sat</span><h3>Wheel, six weeks</h3><span class="mono when">10:00 / 6 seats</span><span class="pr mono">$310</span></a>
+  <a class="row rv" href="#contact"><span class="mono">Sun</span><h3>Glaze day</h3><span class="mono when">12:00 / 10 seats</span><span class="pr mono">$40</span></a>
+  <a class="row rv" href="#contact"><span class="mono">Fri</span><h3>Date night, two wheels</h3><span class="mono when">19:00 / 4 pairs</span><span class="pr mono">$120</span></a>
+</section>
+
+<section class="contact" id="contact">
+  <h2 class="rv">Hands in. Phone away.</h2>
+  <form id="f" novalidate>
+    <input type="email" id="em" placeholder="you@example.com" aria-label="Email address" autocomplete="email">
+    <button type="submit">Save my seat</button>
+  </form>
+  <p class="mono" id="note" role="status"></p>
+  <footer class="mono"><span>Slip Ceramics / 12 Kiln Lane (placeholder)</span><span>Tue-Sun 10-19</span><span>&copy; Template demo</span></footer>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var NS='http://www.w3.org/2000/svg';
+var sm=function(a,b,x){x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+/* profile = radius (0..1 of max half width) at height h (0..1) + height scale */
+var SHAPES=[
+  {hs:.40,f:function(h){return .95*Math.pow(Math.sin(Math.PI*(.07+.86*h)),.55)}},
+  {hs:.58,f:function(h){return .62-.06*sm(0,.07,1-h)*0+.02*Math.sin(h*9)}},
+  {hs:.66,f:function(h){return .56+.03*sm(.85,1,h)}},
+  {hs:.84,f:function(h){return .5+.1*Math.pow(Math.sin(Math.PI*h),2)}},
+  {hs:.88,f:function(h){return .3+.4*Math.pow(Math.sin(Math.PI*Math.pow(h,.85)),1.5)}},
+  {hs:.92,f:function(h){return .22+.5*Math.pow(Math.sin(Math.PI*Math.pow(h,.9)),1.6)+.1*sm(.9,1,h)*(1-sm(.98,1,h)*.4)}}
+];
+var CX=200,BASE=440,R=130,HMAX=360,N=44;
+function prof(p){ /* p 0..5 */
+  var i=Math.min(4,Math.floor(p)),t=sm(0,1,p-i),a=SHAPES[i],b=SHAPES[i+1];
+  return {hs:a.hs+(b.hs-a.hs)*t,f:function(h){return a.f(h)+(b.f(h)-a.f(h))*t}};
+}
+function outline(pr,cx,base,rr,hm){
+  var d='',r=[],l=[],i,h,y,x;
+  for(i=0;i<=N;i++){h=i/N;y=base-pr.hs*hm*h;x=rr*pr.f(h);r.push((cx+x).toFixed(1)+' '+y.toFixed(1));l.push((cx-x).toFixed(1)+' '+y.toFixed(1))}
+  /* bottom edge sits slightly below base so the body meets the wheel head */
+  return 'M'+r.join('L')+'L'+l.reverse().join('L')+'Z';
+}
+/* build rings and ribs once */
+var rings=$('#rings'),ribs=$('#ribs'),RN=9,KN=9,ringEls=[],ribEls=[];
+for(var i=0;i<RN;i++){var e=document.createElementNS(NS,'path');rings.appendChild(e);ringEls.push(e)}
+for(var k=0;k<KN;k++){var q=document.createElementNS(NS,'path');ribs.appendChild(q);ribEls.push(q)}
+var body=$('#body'),shade=$('#shadeP'),rim=$('#rim'),pctEl=$('#pct'),head=$('#head'),shadow=$('#shadow');
+var stepEls=[].slice.call(document.querySelectorAll('#steps li'));
+var lastStep=-1;
+function render(p){ /* p 0..5 */
+  var pr=prof(p),d=outline(pr,CX,BASE,R,HMAX);
+  body.setAttribute('d',d);shade.setAttribute('d',d);
+  var topY=BASE-pr.hs*HMAX,topR=R*pr.f(1),j,k2,h,y,rx,pts;
+  /* rim: closed bowl until step 3 (open) */
+  var open=sm(1.9,2.6,p);
+  rim.setAttribute('cy',topY.toFixed(1));rim.setAttribute('rx',Math.max(topR,2).toFixed(1));rim.setAttribute('ry',(Math.max(topR,2)*.19).toFixed(1));
+  rim.style.opacity=open;
+  /* lathe rings (front arcs) */
+  for(j=0;j<RN;j++){h=(j+.5)/RN;y=BASE-pr.hs*HMAX*h;rx=R*pr.f(h);ringEls[j].setAttribute('d','M'+(CX-rx).toFixed(1)+' '+y.toFixed(1)+'A'+rx.toFixed(1)+' '+(rx*.19).toFixed(1)+' 0 0 0 '+(CX+rx).toFixed(1)+' '+y.toFixed(1))}
+  /* spinning ribs: x = cx + r*sin(theta+phase), opacity by facing */
+  var phase=p*7.2;
+  for(k2=0;k2<KN;k2++){
+    var th=k2/KN*Math.PI*2+phase,s=Math.sin(th),c=Math.cos(th);pts=[];
+    for(var m=0;m<=14;m++){h=m/14;y=BASE-pr.hs*HMAX*h;pts.push((CX+R*pr.f(h)*s).toFixed(1)+' '+y.toFixed(1))}
+    ribEls[k2].setAttribute('d','M'+pts.join('L'));ribEls[k2].setAttribute('stroke-opacity',(Math.max(0,c)*.45).toFixed(2));
+  }
+  head.setAttribute('stroke-dashoffset',(-p*60).toFixed(1));
+  shadow.setAttribute('rx',(R*pr.f(0)*.8+10).toFixed(1));
+  /* colour: raw clay -> wet dark clay -> bisque -> cobalt glaze */
+  var g=sm(4.55,5,p),col=gsap.utils.interpolate(gsap.utils.interpolate('#9a6a4a','#c98a62',sm(0,2.4,p)),'#2447c8',g);
+  body.setAttribute('fill',col);
+  ribs.setAttribute('stroke',g>.5?'#b8c6ff':'#efe9df');
+  var st=Math.min(5,Math.floor(p+.12));
+  if(st!==lastStep){lastStep=st;stepEls.forEach(function(el,n){el.classList.toggle('on',n===st)})}
+  pctEl.textContent=String(Math.round(p/5*100)).padStart(2,'0');
+}
+render(0);
+
+/* shelf pots */
+var POTS=[
+  ['Lantern jar','H 22 cm / cobalt',function(h){return .5+.2*Math.pow(Math.sin(Math.PI*h),1.3)},.8,'#2447c8'],
+  ['Tall bud vase','H 31 cm / sand',function(h){return .2+.2*Math.pow(Math.sin(Math.PI*h*.95),1.6)+.07*sm(.8,1,h)},1,'#d9c7a6'],
+  ['Wide bowl','H 9 cm / rust',function(h){return .5+.45*sm(0,1,h)*(1-.2*h)},.36,'#b2512f'],
+  ['Moon jug','H 24 cm / ink',function(h){return .22+.6*Math.pow(Math.sin(Math.PI*Math.pow(h,.8)),1.3)},.86,'#25221e'],
+  ['Cylinder cup','H 10 cm / moss',function(h){return .46-.03*sm(.8,1,h)},.42,'#6f7d4b'],
+  ['Amphora','H 38 cm / cobalt',function(h){return .24+.46*Math.pow(Math.sin(Math.PI*Math.pow(h,.9)),1.6)+.1*sm(.9,1,h)},1,'#2447c8']
+];
+var track=$('#track');
+POTS.forEach(function(P){
+  var w=document.createElement('div');w.className='pot';
+  var s=document.createElementNS(NS,'svg');s.setAttribute('viewBox','0 0 300 '+(P[3]*300+20));s.setAttribute('aria-hidden','true');
+  var H=P[3]*300,pr={hs:1,f:P[2]},dd=outline(pr,150,H+10,128,H);
+  var a=document.createElementNS(NS,'path');a.setAttribute('d',dd);a.setAttribute('fill',P[4]);
+  var b=document.createElementNS(NS,'path');b.setAttribute('d',dd);b.setAttribute('fill','url(#shade)');
+  var r0=128*P[2](1),e=document.createElementNS(NS,'ellipse');e.setAttribute('cx',150);e.setAttribute('cy',10);e.setAttribute('rx',r0);e.setAttribute('ry',r0*.19);e.setAttribute('fill','#14110f');
+  s.appendChild(a);s.appendChild(b);s.appendChild(e);
+  w.appendChild(s);w.insertAdjacentHTML('beforeend','<h3>'+P[0]+'</h3><span class="mono">'+P[1]+'</span>');track.appendChild(w);
+});
+/* gradient referenced by shelf svgs lives in the wheel svg (same document) */
+
+/* form stub */
+$('#f').addEventListener('submit',function(e){e.preventDefault();var v=$('#em').value.trim(),n=$('#note');
+  n.textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?'Thanks - this demo form sends nothing. Connect it to your own tool.':'Please enter a valid email address.'});
+
+/* manifesto words */
+var mp=$('#mani');mp.innerHTML=mp.textContent.split(' ').map(function(w){return '<span class="w">'+w+'</span>'}).join(' ');
+
+var reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(window.gsap&&window.ScrollTrigger&&!reduce){
+  gsap.registerPlugin(ScrollTrigger);
+  document.documentElement.classList.add('anim');
+  gsap.to('#bar',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:.2}});
+  gsap.from('.hero h1 .l',{yPercent:110,duration:1.1,ease:'power4.out',stagger:.12,delay:.1});
+  /* wheel: one scrubbed proxy drives render() */
+  var proxy={p:0};
+  gsap.to(proxy,{p:5,ease:'none',onUpdate:function(){render(proxy.p)},
+    scrollTrigger:{trigger:'#wheel',start:'top top',end:function(){return '+='+innerHeight*4.6},pin:true,scrub:.5,invalidateOnRefresh:true,refreshPriority:1}});
+  /* manifesto: words light up */
+  gsap.to('#mani .w',{opacity:1,stagger:.12,ease:'none',scrollTrigger:{trigger:'#mani',start:'top 78%',end:'bottom 55%',scrub:true}});
+  /* shelf: pinned sideways travel */
+  var tr=$('#track');
+  var dist=function(){return Math.max(0,tr.scrollWidth-innerWidth)};
+  gsap.to(tr,{x:function(){return -dist()},ease:'none',scrollTrigger:{trigger:'#shelf',start:'top top',end:function(){return '+='+(dist()+innerHeight*.4)},pin:true,scrub:.6,invalidateOnRefresh:true,refreshPriority:1}});
+  ScrollTrigger.batch('.rv',{start:'top 88%',once:true,onEnter:function(b){gsap.to(b,{opacity:1,y:0,duration:.8,stagger:.1,ease:'power3.out'})}});
+}else{
+  render(5);
+  $('#steps').querySelectorAll('li').forEach(function(l){l.classList.add('on')});
+  $('#steps').querySelectorAll('.d').forEach(function(d){d.style.display='inline'});
+}
+})();
+</script>
+</body>
+</html>

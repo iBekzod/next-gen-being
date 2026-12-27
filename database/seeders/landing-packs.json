@@ -295,5 +295,24 @@
     "price_design": 14,
     "price_bundle": 18,
     "design_desc": "The complete, self-contained page (one HTML file with SVG and CSS, no WebGL) - the exact demo above."
+  },
+  {
+    "slug": "slip-ceramics-wheel-scroll",
+    "title": "Slip - Ceramics Studio Pottery-Wheel Scroll Website",
+    "tagline": "A lump of clay is thrown into a glazed vase as you scroll.",
+    "description": "A scroll site for a ceramics studio. A pinned pottery-wheel scene morphs one clay profile through six steps (wedge, centre, open, pull, shape, glaze) while lathe ribs spin and the clay turns to cobalt glaze. Then a pinned shelf of six pots slides sideways, a manifesto lights up word by word, and a class list and booking form finish the page. The palette is paper, ink and one cobalt, set in Bricolage Grotesque and DM Mono.\n\nOne HTML file, no build step, no images: each pot is drawn by one small function (radius at each height) as inline SVG. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they fail, all content shows without animation, and reduced-motion shows the finished vase. Fonts come from Google Fonts. The layout is responsive down to 390px with its own pinned mobile scene. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. All names, prices and addresses are placeholders.",
+    "category": "landing",
+    "tags": [
+      "ceramics",
+      "pottery",
+      "craft studio",
+      "svg morph",
+      "scroll animation",
+      "gsap"
+    ],
+    "price_prompt": 0,
+    "price_design": 14,
+    "price_bundle": 18,
+    "design_desc": "The complete, self-contained page (one HTML file with SVG and CSS, no WebGL) - the exact demo above."
   }
 ]
