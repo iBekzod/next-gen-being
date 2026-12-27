@@ -58,7 +58,7 @@ button,input{font:inherit;color:inherit}
 .nav ul{display:flex;gap:clamp(18px,3vw,40px);margin-left:auto}
 .nav a:not(.btn){text-decoration:none;font-weight:500;padding:12px 0;display:inline-block}
 .nav .btn{min-height:44px;padding:0 20px}
-.h1{font:800 18vw/.86 var(--display);letter-spacing:-.025em;text-transform:uppercase;margin-top:auto;padding-top:20px}
+.h1{font:800 18vw/.86 var(--display);letter-spacing:.02em;font-kerning:none;font-variant-ligatures:none;text-transform:uppercase;margin-top:auto;padding-top:20px}
 .h1 span{display:block;white-space:nowrap}
 .h1 .ln{display:block;overflow:clip;padding:.04em 0}
 .h1 .ch{display:inline-block}
@@ -203,13 +203,14 @@ button,input{font:inherit;color:inherit}
   .h1{font-size:17.6vw}
   .hero-foot{flex-direction:column;align-items:flex-start}
   .sticker{align-self:flex-end;margin:6px 6px 0 0}
-  .lu-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  .lu-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;align-content:center}
+  .lu-wrap{height:min(calc(var(--h)*10),66dvh)}
   .lu-head p{display:none}
   .lu-wrap{--fs:12.6vw}
-  .lu-panel{grid-template-columns:minmax(0,1fr) minmax(0,185px);align-items:center;padding:14px 0 22px;gap:16px}
+  .lu-panel{grid-template-columns:minmax(0,1fr) minmax(0,185px);align-items:center;padding:14px 0 14px;gap:16px}
   .lu-time{font-size:3rem}
   .lu-stagename{font-size:1.05rem}
-  .lu-map{max-height:170px}
+  .lu-map{max-height:210px}
   .tt-panel{grid-template-columns:minmax(0,1fr)}
   .tt-axis{display:none}
   .tt-stage{padding:18px 0 10px}
