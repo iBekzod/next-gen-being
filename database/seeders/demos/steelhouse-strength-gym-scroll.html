@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steelhouse Strength Club</title>
+<meta name="description" content="Steelhouse is a strength and conditioning gym built around barbells and kettlebells. Coached lifting, a planned training week, and a floor that is never crowded.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#121314; --bg2:#1a1c1d; --line:#34373a; --ink:#ebeae6; --mute:#a5a49f; --acc:#f26a21; --accink:#141414;
+  --ease:cubic-bezier(.23,1,.32,1);
+  --disp:"Oswald","Arial Narrow",Impact,sans-serif; --body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pad:clamp(20px,5vw,72px); --nav:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--body);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>")}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+h1,h2,h3{font-family:var(--disp);font-weight:700;text-transform:uppercase;line-height:1;letter-spacing:.005em}
+.skip{position:absolute;left:12px;top:-60px;background:var(--acc);color:var(--accink);padding:12px 16px;z-index:100;font-weight:600}
+.skip:focus{top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;background:var(--acc);color:var(--accink);
+  font:600 16px/1 var(--body);text-decoration:none;border:0;border-radius:0;cursor:pointer;white-space:nowrap;
+  transition:transform 160ms var(--ease),background-color 160ms ease}
+.btn:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:#ff7d3a}}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+@media (hover:hover) and (pointer:fine){.btn.ghost:hover{background:var(--ink);color:var(--accink)}}
+
+/* nav */
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:50;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);
+  background:rgba(18,19,20,.94);border-bottom:1px solid var(--line)}
+.logo{font:700 24px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+.logo b{color:var(--acc)}
+.nav ul{display:flex;gap:30px;list-style:none}
+.nav ul a{font-size:15px;text-decoration:none;color:var(--mute);padding:12px 0;transition:color 160ms ease}
+@media (hover:hover){.nav ul a:hover{color:var(--ink)}}
+.nav .btn{min-height:44px;padding:0 20px;font-size:15px}
+@media (max-width:860px){.nav ul{display:none}}
+
+/* hero */
+.hero{position:relative;min-height:100dvh;display:flex;align-items:center;padding:calc(var(--nav) + 32px) var(--pad) 56px;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero-copy{position:relative;z-index:2;max-width:880px}
+.hero h1{font-size:clamp(3.6rem,10.4vw,10rem);margin-bottom:28px}
+.hero h1 span{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 span i{display:block;font-style:normal}
+.hero h1 .o{color:transparent;-webkit-text-stroke:2px var(--ink)}
+.hero p{max-width:30em;font-size:clamp(1.05rem,1.6vw,1.3rem);color:var(--mute);margin-bottom:36px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:14px}
+.heroplate{position:absolute;right:calc(-1 * min(14vw,200px));top:50%;width:min(66vw,820px);aspect-ratio:1;margin-top:calc(min(66vw,820px) / -2 + 24px);z-index:1;will-change:transform}
+.heroplate svg{width:100%;height:100%;display:block}
+@media (max-width:760px){.heroplate{width:112vw;right:-48vw;top:auto;bottom:-22vw;margin-top:0;opacity:.8}.hero{align-items:flex-start}}
+
+/* load stage */
+.load{position:relative;background:var(--bg2);border-bottom:1px solid var(--line)}
+.stage{position:relative;height:100dvh;min-height:560px;padding:calc(var(--nav) + 28px) var(--pad) 36px;display:grid;grid-template-rows:auto 1fr auto;gap:20px;overflow:hidden}
+.kgrow{display:flex;align-items:flex-end;gap:14px}
+.kg{font:700 clamp(6rem,14vw,12rem)/.8 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.kgu{font:500 clamp(1.6rem,4vw,3.2rem)/1 var(--disp);color:var(--acc);padding-bottom:.18em}
+.bar{align-self:center;width:100%}
+.bar svg{width:100%;height:auto;display:block;max-height:38vh}
+.capwrap{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end}
+.caps{display:grid;gap:22px;max-width:36em}
+.cap h2{font-size:clamp(2rem,4.6vw,3.8rem);margin-bottom:8px}
+.cap p{color:var(--mute);max-width:32em}
+.ticks{display:flex;gap:0;list-style:none;border:1px solid var(--line)}
+.ticks li{padding:12px 18px;font:500 20px/1 var(--disp);color:var(--mute);border-right:1px solid var(--line);min-width:84px;text-align:center;transition:color 160ms ease,background-color 160ms ease}
+.ticks li:last-child{border-right:0}
+.ticks li.on{background:var(--acc);color:var(--accink)}
+html.anim .caps{position:relative;display:block;min-height:10.5rem}
+html.anim .cap{position:absolute;left:0;top:0;right:0;opacity:0}
+html.anim .cap:first-child{opacity:1}
+@media (max-width:760px){.capwrap{grid-template-columns:1fr}.ticks{width:100%}.ticks li{flex:1;min-width:0;padding:12px 4px}html.anim .caps{min-height:12rem}}
+
+/* week */
+.week{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
+.track{display:grid;gap:0}
+.panel{padding:56px var(--pad);border-top:1px solid var(--line)}
+.panel:first-child{border-top:0}
+.panel.intro h2{font-size:clamp(3rem,8vw,7.4rem);margin-bottom:22px}
+.panel.intro p{color:var(--mute);max-width:24em;font-size:1.1rem}
+.day{font:700 clamp(5rem,13vw,10rem)/.85 var(--disp);color:transparent;-webkit-text-stroke:2px var(--ink);text-transform:uppercase;margin-bottom:14px}
+.panel h3{font-size:clamp(1.8rem,3vw,2.6rem);color:var(--acc);margin-bottom:18px}
+.panel ul{list-style:none;display:grid;gap:10px;max-width:28em}
+.panel li{padding-left:18px;position:relative}
+.panel li::before{content:"";position:absolute;left:0;top:.72em;width:8px;height:2px;background:var(--acc)}
+.pan .track{display:flex;width:max-content;height:100dvh}
+.pan .panel{flex:0 0 auto;width:min(44vw,640px);height:100%;padding:calc(var(--nav) + 40px) 48px 60px;border-top:0;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:flex-end}
+.pan .panel.intro{width:min(54vw,760px);border-left:0;padding-left:var(--pad);justify-content:center}
+.pan .panel:last-child{margin-right:12vw}
+.wprog{display:none}
+.pan .wprog{display:block;position:absolute;left:var(--pad);right:var(--pad);bottom:28px;height:3px;background:var(--line)}
+.pan .wprog i{display:block;height:100%;background:var(--acc);transform:scaleX(0);transform-origin:0 50%}
+
+/* coaches */
+.coaches{padding:clamp(72px,10vw,140px) var(--pad);border-bottom:1px solid var(--line)}
+.coaches>h2{font-size:clamp(2.6rem,6vw,5.4rem);margin-bottom:48px;max-width:12em}
+.co{border-top:1px solid var(--line)}
+.co:last-child{border-bottom:1px solid var(--line)}
+.co button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;width:100%;min-height:44px;padding:20px 0;cursor:pointer}
+.co button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.co .nm{font:700 clamp(2.6rem,8.4vw,7.6rem)/.95 var(--disp);text-transform:uppercase;transition:color 200ms ease,transform 260ms var(--ease)}
+.co .pl{width:44px;height:44px;position:relative;flex:none}
+.co .pl::before,.co .pl::after{content:"";position:absolute;left:10px;right:10px;top:21px;height:2px;background:var(--acc);transition:transform 260ms var(--ease)}
+.co .pl::after{transform:rotate(90deg)}
+.co button[aria-expanded="true"] .pl::after{transform:rotate(0)}
+.co button[aria-expanded="true"] .nm{color:var(--acc)}
+@media (hover:hover){.co button:hover .nm{transform:translateX(10px)}}
+.co .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows 280ms var(--ease)}
+.co .more>div{overflow:hidden}
+.co .more.open{grid-template-rows:1fr}
+.co .more .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px 48px;padding:4px 0 36px}
+.co .more h3{font-size:1.5rem;color:var(--acc)}
+.co .more p{color:var(--mute);max-width:34em}
+@media (max-width:760px){.co .more .in{grid-template-columns:1fr}}
+html:not(.js) .co .more{grid-template-rows:1fr}
+
+/* plans */
+.plans{padding:clamp(72px,10vw,140px) 0 0;border-bottom:1px solid var(--line)}
+.plans>h2{max-width:13em;font-size:clamp(2.6rem,6vw,5.4rem);padding:0 var(--pad);margin-bottom:12px}
+.plans>p.note{padding:0 var(--pad);margin-top:20px;color:var(--mute);margin-bottom:44px;max-width:44em}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.4fr) auto;gap:24px 40px;align-items:center;padding:34px var(--pad);border-top:1px solid var(--line);transition:background-color 200ms ease}
+.plan h3{font-size:clamp(2rem,3.6vw,3.2rem)}
+.plan .pr{font:700 clamp(2.4rem,4.6vw,4.4rem)/1 var(--disp)}
+.plan .pr small{font:500 1rem/1 var(--body);color:var(--mute);white-space:nowrap}.plan .pr{white-space:nowrap}
+.plan ul{list-style:none;display:grid;gap:4px;color:var(--mute)}
+.plan.hot{background:var(--acc);color:var(--accink);border-top-color:var(--acc)}
+.plan.hot ul,.plan.hot .pr small{color:#2a1608}
+.plan.hot .btn{background:var(--accink);color:var(--ink)}
+@media (hover:hover){.plan.hot .btn:hover{background:#000}}
+@media (hover:hover){.plan:not(.hot):hover{background:var(--bg2)}}
+@media (max-width:980px){.plan{grid-template-columns:1fr auto;}.plan ul{grid-column:1/-1;order:3}.plan .btn{grid-column:1/-1;order:4}}
+
+/* timetable */
+.tt{padding:clamp(72px,10vw,140px) var(--pad);border-bottom:1px solid var(--line)}
+.tt h2{font-size:clamp(2.6rem,6vw,5.4rem);margin-bottom:36px}
+.tabs{display:flex;flex-wrap:wrap;gap:0;margin-bottom:0;border:1px solid var(--line);width:max-content;max-width:100%}
+.tab{all:unset;box-sizing:border-box;min-width:76px;min-height:48px;display:flex;align-items:center;justify-content:center;padding:0 16px;font:500 20px/1 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--mute);cursor:pointer;border-right:1px solid var(--line);transition:background-color 160ms ease,color 160ms ease}
+.tab:last-child{border-right:0}
+.tab:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.tab[aria-selected="true"]{background:var(--acc);color:var(--accink)}
+@media (hover:hover){.tab[aria-selected="false"]:hover{color:var(--ink)}}
+.tp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:28px;border-top:1px solid var(--line)}
+.tp[data-off]{display:none}
+html:not(.js) .tp[data-off]{display:grid}
+.grp{padding:24px 28px 12px 0}
+.grp+.grp{padding-left:28px;border-left:1px solid var(--line)}
+.grp h4{font:700 1.6rem/1.1 var(--disp);text-transform:uppercase;margin-bottom:16px}
+.grp ul{list-style:none;display:grid;gap:18px}
+.grp li{display:grid;grid-template-columns:auto 1fr;column-gap:16px}
+.grp time{font:500 1.35rem/1.25 var(--disp);color:var(--acc);font-variant-numeric:tabular-nums}
+.grp .sn{font-weight:600}
+.grp .sc{grid-column:2;color:var(--mute);font-size:.95rem}
+.grp .empty{color:var(--mute);display:block}
+@media (max-width:860px){.tabs{width:100%;flex-wrap:nowrap}.tab{flex:1;min-width:0;padding:0}.tp{grid-template-columns:1fr}.grp,.grp+.grp{padding:22px 0 8px;border-left:0}.grp+.grp{border-top:1px solid var(--line)}}
+
+/* join */
+.join{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 80px;padding:clamp(72px,10vw,140px) var(--pad);background:var(--acc);color:var(--accink)}
+.join h2{font-size:clamp(3rem,7.4vw,7rem);margin-bottom:20px}
+.join .lead{font-size:1.15rem;max-width:24em;color:#1f1409}
+form{display:grid;gap:22px;align-content:start}
+.f label{display:block;font-weight:600;margin-bottom:8px}
+.f input,.f select{width:100%;min-height:52px;padding:0 14px;font:400 17px var(--body);color:var(--ink);background:var(--bg);border:2px solid var(--bg);border-radius:0;appearance:none}
+.f select{background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 22px) 23px,calc(100% - 16px) 23px;background-size:6px 6px;background-repeat:no-repeat}
+.f input:focus-visible,.f select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.f .hint{font-size:.9rem;margin-top:6px;color:#1f1409}
+.f .err{display:none;margin-top:6px;font-weight:600;color:#5a0b0b;background:#fbe4dc;padding:6px 10px}
+.f.bad .err{display:block}
+.f.bad input,.f.bad select{border-color:#5a0b0b}
+form .btn{background:var(--accink);color:var(--ink);justify-self:start}
+@media (hover:hover){form .btn:hover{background:#000}}
+.ok{display:none;background:var(--bg);color:var(--ink);padding:32px}
+.ok h3{font-size:2.4rem;color:var(--acc);margin-bottom:10px}
+.ok p{color:var(--mute)}
+.join.sent form{display:none}.join.sent .ok{display:block}
+@media (max-width:860px){.join{grid-template-columns:1fr}}
+
+footer{padding:56px var(--pad) 44px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;color:var(--mute);font-size:.95rem}
+footer .logo{color:var(--ink)}
+footer h5{font:500 1.1rem/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);margin-bottom:12px}
+footer .fine{grid-column:1/-1;border-top:1px solid var(--line);padding-top:22px;font-size:.85rem}
+@media (max-width:860px){footer{grid-template-columns:1fr 1fr}}
+
+html.anim .rv{opacity:0;transform:translateY(24px);transition:opacity 500ms var(--ease),transform 600ms var(--ease)}
+html.anim .rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}.rv{opacity:1!important;transform:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <a class="logo" href="#top" aria-label="Steelhouse home">Steel<b>house</b></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="#method">Method</a></li><li><a href="#week">Week</a></li><li><a href="#coaches">Coaches</a></li><li><a href="#plans">Plans</a></li><li><a href="#timetable">Timetable</a></li>
+  </ul></nav>
+  <a class="btn" href="#join">Book a free session</a>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="hero-copy">
+    <h1 aria-label="Heavy, done properly."><span><i>Heavy,</i></span><span><i class="o">done</i></span><span><i>properly.</i></span></h1>
+    <p>A strength gym for people who train on purpose. Barbells, kettlebells, and coaches who count your reps.</p>
+    <div class="ctas"><a class="btn" href="#join">Book a free session</a><a class="btn ghost" href="#week">See the week</a></div>
+  </div>
+  <div class="heroplate" id="heroPlate" aria-hidden="true">
+    <svg viewBox="0 0 600 600" role="img" focusable="false">
+      <defs><path id="rim" d="M300 300 m-232 0 a232 232 0 1 1 464 0 a232 232 0 1 1 -464 0"/></defs>
+      <circle cx="300" cy="300" r="296" fill="#1b1d1f" stroke="#3b3e41" stroke-width="2"/>
+      <circle cx="300" cy="300" r="270" fill="none" stroke="#f26a21" stroke-width="12"/>
+      <circle cx="300" cy="300" r="250" fill="#202325" stroke="#2f3235" stroke-width="2"/>
+      <circle cx="300" cy="300" r="170" fill="none" stroke="#2f3235" stroke-width="2"/>
+      <circle cx="300" cy="300" r="110" fill="#17191a" stroke="#3b3e41" stroke-width="2"/>
+      <circle cx="300" cy="300" r="34" fill="#121314" stroke="#4a4e52" stroke-width="3"/>
+      <text font-family="Oswald,Arial Narrow,sans-serif" font-weight="700" font-size="40" letter-spacing="14" fill="#8a8984"><textPath href="#rim" startOffset="2%">20 KG STEELHOUSE 20 KG STEELHOUSE 20 KG</textPath></text>
+    </svg>
+  </div>
+</section>
+
+<section class="load" id="method" aria-labelledby="loadH">
+  <div class="stage" id="stage">
+    <div class="kgrow"><div class="kg" id="kg" aria-hidden="true">140</div><div class="kgu" aria-hidden="true">kg</div></div>
+    <div class="bar" aria-hidden="true">
+      <svg viewBox="0 0 1200 380" id="barSvg" focusable="false">
+        <rect x="20" y="186" width="1160" height="8" fill="#8a8f93"/>
+        <rect x="430" y="183" width="340" height="14" fill="#5d6266"/>
+        <rect x="300" y="170" width="14" height="40" fill="#2f3235"/><rect x="886" y="170" width="14" height="40" fill="#2f3235"/>
+        <rect x="20" y="176" width="50" height="28" fill="#2f3235"/><rect x="1130" y="176" width="50" height="28" fill="#2f3235"/>
+        <g id="platesL"></g><g id="platesR"></g>
+      </svg>
+    </div>
+    <div class="capwrap">
+      <div class="caps" id="caps" aria-live="off">
+        <div class="cap"><h2 id="loadH">Start with the empty bar.</h2><p>20 kg. Every member begins here, however strong you already are.</p></div>
+        <div class="cap"><h2>Add what you earned.</h2><p>Plates go on when your coach says the last set was clean.</p></div>
+        <div class="cap"><h2>Hold the position.</h2><p>Bracing, breath, bar path. We film the set and talk about it.</p></div>
+        <div class="cap"><h2>Then go again.</h2><p>Heavier is a plan, not a mood. The whole week is programmed ahead.</p></div>
+      </div>
+      <ol class="ticks" id="ticks" aria-label="Bar weight steps"><li>20</li><li>60</li><li>100</li><li class="on">140</li></ol>
+    </div>
+  </div>
+</section>
+
+<section class="week" id="week" aria-labelledby="weekH">
+  <div class="track" id="track">
+    <article class="panel intro"><h2 id="weekH">A week, planned in advance.</h2><p>You never arrive and wonder what to do. Each day has one main lift and a short list of work around it.</p></article>
+    <article class="panel"><div class="day" aria-hidden="true">Mon</div><h3>Squat</h3><ul><li>Back squat 5 x 5</li><li>Pause squat 3 x 3</li><li>Split squat 3 x 8 each side</li><li>Trunk work, 10 minutes</li></ul></article>
+    <article class="panel"><div class="day" aria-hidden="true">Tue</div><h3>Press and pull</h3><ul><li>Bench or overhead press 5 x 5</li><li>Barbell row 4 x 6</li><li>Weighted chin-up 4 x 5</li><li>Farmer carries, 3 rounds</li></ul></article>
+    <article class="panel"><div class="day" aria-hidden="true">Wed</div><h3>Conditioning</h3><ul><li>Sled push 6 x 20 m</li><li>Rower 4 x 500 m</li><li>Kettlebell swing ladder</li><li>Easy walk to finish</li></ul></article>
+    <article class="panel"><div class="day" aria-hidden="true">Thu</div><h3>Deadlift</h3><ul><li>Work up to one heavy triple</li><li>Romanian deadlift 3 x 8</li><li>Back extension 3 x 12</li><li>Grip finisher</li></ul></article>
+    <article class="panel"><div class="day" aria-hidden="true">Sat</div><h3>Open floor</h3><ul><li>Pick your weakest lift, a coach is on the floor</li><li>Mobility block, 20 minutes</li><li>Test day once a month</li></ul></article>
+  </div>
+  <div class="wprog" aria-hidden="true"><i id="wbar"></i></div>
+</section>
+
+<section class="coaches" id="coaches" aria-labelledby="coH">
+  <h2 id="coH" class="rv">Four coaches. One shared plan.</h2>
+  <div class="co rv">
+    <h3 style="all:unset;display:block"><button type="button" aria-expanded="true" aria-controls="c1"><span class="nm">Marta Kowal</span><span class="pl" aria-hidden="true"></span></button></h3>
+    <div class="more open" id="c1" role="region"><div><div class="in"><h3>Barbell lifting</h3><p>Runs the strength cycles and the deadlift workshop. Teaches the snatch and clean to anyone willing to start with a broom handle.</p></div></div></div>
+  </div>
+  <div class="co rv">
+    <h3 style="all:unset;display:block"><button type="button" aria-expanded="false" aria-controls="c2"><span class="nm">Dev Okafor</span><span class="pl" aria-hidden="true"></span></button></h3>
+    <div class="more" id="c2" role="region"><div><div class="in"><h3>Kettlebells and conditioning</h3><p>Leads the swing classes, sleds and rower sessions. Programs work you can finish with good form while tired.</p></div></div></div>
+  </div>
+  <div class="co rv">
+    <h3 style="all:unset;display:block"><button type="button" aria-expanded="false" aria-controls="c3"><span class="nm">Lina Aristova</span><span class="pl" aria-hidden="true"></span></button></h3>
+    <div class="more" id="c3" role="region"><div><div class="in"><h3>Return to lifting</h3><p>Works with people coming back from injury or a long break. Sets the pace, writes the load, checks in every week.</p></div></div></div>
+  </div>
+  <div class="co rv">
+    <h3 style="all:unset;display:block"><button type="button" aria-expanded="false" aria-controls="c4"><span class="nm">Tomas Reyes</span><span class="pl" aria-hidden="true"></span></button></h3>
+    <div class="more" id="c4" role="region"><div><div class="in"><h3>Barbell basics</h3><p>Takes every new member through the first six sessions: squat, hinge, press, row, carry, and how to rack a bar safely.</p></div></div></div>
+  </div>
+</section>
+
+<section class="plans" id="plans" aria-labelledby="plH">
+  <h2 id="plH">Pay for the floor, or for the coach.</h2>
+  <p class="note">Names, prices and inclusions on this page are placeholders. Replace them with your own.</p>
+  <div class="plan rv"><h3>Drop-in</h3><div class="pr">$14<small> per visit</small></div><ul><li>One open-floor session</li><li>Equipment briefing at the door</li></ul><a class="btn ghost" href="#join">Book a free session</a></div>
+  <div class="plan hot rv"><h3>Club</h3><div class="pr">$79<small> per month</small></div><ul><li>Unlimited open floor</li><li>All group classes</li><li>The planned training week</li></ul><a class="btn" href="#join">Book a free session</a></div>
+  <div class="plan rv"><h3>Coached</h3><div class="pr">$159<small> per month</small></div><ul><li>Everything in Club</li><li>Your own program, reviewed weekly</li><li>Two one-to-one sessions</li></ul><a class="btn ghost" href="#join">Book a free session</a></div>
+</section>
+
+<section class="tt" id="timetable" aria-labelledby="ttH">
+  <h2 id="ttH" class="rv">When the doors are open.</h2>
+  <div class="tabs" role="tablist" aria-label="Day of the week" id="tabs">
+<button class="tab" role="tab" id="tab-Mon" aria-controls="tp-Mon" aria-selected="true" tabindex="0" type="button">Mon</button>
+<button class="tab" role="tab" id="tab-Tue" aria-controls="tp-Tue" aria-selected="false" tabindex="-1" type="button">Tue</button>
+<button class="tab" role="tab" id="tab-Wed" aria-controls="tp-Wed" aria-selected="false" tabindex="-1" type="button">Wed</button>
+<button class="tab" role="tab" id="tab-Thu" aria-controls="tp-Thu" aria-selected="false" tabindex="-1" type="button">Thu</button>
+<button class="tab" role="tab" id="tab-Fri" aria-controls="tp-Fri" aria-selected="false" tabindex="-1" type="button">Fri</button>
+<button class="tab" role="tab" id="tab-Sat" aria-controls="tp-Sat" aria-selected="false" tabindex="-1" type="button">Sat</button>
+  </div>
+<div class="tp" role="tabpanel" id="tp-Mon" aria-labelledby="tab-Mon"><div class="grp"><h4>Morning</h4><ul><li><time>06:30</time><span class="sn">Barbell Basics</span><span class="sc">Coach Reyes</span></li><li><time>07:30</time><span class="sn">Coached Open Gym</span><span class="sc">Coach Okafor</span></li></ul></div><div class="grp"><h4>Midday</h4><ul><li><time>12:15</time><span class="sn">Kettlebell 45</span><span class="sc">Coach Okafor</span></li></ul></div><div class="grp"><h4>Evening</h4><ul><li><time>18:00</time><span class="sn">Strength Cycle: Squat</span><span class="sc">Coach Kowal</span></li><li><time>19:15</time><span class="sn">Conditioning Floor</span><span class="sc">Coach Okafor</span></li></ul></div></div>
+<div class="tp" role="tabpanel" id="tp-Tue" aria-labelledby="tab-Tue" data-off><div class="grp"><h4>Morning</h4><ul><li><time>06:30</time><span class="sn">Press and Pull</span><span class="sc">Coach Kowal</span></li></ul></div><div class="grp"><h4>Midday</h4><ul><li><time>12:15</time><span class="sn">Mobility 30</span><span class="sc">Coach Aristova</span></li></ul></div><div class="grp"><h4>Evening</h4><ul><li><time>18:00</time><span class="sn">Strength Cycle: Press</span><span class="sc">Coach Kowal</span></li><li><time>19:15</time><span class="sn">Barbell Basics</span><span class="sc">Coach Reyes</span></li></ul></div></div>
+<div class="tp" role="tabpanel" id="tp-Wed" aria-labelledby="tab-Wed" data-off><div class="grp"><h4>Morning</h4><ul><li><time>06:30</time><span class="sn">Sled and Rower</span><span class="sc">Coach Okafor</span></li><li><time>07:30</time><span class="sn">Coached Open Gym</span><span class="sc">Coach Aristova</span></li></ul></div><div class="grp"><h4>Midday</h4><ul><li><time>12:15</time><span class="sn">Kettlebell 45</span><span class="sc">Coach Okafor</span></li></ul></div><div class="grp"><h4>Evening</h4><ul><li><time>18:00</time><span class="sn">Conditioning Floor</span><span class="sc">Coach Okafor</span></li></ul></div></div>
+<div class="tp" role="tabpanel" id="tp-Thu" aria-labelledby="tab-Thu" data-off><div class="grp"><h4>Morning</h4><ul><li><time>06:30</time><span class="sn">Deadlift Workshop</span><span class="sc">Coach Kowal</span></li></ul></div><div class="grp"><h4>Midday</h4><ul><li><time>12:15</time><span class="sn">Return to Lifting</span><span class="sc">Coach Aristova</span></li></ul></div><div class="grp"><h4>Evening</h4><ul><li><time>18:00</time><span class="sn">Strength Cycle: Deadlift</span><span class="sc">Coach Kowal</span></li><li><time>19:15</time><span class="sn">Barbell Basics</span><span class="sc">Coach Reyes</span></li></ul></div></div>
+<div class="tp" role="tabpanel" id="tp-Fri" aria-labelledby="tab-Fri" data-off><div class="grp"><h4>Morning</h4><ul><li><time>06:30</time><span class="sn">Coached Open Gym</span><span class="sc">Coach Reyes</span></li></ul></div><div class="grp"><h4>Midday</h4><ul><li><time>12:15</time><span class="sn">Kettlebell 45</span><span class="sc">Coach Okafor</span></li></ul></div><div class="grp"><h4>Evening</h4><ul><li><time>17:30</time><span class="sn">Technique Clinic</span><span class="sc">Coach Kowal</span></li></ul></div></div>
+<div class="tp" role="tabpanel" id="tp-Sat" aria-labelledby="tab-Sat" data-off><div class="grp"><h4>Morning</h4><ul><li><time>09:00</time><span class="sn">Open Floor, coach on duty</span><span class="sc">Coach Reyes</span></li><li><time>10:30</time><span class="sn">Mobility 30</span><span class="sc">Coach Aristova</span></li></ul></div><div class="grp"><h4>Midday</h4><ul><li><time>12:00</time><span class="sn">Monthly Test Day</span><span class="sc">Coach Kowal</span></li></ul></div><div class="grp"><h4>Evening</h4><ul><li class="empty">No session. The floor is closed.</li></ul></div></div>
+</section>
+
+<section class="join" id="join" aria-labelledby="jH">
+  <div><h2 id="jH">Come lift once, free.</h2><p class="lead">Tell us where you are with training. A coach will set up a first session and show you around the floor.</p></div>
+  <div>
+    <form id="form" novalidate>
+      <div class="f" data-f="name"><label for="n">Your name</label><input id="n" name="name" autocomplete="name" required aria-describedby="n-e"><div class="err" id="n-e" role="alert">Enter your name so we know who to ask for.</div></div>
+      <div class="f" data-f="email"><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" required aria-describedby="e-h e-e"><div class="hint" id="e-h">We reply within a day.</div><div class="err" id="e-e" role="alert">Enter an email like name@example.com.</div></div>
+      <div class="f" data-f="goal"><label for="g">What do you want from training?</label><select id="g" name="goal" required aria-describedby="g-e"><option value="">Choose one</option><option>Get stronger</option><option>Learn the lifts</option><option>Lose fat and keep muscle</option><option>Return after a break</option></select><div class="err" id="g-e" role="alert">Pick the closest goal.</div></div>
+      <button class="btn" type="submit">Book a free session</button>
+    </form>
+    <div class="ok" id="ok" role="status" tabindex="-1"><h3>You are on the list.</h3><p>This demo form sends nothing. Connect it to your own email or booking tool before launch.</p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div><a class="logo" href="#top">Steel<b>house</b></a><p style="margin-top:12px">Strength and conditioning club.</p></div>
+  <div><h5>Visit</h5><p>14 Foundry Lane<br>Placeholder address</p></div>
+  <div><h5>Hours</h5><p>Mon to Fri 06:00 to 21:00<br>Sat 08:00 to 14:00</p></div>
+  <div><h5>Contact</h5><p>hello@steelhouse.example</p></div>
+  <p class="fine">Steelhouse is a fictional brand used for this template. All names, prices, hours and coaches are placeholders.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+var root=document.documentElement; root.classList.add('js');
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var hasG=!!(window.gsap&&window.ScrollTrigger);
+var animate=hasG&&!reduce;
+
+/* plates: three pairs of 20 kg plates, built once */
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  function mk(g,x,i){
+    var gr=document.createElementNS(NS,'g'); gr.setAttribute('class','pl pl'+i);
+    var r=document.createElementNS(NS,'rect'); r.setAttribute('x',x);r.setAttribute('y',20);r.setAttribute('width',30);r.setAttribute('height',340);r.setAttribute('fill','#2a2d30');r.setAttribute('stroke','#4f5357');r.setAttribute('stroke-width','2');
+    var s=document.createElementNS(NS,'rect'); s.setAttribute('x',x);s.setAttribute('y',174);s.setAttribute('width',30);s.setAttribute('height',32);s.setAttribute('fill','#f26a21');
+    gr.appendChild(r);gr.appendChild(s);g.appendChild(gr);
+  }
+  var L=document.getElementById('platesL'),R=document.getElementById('platesR');
+  for(var i=0;i<3;i++){mk(L,262-i*36,i+1);mk(R,908+i*36,i+1);}
+})();
+
+/* timetable tabs */
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tab')), panels=[].slice.call(document.querySelectorAll('.tp'));
+  function show(i,focus){tabs.forEach(function(t,k){var on=k===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus();});
+    panels.forEach(function(p,k){if(k===i)p.removeAttribute('data-off');else p.setAttribute('data-off','');});}
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){show(i)});
+    t.addEventListener('keydown',function(e){var n=null;if(e.key==='ArrowRight')n=(i+1)%tabs.length;if(e.key==='ArrowLeft')n=(i-1+tabs.length)%tabs.length;if(e.key==='Home')n=0;if(e.key==='End')n=tabs.length-1;if(n!==null){e.preventDefault();show(n,true);}});});
+  var d=new Date().getDay(); /* open on today if the club is open */
+  var map={1:0,2:1,3:2,4:3,5:4,6:5}; if(map[d]!==undefined)show(map[d]);
+})();
+
+/* coaches accordion */
+document.querySelectorAll('.co button').forEach(function(b){
+  b.addEventListener('click',function(){
+    var open=b.getAttribute('aria-expanded')==='true';
+    document.querySelectorAll('.co button').forEach(function(o){o.setAttribute('aria-expanded','false');document.getElementById(o.getAttribute('aria-controls')).classList.remove('open');});
+    if(!open){b.setAttribute('aria-expanded','true');document.getElementById(b.getAttribute('aria-controls')).classList.add('open');}
+    if(window.ScrollTrigger)setTimeout(function(){ScrollTrigger.refresh()},320);
+  });
+});
+
+/* form */
+(function(){
+  var f=document.getElementById('form');
+  var rules={name:function(v){return v.trim().length>1},email:function(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)},goal:function(v){return v!==''}};
+  var ids={name:'n',email:'e',goal:'g'};
+  function check(k){var el=document.getElementById(ids[k]),w=el.closest('.f'),ok=rules[k](el.value);w.classList.toggle('bad',!ok);el.setAttribute('aria-invalid',!ok);return ok;}
+  Object.keys(ids).forEach(function(k){document.getElementById(ids[k]).addEventListener('blur',function(){if(this.value||this.closest('.f').classList.contains('bad'))check(k)});document.getElementById(ids[k]).addEventListener('input',function(){if(this.closest('.f').classList.contains('bad'))check(k)});});
+  f.addEventListener('submit',function(ev){ev.preventDefault();var all=true,first=null;Object.keys(ids).forEach(function(k){if(!check(k)){all=false;if(!first)first=document.getElementById(ids[k]);}});
+    if(!all){first.focus();return;}
+    document.getElementById('join').classList.add('sent');document.getElementById('ok').focus();});
+})();
+
+var bsvg=document.getElementById('barSvg');function vb(){bsvg.setAttribute('viewBox',innerWidth<760?'170 0 860 380':'0 0 1200 380')}vb();addEventListener('resize',vb);
+if(!animate){return;}
+root.classList.add('anim');
+gsap.registerPlugin(ScrollTrigger);
+var E='power3.out';
+
+/* reveal */
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.15});
+  document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
+}else{document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in')});}
+
+/* hero: headline lines rise, plate turns with scroll */
+gsap.from('.hero h1 i',{yPercent:110,duration:1,ease:'expo.out',stagger:.09,delay:.1});
+gsap.from('.hero p,.hero .ctas',{opacity:0,y:20,duration:.8,ease:E,delay:.55,stagger:.1});
+gsap.to('#heroPlate',{rotation:100,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+
+/* the bar gets loaded */
+var kg=document.getElementById('kg'), ticks=[].slice.call(document.querySelectorAll('#ticks li')), caps=gsap.utils.toArray('.cap');
+var o={v:20};
+function paint(){var v=Math.round(o.v/20)*20; kg.textContent=Math.round(o.v);
+  var step=o.v<40?0:o.v<80?1:o.v<120?2:3; ticks.forEach(function(t,i){t.classList.toggle('on',i===step)});}
+var pL=gsap.utils.toArray('#platesL .pl'), pR=gsap.utils.toArray('#platesR .pl');
+gsap.set(pL,{x:-320,opacity:0}); gsap.set(pR,{x:320,opacity:0});
+kg.textContent='20'; ticks.forEach(function(t,i){t.classList.toggle('on',i===0)});
+var tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#stage',start:'top top',end:function(){return '+='+Math.round(innerHeight*3.4)},pin:true,scrub:.5,anticipatePin:1,invalidateOnRefresh:true}});
+for(var k=1;k<=3;k++){
+  var t0=(k-1)+.35;
+  tl.to(caps[k-1],{opacity:0,y:-14,duration:.2},t0-.15)
+    .to([pL[k-1],pR[k-1]],{x:0,opacity:1,duration:.5,ease:'power3.out'},t0)
+    .to(o,{v:20+40*k,duration:.5,onUpdate:paint},t0)
+    .fromTo(caps[k],{opacity:0,y:16},{opacity:1,y:0,duration:.3},t0+.3);
+}
+tl.to({},{duration:.8},3);
+
+/* week: horizontal pan on desktop */
+var mm=gsap.matchMedia();
+mm.add('(min-width: 900px)',function(){
+  var wk=document.getElementById('week'), tr=document.getElementById('track');
+  wk.classList.add('pan');
+  var dist=function(){return Math.max(0,tr.scrollWidth-wk.clientWidth)};
+  gsap.to(tr,{x:function(){return -dist()},ease:'none',scrollTrigger:{trigger:wk,start:'top top',end:function(){return '+='+dist()},pin:true,scrub:.6,anticipatePin:1,invalidateOnRefresh:true}});
+  gsap.fromTo('#wbar',{scaleX:0},{scaleX:1,ease:'none',scrollTrigger:{trigger:wk,start:'top top',end:function(){return '+='+dist()},scrub:true,invalidateOnRefresh:true}});
+  return function(){wk.classList.remove('pan');};
+});
+})();
+</script>
+</body>
+</html>

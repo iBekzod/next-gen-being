@@ -314,5 +314,24 @@
     "price_design": 14,
     "price_bundle": 18,
     "design_desc": "The complete, self-contained page (one HTML file with SVG and CSS, no WebGL) - the exact demo above."
+  },
+  {
+    "slug": "steelhouse-strength-gym-scroll",
+    "title": "Steelhouse - Strength Gym Website With a Barbell-Loading Scroll",
+    "tagline": "A dark, square-cornered gym site where the bar gets loaded plate by plate as you scroll.",
+    "description": "A raw steel-and-concrete landing page for a strength and conditioning club. The hero pairs a huge outlined headline with an end-on 20 kg plate that turns as you scroll. A pinned stage then loads a side-view barbell with three pairs of plates while a giant counter climbs from 20 to 140 kg and four captions change. After that comes a horizontally panned week of programming (Monday squat to Saturday open floor), a coaches accordion with big typographic names, full-width membership bands, a Monday to Saturday timetable with proper keyboard tabs grouped into morning, midday and evening, and a join form with labels, inline errors and a success state.\n\nOne HTML file, no build step, no images: the barbell, plates and grain are SVG and CSS, so there is nothing to license and the page stays near 220 KB. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they are blocked the finished 140 kg bar, all captions and the stacked week still show. Reduced-motion is respected. Oswald and Onest from Google Fonts (Latin and Cyrillic). Single accent colour, square corners throughout, responsive down to 390 px. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. The club name, coaches, prices, hours and address are placeholders; the form sends nothing until you connect your own tool.",
+    "category": "landing",
+    "tags": [
+      "gym",
+      "fitness",
+      "dark",
+      "scroll-animation",
+      "horizontal-scroll",
+      "timetable",
+      "pricing"
+    ],
+    "price_prompt": 0,
+    "price_design": 12,
+    "price_bundle": 16
   }
 ]
