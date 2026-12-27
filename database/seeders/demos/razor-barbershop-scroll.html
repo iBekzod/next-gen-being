@@ -210,7 +210,9 @@ legend{font-family:var(--head);font-weight:600;font-size:24px;text-transform:upp
 .done .ref{font-family:var(--head);font-size:48px;letter-spacing:.06em;color:var(--red);line-height:1}
 .note{font-size:14px;color:var(--mute);max-width:52ch}
 form.hide{display:none}
-@media (max-width:900px){.book .grid{grid-template-columns:1fr}.sum{position:static}.two{grid-template-columns:1fr}}
+@media (max-width:900px){.book .grid{grid-template-columns:1fr}.sum{position:static}.two{grid-template-columns:1fr}
+  /* phones: the ticket summary sits above the Confirm button */
+  .book .grid{display:flex;flex-direction:column;gap:30px}.book form:not(.hide){display:contents}.bk-sum{order:1;align-self:stretch}.bk-go{order:2}}
 
 /* hours */
 .hours .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,6vw,96px);align-items:start}
@@ -353,9 +355,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
             <div class="fld"><label for="ph">Phone</label><input id="ph" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="e-ph"><p class="err" id="e-ph" role="alert"></p></div>
           </div>
         </fieldset>
-        <div><button class="btn red" type="submit">Confirm booking</button></div>
+        <div class="bk-go"><button class="btn red" type="submit">Confirm booking</button></div>
       </form>
-      <div>
+      <div class="bk-sum">
         <div class="sum tk" id="sum"><div class="tk-in"><div class="tk-b" style="padding-left:24px">
           <h3>Your ticket</h3>
           <dl>
