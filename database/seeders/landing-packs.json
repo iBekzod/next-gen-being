@@ -390,5 +390,23 @@
     "price_prompt": 0,
     "price_design": 12,
     "price_bundle": 16
+  },
+  {
+    "slug": "razor-barbershop-scroll",
+    "title": "Halden - Barbershop Website With Scroll-Morph Cuts and Booking",
+    "tagline": "One head, four cuts, changed by a clipper edge as you scroll. Perforated price tickets and a working booking widget.",
+    "description": "A light, sharp barbershop site for a fictional shop. The hero is a navy panel with a barber pole built from CSS stripes that turns on a seamless loop and speeds up when you scroll fast. A pinned section tells the menu with one SVG head: a red clipper edge sweeps across it and the hair changes from skin fade to textured crop, pompadour and buzz cut, while the matching description opens in the list. Then five asymmetric price tickets with perforated notches and a striped edge, a typographic barber list with expanding rows, and a booking widget: service, barber, next seven open days, 30 minute slots, inline validation, a live ticket summary and a confirmation ticket with a reference code. Hours and a plain address block close the page.\n\nOne HTML file, no images: every shape is CSS or inline SVG, so nothing to license and the page is about 40 KB plus fonts. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they are blocked, or reduced motion is on, there is no pinning and all content shows. Oswald and Onest from Google Fonts, both with Cyrillic. One accent colour, one 4px radius, no stock photos. Responsive down to 390 px. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. Shop name, barbers, prices, hours, address and availability are placeholders; the booking form sends nothing until you connect your own calendar or SMS tool.",
+    "category": "landing",
+    "tags": [
+      "barbershop",
+      "booking",
+      "scroll-animation",
+      "light",
+      "svg",
+      "interactive"
+    ],
+    "price_prompt": 0,
+    "price_design": 12,
+    "price_bundle": 16
   }
 ]
