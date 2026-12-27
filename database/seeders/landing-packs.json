@@ -352,5 +352,24 @@
     "price_prompt": 0,
     "price_design": 12,
     "price_bundle": 16
+  },
+  {
+    "slug": "breathe-yoga-studio-scroll",
+    "title": "Nilufar - Yoga Studio Landing With Breathing Scroll Animation",
+    "tagline": "A circle that breathes as you scroll, and runs a real one-minute breathing timer.",
+    "description": "A calm, light website for a fictional yoga and pilates studio. A pinned section scrubs a three-ring circle through a 4 in, 2 hold, 6 out breath as you scroll, and the same curve powers a working one-minute breathing timer with Start and Stop, a visible countdown and screen-reader announcements. Around it: a hero with an arch of slowly breathing circles, five class types in a scroll-snap track with flat SVG art, a seven-day schedule built as a keyboard-friendly tab list with Open and Waitlist states, teachers as large typographic rows, an intro-week offer with FAQ, and a booking form with inline validation, loading and confirmation states.\n\nOne HTML file, no build step, no images (about 200 KB in total): everything is CSS, SVG and text. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they are blocked, the content and the timer still work. Reduced-motion is respected: no pinning, a still circle and a numeric phase countdown. Onest from Google Fonts covers Latin and Cyrillic. Pale mineral palette with one persimmon accent. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. Studio name, teachers, prices and timetable are placeholders; the form sends nothing until you connect your own booking tool.",
+    "category": "landing",
+    "tags": [
+      "yoga",
+      "wellness",
+      "scroll-animation",
+      "light",
+      "booking",
+      "timer",
+      "interactive"
+    ],
+    "price_prompt": 0,
+    "price_design": 12,
+    "price_bundle": 16
   }
 ]

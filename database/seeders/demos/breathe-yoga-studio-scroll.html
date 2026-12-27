@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nilufar Studio - Yoga and Pilates (breathing scroll website)</title>
+<meta name="description" content="Nilufar is a fictional yoga and pilates studio. A pinned breathing circle follows your scroll, the same circle runs a real one-minute breathing timer, and the class schedule is a keyboard-friendly day picker.">
+<meta property="og:title" content="Nilufar Studio - slow down for sixty minutes">
+<meta property="og:description" content="A calm yoga studio site with a scroll-driven breathing circle, a one-minute timer, day-tab schedule and booking form.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Shape system (one rule): buttons and tabs are full pills, cards and panels 24px, form fields 16px. */
+:root{
+  --edge:var(--gut);
+  --bg:#eef4f2; --bg2:#e2eeea; --mint:#cfe5df; --sea:#a6d3c8; --deep:#0f3b3a; --mute:#44625f; --line:rgba(15,59,58,.14);
+  --accent:#c4421d; --accent-ink:#a8340f; --white:#fbfdfc;
+  --f:'Onest',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --gut:clamp(20px,5vw,72px); --r:24px;
+  --out:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--deep);font-family:var(--f);line-height:1.55;font-size:17px;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer}
+h1,h2,h3{font-weight:700;letter-spacing:-.03em;line-height:1.04}
+p{max-width:62ch}
+:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:var(--gut)}
+.skip{position:absolute;left:12px;top:-60px;background:var(--deep);color:var(--white);padding:10px 16px;border-radius:99px;z-index:100}
+.skip:focus{top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 28px;border-radius:99px;font-weight:600;font-size:16px;white-space:nowrap;transition:transform .16s var(--out),background-color .2s,color .2s}
+.btn:active{transform:scale(.97)}
+.btn.p{background:var(--accent);color:#fff}
+.btn.g{border:1.5px solid var(--deep)}
+@media(hover:hover) and (pointer:fine){.btn.p:hover{background:var(--accent-ink)}.btn.g:hover{background:var(--deep);color:var(--white)}}
+.eyebrow{font-size:14px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:18px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.03em}
+.logo i{display:block;width:26px;height:26px;border-radius:50%;background:var(--sea);position:relative}
+.logo i::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--deep)}
+.nav ul{display:flex;gap:6px;list-style:none}
+.nav ul a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;font-weight:500;font-size:15px;transition:background-color .2s}
+@media(hover:hover){.nav ul a:hover{background:var(--mint)}}
+.nav .btn{min-height:44px;padding:0 22px;font-size:15px}
+@media(max-width:900px){.nav ul{display:none}}
+
+/* hero */
+.hero{padding:clamp(36px,6vw,72px) 0 clamp(64px,9vw,120px)}
+.hero .wrap{display:grid;grid-template-columns:1.3fr .7fr;gap:clamp(24px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(36px,5.2vw,78px);margin-bottom:24px;letter-spacing:-.04em}
+.hero h1 span{display:block;overflow:hidden;padding-bottom:.08em}
+.hero h1 span b{display:block;font-weight:700}
+.hero p{font-size:clamp(18px,1.5vw,21px);color:var(--mute);margin-bottom:34px;max-width:34ch}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.arch{position:relative;justify-self:center;width:min(100%,460px);aspect-ratio:3/4;border-radius:999px 999px var(--r) var(--r);background:var(--mint);overflow:hidden;isolation:isolate}
+.arch .d{position:absolute;left:50%;top:56%;border-radius:50%;margin:0}
+.arch .d1{width:92%;aspect-ratio:1;margin:-46% 0 0 -46%;background:var(--sea);opacity:.55}
+.arch .d2{width:66%;aspect-ratio:1;margin:-33% 0 0 -33%;background:var(--sea)}
+.arch .d3{width:38%;aspect-ratio:1;margin:-19% 0 0 -19%;background:var(--deep)}
+.arch .sun{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;background:var(--accent);left:50%;top:13%;margin-left:-7.5%}
+.arch .floor{position:absolute;left:0;right:0;bottom:0;height:16%;background:var(--bg2);border-top:1px solid var(--line)}
+@media(prefers-reduced-motion:no-preference){
+  .arch .d{animation:breathe 12s ease-in-out infinite}
+  .arch .d2{animation-delay:-.4s}.arch .d3{animation-delay:-.8s}
+  .arch .sun{animation:drift 12s ease-in-out infinite}
+}
+@keyframes breathe{0%,100%{transform:scale(.62)}33%,50%{transform:scale(1)}}
+@keyframes drift{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.arch{width:min(100%,270px);order:-1;aspect-ratio:1/1}.hero p{max-width:none}}
+
+/* breath (pinned) */
+#breath{background:var(--mint);min-height:100vh;min-height:100dvh;display:flex;align-items:center;overflow:hidden}
+#breath .wrap{width:100%;display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(20px,5vw,80px);align-items:center;padding-block:clamp(48px,8vh,96px)}
+#breath h2{font-size:clamp(34px,4.4vw,64px);margin-bottom:20px}
+#breath p{color:var(--mute);font-size:18px;color:#34524f}
+.stage{position:relative;justify-self:center;width:min(78vw,64vh,560px);aspect-ratio:1}
+.ring{position:absolute;inset:0;border-radius:50%;will-change:transform}
+.ring.r1{background:rgba(255,255,255,.34);transform:scale(.55)}
+.ring.r2{inset:12%;background:var(--sea);transform:scale(.55)}
+.ring.r3{inset:26%;background:var(--deep);transform:scale(.55);display:grid;place-items:center}
+.word{position:absolute;inset:0;display:grid;place-items:center;color:var(--white);font-weight:600;font-size:clamp(24px,3.4vw,46px);letter-spacing:-.02em;pointer-events:none}
+.ticks{position:absolute;left:0;right:0;bottom:-8px;display:flex;justify-content:center;gap:10px;font-size:14px;font-weight:600}
+.ticks span{padding:6px 14px;border-radius:99px;border:1.5px solid var(--deep);transition:background-color .2s,color .2s}
+.ticks span.on{background:var(--deep);color:var(--white)}
+.stage{margin-bottom:26px}
+.phases{display:none;list-style:none;gap:10px;margin-top:18px;flex-wrap:wrap}
+.phases li{padding:8px 16px;border-radius:99px;border:1.5px solid var(--deep);font-weight:600;font-size:15px}
+.nomotion #breath{min-height:0}.nomotion .phases{display:flex}.nomotion .ticks{display:none}
+@media(max-width:860px){#breath .wrap{grid-template-columns:1fr;gap:6px;padding-block:72px 40px}.stage{margin-top:6px}#breath p{font-size:17px}}
+
+/* timer */
+#timer{padding:clamp(72px,10vw,140px) 0}
+#timer .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,6vw,96px);align-items:center}
+.tcircle{position:relative;width:min(100%,380px);aspect-ratio:1;justify-self:center}
+.tcircle .a{position:absolute;inset:0;border-radius:50%;background:var(--mint);transform:scale(.6);will-change:transform}
+.tcircle .b{position:absolute;inset:16%;border-radius:50%;background:var(--sea);transform:scale(.6);will-change:transform}
+.tcircle .c{position:absolute;inset:24%;border-radius:50%;background:var(--accent);transform:scale(.6);will-change:transform}
+.tcircle .w{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:700;font-size:clamp(18px,2vw,26px);color:#fff;pointer-events:none}
+#timer h2{font-size:clamp(32px,3.8vw,54px);margin-bottom:18px}
+#timer p{color:var(--mute);margin-bottom:28px}
+.tmeta{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.tleft{font-weight:600;font-variant-numeric:tabular-nums;font-size:18px;min-width:5.5ch}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:860px){#timer .wrap{grid-template-columns:1fr}.tcircle{width:min(100%,300px)}}
+
+/* classes */
+#classes{background:var(--bg2);padding:clamp(72px,10vw,130px) 0 clamp(72px,9vw,110px)}
+.chead{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:44px}
+.chead h2{font-size:clamp(34px,4.4vw,62px);max-width:14ch}
+.arrows{display:flex;gap:10px}
+.arrows button{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--deep);font-size:20px;line-height:1;transition:transform .16s var(--out),background-color .2s,color .2s}
+.arrows button:active{transform:scale(.94)}
+@media(hover:hover){.arrows button:hover{background:var(--deep);color:var(--white)}}
+.track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px var(--edge) 20px;scroll-padding-inline:var(--edge);align-items:flex-end;scrollbar-width:thin;scrollbar-color:var(--sea) transparent}
+.cls{flex:0 0 min(78vw,320px);scroll-snap-align:start;background:var(--white);border-radius:var(--r);padding:22px 22px 26px;border:1px solid var(--line);display:flex;flex-direction:column;gap:14px}
+.cls svg{width:100%;height:auto;border-radius:16px;display:block}
+@media(min-width:900px){.cls svg{margin-bottom:auto}.cls:nth-child(1){min-height:500px}.cls:nth-child(2){min-height:520px}.cls:nth-child(3){min-height:470px}.cls:nth-child(4){min-height:540px}.cls:nth-child(5){min-height:480px}}
+.cls h3{font-size:26px;letter-spacing:-.025em}
+.cls p{font-size:16px;color:var(--mute)}
+.cls dl{display:flex;gap:8px;flex-wrap:wrap}
+.cls dd{font-size:14px;font-weight:600;padding:5px 12px;border-radius:99px;background:var(--bg)}
+@media(min-width:900px){:root{--edge:max(var(--gut),calc((100vw - 1240px)/2 + var(--gut)))}}
+
+/* schedule */
+#schedule{padding:clamp(72px,10vw,130px) 0}
+#schedule h2{font-size:clamp(34px,4.4vw,62px);margin-bottom:34px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.tab{min-height:48px;min-width:64px;padding:0 20px;border-radius:99px;border:1.5px solid var(--deep);font-weight:600;font-size:16px;transition:background-color .2s,color .2s,transform .16s var(--out)}
+.tab:active{transform:scale(.96)}
+.tab[aria-selected="true"]{background:var(--deep);color:var(--white)}
+.panel{background:var(--white);border-radius:var(--r);border:1px solid var(--line);padding:clamp(8px,1.5vw,16px)}
+.slot{display:grid;grid-template-columns:96px 1fr auto auto;gap:18px;align-items:center;padding:20px clamp(12px,2vw,24px);border-radius:16px}
+.slot + .slot{border-top:1px solid var(--line);border-radius:0 0 16px 16px}
+.slot time{font-size:28px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.slot h3{font-size:20px;letter-spacing:-.02em}
+.slot .who{font-size:15px;color:var(--mute)}
+.state{font-size:14px;font-weight:600;padding:5px 12px;border-radius:99px;background:var(--mint)}
+.state.wl{background:#f6ddd3;color:#7a2a10}
+.slot .btn{min-height:44px;padding:0 22px;font-size:15px}
+@media(prefers-reduced-motion:no-preference){.slot{animation:rise .42s var(--out) both}.slot:nth-child(2){animation-delay:50ms}.slot:nth-child(3){animation-delay:100ms}.slot:nth-child(4){animation-delay:150ms}.slot:nth-child(5){animation-delay:200ms}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-width:700px){.slot{grid-template-columns:76px 1fr;row-gap:12px}.slot time{font-size:22px}.slot .state{justify-self:start;grid-column:2}.slot .btn{grid-column:1/-1}}
+
+/* teachers */
+#teachers{background:#d9eae5;padding:clamp(72px,10vw,130px) 0}
+#teachers h2{font-size:clamp(34px,4.4vw,62px);margin-bottom:48px;max-width:16ch}
+.trow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 120px;gap:28px;align-items:center;padding:34px 0;border-top:1px solid var(--line)}
+.trow:last-child{border-bottom:1px solid var(--line)}
+.trow h3{font-size:clamp(34px,5.2vw,76px);letter-spacing:-.04em;transition:transform .35s var(--out),color .25s}
+.trow p{color:#34524f;font-size:17px}
+.trow b{display:block;font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:6px}
+.trow .sh{justify-self:end;width:96px;height:96px}
+.trow:nth-of-type(1) .sh{border-radius:999px 999px 20px 20px;background:var(--deep)}.trow:nth-of-type(2) .sh{border-radius:50%;background:var(--accent)}.trow:nth-of-type(3) .sh{border-radius:20px 999px 20px 999px;background:var(--sea)}
+@media(hover:hover) and (pointer:fine){.trow:hover h3{transform:translateX(14px)}}
+@media(max-width:760px){.trow{grid-template-columns:1fr 72px;gap:10px 16px;padding:26px 0}.trow .sh{width:64px;height:64px;grid-row:1;grid-column:2}.trow div:nth-child(2){grid-column:1/-1}}
+
+/* join */
+#join{padding:clamp(72px,10vw,130px) 0}
+#join .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,96px);align-items:start}
+#join h2{font-size:clamp(34px,4.4vw,62px);margin-bottom:18px}
+.offer{display:flex;align-items:baseline;gap:14px;margin:24px 0 8px}
+.offer strong{font-size:clamp(56px,7vw,96px);letter-spacing:-.05em;line-height:1;font-weight:700}
+.offer span{font-size:18px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.faq{margin-top:40px}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{min-height:56px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-weight:600;list-style:none;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;font-weight:500;transition:transform .2s var(--out)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 18px;color:var(--mute);font-size:16px}
+form{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:clamp(22px,3vw,40px);display:grid;gap:20px}
+form h3{font-size:26px}
+.field label{display:block;font-weight:600;font-size:15px;margin-bottom:8px}
+.field input,.field select{width:100%;min-height:52px;border-radius:16px;border:1.5px solid #5d7a77;background:var(--bg);padding:0 16px;font-size:16px}
+.field input:focus,.field select:focus{outline:3px solid var(--deep);outline-offset:2px;border-color:var(--deep)}
+.field .err{display:none;margin-top:8px;font-size:14px;font-weight:500;color:#a02a0a}
+.field.bad input{border-color:#a02a0a}.field.bad .err{display:block}
+.fine{font-size:14px;color:var(--mute)}
+.ok{display:none;padding:20px;border-radius:16px;background:var(--mint);font-weight:500}
+.ok.show{display:block}
+.btn[disabled]{opacity:.7;cursor:progress}
+@media(max-width:860px){#join .wrap{grid-template-columns:1fr}}
+
+footer{border-top:1px solid var(--line);padding:56px 0 44px;background:var(--bg2)}
+footer .wrap{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:32px}
+footer .logo{margin-bottom:12px}
+footer h3{font-size:16px;margin-bottom:10px;letter-spacing:0}
+footer p,footer li{color:var(--mute);font-size:16px;list-style:none}
+footer li a{display:inline-flex;min-height:36px;align-items:center}
+@media(max-width:700px){footer .wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Nilufar Studio home"><i aria-hidden="true"></i>Nilufar</a>
+    <nav aria-label="Main"><ul>
+      <li><a href="#breath">Breathe</a></li><li><a href="#classes">Classes</a></li><li><a href="#schedule">Schedule</a></li><li><a href="#teachers">Teachers</a></li>
+    </ul></nav>
+    <a class="btn p" href="#join">Book a class</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <h1><span><b>Slow down for</b></span><span><b>sixty minutes.</b></span></h1>
+      <p>Yoga and mat pilates in a quiet room with small groups and unhurried teachers.</p>
+      <div class="cta"><a class="btn p" href="#schedule">See the schedule</a><a class="btn g" href="#timer">Try one minute</a></div>
+    </div>
+    <div class="arch" role="img" aria-label="An arch holding three circles that grow and shrink slowly, like breathing, under a small orange sun.">
+      <span class="d d1"></span><span class="d d2"></span><span class="d d3"></span><span class="sun"></span><span class="floor"></span>
+    </div>
+  </div>
+</section>
+
+<section id="breath" aria-labelledby="bh">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Every class starts here</p>
+      <h2 id="bh">Follow the circle.</h2>
+      <p>In for four, hold for two, out for six. The circle moves with your scroll, so go as slowly as your breath.</p>
+      <ul class="phases" aria-label="Breathing pattern"><li>In for 4</li><li>Hold for 2</li><li>Out for 6</li></ul>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div>
+      <div class="word" id="bword">Breathe in</div>
+      <div class="ticks" id="bticks"><span data-p="0">In 4</span><span data-p="1">Hold 2</span><span data-p="2">Out 6</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="timer" aria-labelledby="th">
+  <div class="wrap">
+    <div class="tcircle" id="tcircle" aria-hidden="true"><div class="a"></div><div class="b"></div><div class="c"></div><div class="w" id="tword">Ready</div></div>
+    <div>
+      <h2 id="th">One minute, right now.</h2>
+      <p>Five slow rounds of the same pattern. Sit however you like, drop your shoulders, and press start.</p>
+      <div class="tmeta">
+        <button class="btn p" id="tbtn" type="button" aria-pressed="false">Start one minute</button>
+        <span class="tleft" id="tleft">60 s</span>
+      </div>
+      <p class="sr" id="tstatus" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="classes" aria-labelledby="ch">
+  <div class="wrap chead">
+    <h2 id="ch">Five ways to spend an hour.</h2>
+    <div class="arrows"><button type="button" id="cprev" aria-label="Previous classes">&larr;</button><button type="button" id="cnext" aria-label="Next classes">&rarr;</button></div>
+  </div>
+  <div class="track" id="track" tabindex="0" role="region" aria-label="Class types, scroll sideways">
+    <article class="cls">
+      <svg viewBox="0 0 280 150" role="img" aria-label="Soft wave bands"><rect width="280" height="150" fill="#cfe5df"/><path d="M0 70 C40 30 80 30 120 70 S200 110 280 60 V150 H0Z" fill="#a6d3c8"/><path d="M0 100 C50 70 90 70 130 100 S210 130 280 95 V150 H0Z" fill="#0f3b3a"/></svg>
+      <h3>Vinyasa Flow</h3><p>Linked movement, one breath per move, with a long rest at the end.</p>
+      <dl><dd>60 min</dd><dd>All levels</dd></dl>
+    </article>
+    <article class="cls">
+      <svg viewBox="0 0 280 150" role="img" aria-label="Three stacked arches"><rect width="280" height="150" fill="#f6ddd3"/><path d="M30 150V90a50 50 0 0 1 100 0v60Z" fill="#c4421d"/><path d="M90 150V75a50 50 0 0 1 100 0v75Z" fill="#0f3b3a"/><path d="M150 150V95a50 50 0 0 1 100 0v55Z" fill="#a6d3c8"/></svg>
+      <h3>Mat Pilates</h3><p>Core, hips and back, taught slowly enough that you can feel what is working.</p>
+      <dl><dd>55 min</dd><dd>Beginner friendly</dd></dl>
+    </article>
+    <article class="cls">
+      <svg viewBox="0 0 280 150" role="img" aria-label="A circle sinking into the ground"><rect width="280" height="150" fill="#0f3b3a"/><circle cx="140" cy="95" r="62" fill="#cfe5df"/><rect y="100" width="280" height="50" fill="#0f3b3a"/></svg>
+      <h3>Yin and Restore</h3><p>Four or five floor poses, each held for minutes. Props and blankets included.</p>
+      <dl><dd>75 min</dd><dd>All levels</dd></dl>
+    </article>
+    <article class="cls">
+      <svg viewBox="0 0 280 150" role="img" aria-label="Two overlapping circles"><rect width="280" height="150" fill="#e2eeea"/><circle cx="115" cy="75" r="55" fill="#a6d3c8"/><circle cx="165" cy="75" r="55" fill="#c4421d" fill-opacity=".85"/></svg>
+      <h3>Prenatal</h3><p>Gentle strength, hip space and breathing for the second and third trimester. Ask your midwife or doctor first.</p>
+      <dl><dd>60 min</dd><dd>Pregnancy</dd></dl>
+    </article>
+    <article class="cls">
+      <svg viewBox="0 0 280 150" role="img" aria-label="A sun rising over a horizon"><rect width="280" height="150" fill="#cfe5df"/><path d="M80 110a60 60 0 0 1 120 0Z" fill="#c4421d"/><rect y="110" width="280" height="40" fill="#0f3b3a"/></svg>
+      <h3>Morning Mobility</h3><p>Thirty minutes of joints, spine and breath before work. Mats at the door.</p>
+      <dl><dd>30 min</dd><dd>All levels</dd></dl>
+    </article>
+  </div>
+</section>
+
+<section id="schedule" aria-labelledby="sh">
+  <div class="wrap">
+    <h2 id="sh">This week at Nilufar.</h2>
+    <div class="tabs" role="tablist" aria-label="Day of the week" id="tabs"></div>
+    <div class="panel" role="tabpanel" id="panel" aria-live="polite" tabindex="0"></div>
+    <p class="note" style="margin-top:14px">Sample timetable. Replace with your own classes or connect a booking tool.</p>
+  </div>
+</section>
+
+<section id="teachers" aria-labelledby="tth">
+  <div class="wrap">
+    <p class="eyebrow">Teachers</p>
+    <h2 id="tth">Three people you will get to know.</h2>
+    <div class="trow"><div><h3>Dilnoza Karimova</h3></div><div><b>Vinyasa, Morning Mobility</b><p>Trained as a dancer. Counts breaths out loud so nobody has to guess the pace.</p></div><span class="sh" aria-hidden="true"></span></div>
+    <div class="trow"><div><h3>Timur Rahimov</h3></div><div><b>Yin, Mat Pilates</b><p>Former runner with a bad knee. Knows every way to modify a pose and will show you three.</p></div><span class="sh" aria-hidden="true"></span></div>
+    <div class="trow"><div><h3>Aziza Nazarova</h3></div><div><b>Prenatal, Mat Pilates</b><p>Teaches in short, plain sentences. Leaves the last ten minutes for lying down.</p></div><span class="sh" aria-hidden="true"></span></div>
+  </div>
+</section>
+
+<section id="join" aria-labelledby="jh">
+  <div class="wrap">
+    <div>
+      <h2 id="jh">Your first week is one price.</h2>
+      <p>Seven days, any class on the timetable, a mat and a locker. Come once or come every day.</p>
+      <div class="offer"><strong>$29</strong><span>for 7 days</span></div>
+      <p class="note">Placeholder price. Set your own.</p>
+      <div class="faq">
+        <details><summary>What should I wear?</summary><p>Anything you can stretch in. Studio is barefoot, and mats, blocks and straps are provided.</p></details>
+        <details><summary>I have never done yoga. Is that fine?</summary><p>Yes. Say so at the door and the teacher will point you to the right spot and the right pace.</p></details>
+        <details><summary>Can I cancel a booking?</summary><p>Up to three hours before class, free of charge. After that the class counts as used.</p></details>
+      </div>
+    </div>
+    <form id="form" novalidate aria-labelledby="fh">
+      <h3 id="fh">Book your first class</h3>
+      <div class="field" id="f-name"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" aria-describedby="e-name"><p class="err" id="e-name">Please tell us what to call you.</p></div>
+      <div class="field" id="f-mail"><label for="mail">Email</label><input id="mail" name="email" type="email" autocomplete="email" aria-describedby="e-mail"><p class="err" id="e-mail">Enter an email like name@example.com.</p></div>
+      <div class="field"><label for="cls">Class</label><select id="cls" name="class"></select></div>
+      <button class="btn p" type="submit" id="fbtn">Reserve my spot</button>
+      <p class="ok" id="ok" role="status"></p>
+      <p class="fine">Demo form. It sends nothing until you connect your own booking tool.</p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><a class="logo" href="#top"><i aria-hidden="true"></i>Nilufar</a><p>A fictional studio. Name, address and hours are placeholders.</p></div>
+    <div><h3>Visit</h3><p>12 Orchard Lane<br>Mon to Fri 6:30 to 21:00<br>Sat and Sun 8:00 to 15:00</p></div>
+    <div><h3>Explore</h3><ul><li><a href="#classes">Classes</a></li><li><a href="#schedule">Schedule</a></li><li><a href="#join">Intro week</a></li></ul></div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasGsap = !!window.gsap && !!window.ScrollTrigger;
+  var motion = hasGsap && !reduce;
+  if(!motion) document.documentElement.classList.add('nomotion');
+  var $ = function(s,c){return (c||document).querySelector(s)};
+
+  /* breathing curve shared by the scroll circle and the timer: cycle c in [0,1) = in 4, hold 2, out 6 (12 s) */
+  function breath(c){
+    var s, ph;
+    if(c < 1/3){ var t=c*3; s = .55 + .45*Math.sin(t*Math.PI/2); ph=0; }
+    else if(c < .5){ var h=(c-1/3)*6; s = 1 + .012*Math.sin(h*Math.PI); ph=1; }
+    else { var o=(c-.5)*2; s = 1 - .45*(1-Math.cos(o*Math.PI))/2; ph=2; }
+    return {s:s, ph:ph};
+  }
+  var WORDS = ['Breathe in','Hold','Breathe out'], SHORT = ['In','Hold','Out'];
+
+  /* scroll breathing circle */
+  var r1=$('.r1'), r2=$('.r2'), r3=$('.r3'), word=$('#bword'), ticks=document.querySelectorAll('#bticks span'), lastPh=-1;
+  function paint(p){
+    var b = breath(p);
+    r1.style.transform='scale('+b.s+')'; r1.style.opacity=(.35+.65*(b.s-.55)/.45).toFixed(3);
+    r2.style.transform='scale('+(.55+(b.s-.55)*.9)+')';
+    r3.style.transform='scale('+(.55+(b.s-.55)*.8)+')';
+    if(b.ph!==lastPh){ lastPh=b.ph; word.textContent=SHORT[b.ph]; ticks.forEach(function(t,i){t.classList.toggle('on',i===b.ph)}); }
+  }
+  paint(0);
+  if(!motion){ r1.style.transform=r2.style.transform=r3.style.transform='scale(.9)'; word.textContent='Breathe'; r1.style.opacity=1; }
+  if(motion){
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.create({trigger:'#breath', start:'top top', end:function(){return '+='+Math.round(innerHeight*3.2)}, pin:true, anticipatePin:1, invalidateOnRefresh:true,
+      onUpdate:function(self){ var p=self.progress*2; paint(p>=2?0:p%1); }});
+    gsap.from('.hero h1 b',{yPercent:105,duration:1.1,ease:'power4.out',stagger:.09,delay:.1});
+    gsap.from('.hero p, .hero .cta',{opacity:0,y:18,duration:.9,ease:'power3.out',stagger:.12,delay:.55});
+    gsap.from('.arch',{opacity:0,y:30,duration:1.1,ease:'power3.out',delay:.2});
+    gsap.utils.toArray('#timer .wrap > *, #classes .chead, #schedule .wrap > *, #join .wrap > *').forEach(function(el){
+      gsap.from(el,{opacity:0,y:36,duration:.9,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 88%',once:true}});
+    });
+    gsap.utils.toArray('.trow').forEach(function(el){
+      gsap.from(el,{opacity:0,y:30,duration:.8,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',once:true}});
+    });
+    window.addEventListener('load',function(){ScrollTrigger.refresh()});
+  }
+
+  /* one-minute timer */
+  var A=$('#tcircle .a'),B=$('#tcircle .b'),C=$('#tcircle .c'),tw=$('#tword'),tbtn=$('#tbtn'),tl=$('#tleft'),st=$('#tstatus');
+  var running=false,t0=0,raf=0,tPh=-1,lastSec=-1,TOTAL=60,CYC=12;
+  var PHN=['In','Hold','Out'],PHL=[4,2,6],PHS=[0,4,6];
+  function tpaint(s){A.style.transform='scale('+s+')';B.style.transform='scale('+(.6+(s-.6)*.9)+')';C.style.transform='scale('+(.6+(s-.6)*.8)+')'}
+  function tstop(msg,done){
+    running=false;cancelAnimationFrame(raf);tbtn.textContent='Start one minute';tbtn.setAttribute('aria-pressed','false');
+    tl.textContent=TOTAL+' s';tw.textContent=done?'Well done':'Ready';tpaint(.6);tPh=-1;st.textContent=msg;
+  }
+  function tick(now){
+    if(!running) return;
+    var e=(now-t0)/1000;
+    if(e>=TOTAL){tstop('Done. One minute of slow breathing.',true);return}
+    var cyc=(e%CYC), c=cyc/CYC, b=breath(c);
+    tpaint(reduce?.8:b.s);
+    if(b.ph!==tPh){tPh=b.ph;st.textContent=WORDS[b.ph]}
+    var secInPh=Math.floor(cyc-PHS[b.ph]), left=Math.ceil(TOTAL-e);
+    tw.textContent=reduce?(PHN[b.ph]+' '+(PHL[b.ph]-secInPh)):SHORT[b.ph];
+    if(left!==lastSec){lastSec=left;tl.textContent=left+' s'}
+    raf=requestAnimationFrame(tick);
+  }
+  tbtn.addEventListener('click',function(){
+    if(running){tstop('Stopped.',false);return}
+    running=true;t0=performance.now();lastSec=-1;tPh=-1;tbtn.textContent='Stop';tbtn.setAttribute('aria-pressed','true');
+    raf=requestAnimationFrame(tick);
+  });
+
+  /* classes arrows */
+  var track=$('#track');
+  function step(d){track.scrollBy({left:d*Math.min(340,track.clientWidth*.8),behavior:reduce?'auto':'smooth'})}
+  $('#cprev').onclick=function(){step(-1)};$('#cnext').onclick=function(){step(1)};
+
+  /* schedule tabs */
+  var DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var FULL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  var CL={v:['Vinyasa Flow','Dilnoza Karimova'],p:['Mat Pilates','Timur Rahimov'],y:['Yin and Restore','Timur Rahimov'],n:['Prenatal','Aziza Nazarova'],m:['Morning Mobility','Dilnoza Karimova'],q:['Mat Pilates','Aziza Nazarova']};
+  var SCH=[
+    [['07:00','m',0],['12:15','p',0],['18:30','v',1],['20:00','y',0]],
+    [['07:00','m',0],['10:00','n',0],['18:30','p',0],['20:00','v',0]],
+    [['07:00','m',0],['12:15','q',0],['18:30','v',0],['20:00','y',1]],
+    [['07:00','m',0],['10:00','n',0],['18:30','p',1],['20:00','v',0]],
+    [['07:00','m',0],['12:15','p',0],['17:30','y',0]],
+    [['09:00','v',1],['10:30','q',0],['12:00','y',0]],
+    [['09:30','v',0],['11:00','n',0],['13:00','y',0]]
+  ];
+  var tabs=$('#tabs'),panel=$('#panel'),sel=$('#cls'),cur=0,tabEls=[];
+  var d=new Date().getDay(); cur=(d+6)%7;
+  DAYS.forEach(function(n,i){
+    var b=document.createElement('button');b.className='tab';b.type='button';b.id='tab'+i;b.textContent=n;b.setAttribute('role','tab');b.setAttribute('aria-controls','panel');b.setAttribute('aria-label',FULL[i]);
+    b.addEventListener('click',function(){show(i,false)});
+    b.addEventListener('keydown',function(e){
+      var k=e.key,to=-1;
+      if(k==='ArrowRight')to=(cur+1)%7;else if(k==='ArrowLeft')to=(cur+6)%7;else if(k==='Home')to=0;else if(k==='End')to=6;
+      if(to>-1){e.preventDefault();show(to,true)}
+    });
+    tabs.appendChild(b);tabEls.push(b);
+  });
+  function show(i,focus){
+    cur=i;
+    tabEls.forEach(function(b,j){b.setAttribute('aria-selected',j===i?'true':'false');b.tabIndex=j===i?0:-1});
+    panel.setAttribute('aria-labelledby','tab'+i);
+    panel.innerHTML=SCH[i].map(function(s,k){
+      var c=CL[s[1]];
+      return '<div class="slot"><time datetime="'+s[0]+'">'+s[0]+'</time><div><h3>'+c[0]+'</h3><p class="who">with '+c[1]+'</p></div><span class="state'+(s[2]?' wl':'')+'">'+(s[2]?'Waitlist':'Open')+'</span><button class="btn g book" type="button" data-c="'+c[0]+'" data-d="'+FULL[i]+' '+s[0]+'" aria-label="'+(s[2]?'Join waitlist for ':'Book ')+c[0]+' on '+FULL[i]+' at '+s[0]+'">'+(s[2]?'Join waitlist':'Book')+'</button></div>';
+    }).join('');
+    if(focus)tabEls[i].focus();
+  }
+  panel.addEventListener('click',function(e){
+    var b=e.target.closest('.book');if(!b)return;
+    sel.value=b.dataset.c+' | '+b.dataset.d;
+    $('#join').scrollIntoView({behavior:reduce?'auto':'smooth'});
+    setTimeout(function(){$('#name').focus({preventScroll:true})},reduce?0:700);
+  });
+  show(cur,false);
+  var seen={};
+  DAYS.forEach(function(n,i){SCH[i].forEach(function(s){var c=CL[s[1]],v=c[0]+' | '+FULL[i]+' '+s[0];if(!seen[v]){seen[v]=1;var o=document.createElement('option');o.value=v;o.textContent=FULL[i]+' '+s[0]+', '+c[0];sel.appendChild(o)}})});
+
+  /* booking form with validation, loading, success */
+  var form=$('#form'),fbtn=$('#fbtn'),ok=$('#ok');
+  function bad(id,flag,inp){$(id).classList.toggle('bad',flag);inp.setAttribute('aria-invalid',flag?'true':'false')}
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var n=$('#name'),m=$('#mail'),vn=n.value.trim().length>1,vm=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.value.trim());
+    bad('#f-name',!vn,n);bad('#f-mail',!vm,m);
+    if(!vn){n.focus();return}if(!vm){m.focus();return}
+    fbtn.disabled=true;fbtn.textContent='Reserving...';ok.classList.remove('show');
+    setTimeout(function(){
+      fbtn.disabled=false;fbtn.textContent='Reserve my spot';
+      ok.textContent='Thank you, '+n.value.trim()+'. Your place in '+sel.value.replace(' | ',' on ')+' is held for 15 minutes. (Demo: nothing was sent.)';
+      ok.classList.add('show');
+    },900);
+  });
+  ['#name','#mail'].forEach(function(s){$(s).addEventListener('input',function(){$(s==='#name'?'#f-name':'#f-mail').classList.remove('bad');this.setAttribute('aria-invalid','false')})});
+})();
+</script>
+</body>
+</html>
