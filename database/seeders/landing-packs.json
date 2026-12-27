@@ -332,7 +332,8 @@
     ],
     "price_prompt": 0,
     "price_design": 12,
-    "price_bundle": 16
+    "price_bundle": 16,
+    "design_desc": "The complete, self-contained page (one HTML file with SVG, CSS and GSAP, no WebGL) - the exact demo above."
   },
   {
     "slug": "tilo-language-school-scroll",
@@ -351,7 +352,8 @@
     ],
     "price_prompt": 0,
     "price_design": 12,
-    "price_bundle": 16
+    "price_bundle": 16,
+    "design_desc": "The complete, self-contained page (one HTML file with SVG, CSS and GSAP, no WebGL) - the exact demo above."
   },
   {
     "slug": "breathe-yoga-studio-scroll",
@@ -370,7 +372,8 @@
     ],
     "price_prompt": 0,
     "price_design": 12,
-    "price_bundle": 16
+    "price_bundle": 16,
+    "design_desc": "The complete, self-contained page (one HTML file with SVG, CSS and GSAP, no WebGL) - the exact demo above."
   },
   {
     "slug": "static-music-festival-scroll",
@@ -389,7 +392,8 @@
     ],
     "price_prompt": 0,
     "price_design": 12,
-    "price_bundle": 16
+    "price_bundle": 16,
+    "design_desc": "The complete, self-contained page (one HTML file with SVG, CSS and GSAP, no WebGL) - the exact demo above."
   },
   {
     "slug": "razor-barbershop-scroll",
@@ -407,6 +411,7 @@
     ],
     "price_prompt": 0,
     "price_design": 12,
-    "price_bundle": 16
+    "price_bundle": 16,
+    "design_desc": "The complete, self-contained page (one HTML file with SVG, CSS and GSAP, no WebGL) - the exact demo above."
   }
 ]
