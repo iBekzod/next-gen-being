@@ -65,6 +65,7 @@ h1,h2,h3{font-family:var(--disp);font-weight:700;text-transform:uppercase;line-h
 .kgu{font:500 clamp(1.6rem,4vw,3.2rem)/1 var(--disp);color:var(--acc);padding-bottom:.18em}
 .bar{align-self:center;width:100%}
 .bar svg{width:100%;height:auto;display:block;max-height:38vh}
+.bar svg.tall{height:min(300px,40dvh);max-height:none}
 .capwrap{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end}
 .caps{display:grid;gap:22px;max-width:36em}
 .cap h2{font-size:clamp(2rem,4.6vw,3.8rem);margin-bottom:8px}
@@ -123,7 +124,7 @@ html:not(.js) .co .more{grid-template-rows:1fr}
 
 /* plans */
 .plans{padding:clamp(72px,10vw,140px) 0 0;border-bottom:1px solid var(--line)}
-.plans>h2{max-width:13em;font-size:clamp(2.6rem,6vw,5.4rem);padding:0 var(--pad);margin-bottom:12px}
+.plans>h2{max-width:13em;text-wrap:balance;font-size:clamp(2.6rem,6vw,5.4rem);padding:0 var(--pad);margin-bottom:12px}
 .plans>p.note{padding:0 var(--pad);margin-top:20px;color:var(--mute);margin-bottom:44px;max-width:44em}
 .plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1.4fr) auto;gap:24px 40px;align-items:center;padding:34px var(--pad);border-top:1px solid var(--line);transition:background-color 200ms ease}
 .plan h3{font-size:clamp(2rem,3.6vw,3.2rem)}
@@ -339,14 +340,18 @@ var animate=hasG&&!reduce;
 /* plates: three pairs of 20 kg plates, built once */
 (function(){
   var NS='http://www.w3.org/2000/svg';
-  function mk(g,x,i){
+  function mk(g,x,i,w){
     var gr=document.createElementNS(NS,'g'); gr.setAttribute('class','pl pl'+i);
-    var r=document.createElementNS(NS,'rect'); r.setAttribute('x',x);r.setAttribute('y',20);r.setAttribute('width',30);r.setAttribute('height',340);r.setAttribute('fill','#2a2d30');r.setAttribute('stroke','#4f5357');r.setAttribute('stroke-width','2');
-    var s=document.createElementNS(NS,'rect'); s.setAttribute('x',x);s.setAttribute('y',174);s.setAttribute('width',30);s.setAttribute('height',32);s.setAttribute('fill','#f26a21');
+    var r=document.createElementNS(NS,'rect'); r.setAttribute('x',x);r.setAttribute('y',20);r.setAttribute('width',w);r.setAttribute('height',340);r.setAttribute('fill','#2a2d30');r.setAttribute('stroke','#4f5357');r.setAttribute('stroke-width','2');
+    var s=document.createElementNS(NS,'rect'); s.setAttribute('x',x);s.setAttribute('y',174);s.setAttribute('width',w);s.setAttribute('height',32);s.setAttribute('fill','#f26a21');
     gr.appendChild(r);gr.appendChild(s);g.appendChild(gr);
   }
   var L=document.getElementById('platesL'),R=document.getElementById('platesR');
-  for(var i=0;i<3;i++){mk(L,262-i*36,i+1);mk(R,908+i*36,i+1);}
+  var phone=window.matchMedia('(max-width:760px)').matches, pw=phone?52:30, st=phone?58:36;
+  for(var i=0;i<3;i++){mk(L,300-pw-i*st,i+1,pw);mk(R,900+i*st,i+1,pw);}
+  /* phones: crop the bar ends and let it grow taller, so the plates read at 390 px */
+  var bs=document.getElementById('barSvg');
+  if(phone){bs.setAttribute('viewBox','100 0 1000 380');bs.setAttribute('preserveAspectRatio','none');bs.classList.add('tall');}
 })();
 
 /* timetable tabs */
