@@ -371,5 +371,24 @@
     "price_prompt": 0,
     "price_design": 12,
     "price_bundle": 16
+  },
+  {
+    "slug": "static-music-festival-scroll",
+    "title": "Static Field - Music Festival Website With Spotlight Lineup",
+    "tagline": "A pinned lineup where a spotlight band sweeps the artist names and lights up the stage on a map.",
+    "description": "A loud, poster-style site for a three-day music festival on one flat ultramarine field colour. The hero is a two-line wordmark that builds letter by letter and splits apart as you scroll. A pinned lineup scrolls ten oversized artist names through a spotlight band that inverts each name, while a side panel shows the day, set time and stage and an inline SVG site map lights up the matching stage. Then a timetable with Friday, Saturday and Sunday tabs (keyboard accessible, stage lanes on a time axis), asymmetric ticket tiers with working quantity steppers and a running total, a live countdown, a presale email form with empty, invalid, sending and success states, and an accordion for travel, camping, access and refunds.\n\nOne HTML file, no images, no build step: everything is CSS, text and SVG, so nothing to license. GSAP 3.12.5 and ScrollTrigger load from cdnjs; with reduced motion or if they are blocked, the lineup becomes a plain list with day, time and stage printed under each name and nothing is pinned. Unbounded and Onest from Google Fonts (Latin and Cyrillic). Responsive down to 390 px, sharp corners, no gradients. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. The festival name, artists, dates, prices and policies are invented placeholders; the presale form and checkout button send nothing until you connect your own tools.",
+    "category": "landing",
+    "tags": [
+      "music",
+      "festival",
+      "event",
+      "tickets",
+      "scroll-animation",
+      "countdown",
+      "interactive"
+    ],
+    "price_prompt": 0,
+    "price_design": 12,
+    "price_bundle": 16
   }
 ]

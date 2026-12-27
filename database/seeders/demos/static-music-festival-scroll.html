@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Static Field Festival - Music Festival Website Template</title>
+<meta name="description" content="Template page for a three-day music festival: scroll-driven lineup, stage map, timetable, tickets with a running total and a presale list. Fictional brand and artists.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/*
+  Static Field - festival template.
+  Palette: ONE saturated field colour (ultramarine) + off-white ink + near-black night panels. No gradients, no second accent.
+  Radius: 0 everywhere (sharp). Fonts: Unbounded (display) + Onest (text), both include Cyrillic.
+  Contrast: ink #F6F3EC on field #2733E0 = 7.2:1; soft #D6D9FF on field = 5.8:1; field on ink (band, light cards) = 7.2:1.
+  Motion: transform/opacity only. Everything is visible and readable with prefers-reduced-motion or without GSAP.
+*/
+:root{
+  --field:#2733E0; --ink:#F6F3EC; --soft:#D6D9FF; --night:#0A0B1F; --night-soft:#C9CCF5;
+  --g:clamp(20px,4vw,56px);
+  --ease:cubic-bezier(.23,1,.32,1);
+  --display:"Unbounded","Arial Black",sans-serif; --text:"Onest",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--field);color:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;font:400 1.0625rem/1.55 var(--text);overflow-x:clip}
+/* halftone on a fixed, non-interactive layer behind everything */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(10,11,31,.6) 1.2px,transparent 1.7px);background-size:8px 8px;opacity:.3;
+  -webkit-mask-image:linear-gradient(115deg,#000 0,transparent 60%);mask-image:linear-gradient(115deg,#000 0,transparent 60%)}
+h1,h2,h3,p,ul,ol,dl,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.on-light :focus-visible,.btn--solid:focus-visible{outline-color:var(--night)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:var(--g);top:-80px;background:var(--ink);color:var(--field);padding:12px 18px;font-weight:700;z-index:50}
+.skip:focus{top:12px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:3px solid var(--ink);background:transparent;color:var(--ink);
+  font:800 .8125rem/1 var(--display);letter-spacing:.04em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:nowrap;
+  transition:transform 160ms var(--ease),background-color 160ms ease,color 160ms ease}
+.btn--solid{background:var(--ink);color:var(--field)}
+.btn:active{transform:scale(.97)}
+.btn[aria-disabled="true"]{background:transparent;color:var(--night-soft);border-color:var(--night-soft);cursor:not-allowed}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background:var(--ink);color:var(--field)}
+  .btn--solid:hover{background:var(--night);color:var(--ink);border-color:var(--night)}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;min-height:100dvh;padding:0 var(--g) clamp(28px,4vw,48px);display:flex;flex-direction:column;overflow:clip}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px;height:72px;flex:none}
+.brand{font:800 .95rem/1 var(--display);letter-spacing:.02em;text-decoration:none;text-transform:uppercase}
+.nav ul{display:flex;gap:clamp(18px,3vw,40px);margin-left:auto}
+.nav a:not(.btn){text-decoration:none;font-weight:500;padding:12px 0;display:inline-block}
+.nav .btn{min-height:44px;padding:0 20px}
+.h1{font:800 18vw/.86 var(--display);letter-spacing:-.025em;text-transform:uppercase;margin-top:auto;padding-top:20px}
+.h1 span{display:block;white-space:nowrap}
+.h1 .ln{display:block;overflow:clip;padding:.04em 0}
+.h1 .ch{display:inline-block}
+.hero-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-top:clamp(24px,3vw,40px)}
+.hero-copy{max-width:34rem}
+.hero-copy p{font-size:clamp(1.0625rem,1.5vw,1.3rem);line-height:1.45;margin-bottom:22px;color:var(--ink)}
+.sticker{flex:none;background:var(--ink);color:var(--field);padding:18px 26px 20px;transform:rotate(-5deg);transform-origin:100% 100%;margin-right:clamp(0px,2vw,30px);margin-bottom:6px}
+.sticker b{display:block;font:800 clamp(2.4rem,5.2vw,4.8rem)/.95 var(--display);letter-spacing:-.04em}
+.sticker span{display:block;font:700 clamp(.8rem,1vw,.95rem)/1.2 var(--display);text-transform:uppercase;letter-spacing:.06em;margin-top:8px}
+
+/* ---------- marquee (the only one) ---------- */
+.mq{background:var(--night);color:var(--ink);overflow:hidden;padding:18px 0}
+.mq-track{display:flex;width:max-content;animation:mq 34s linear infinite}
+.mq-track span{font:800 clamp(1.6rem,3.6vw,3.2rem)/1 var(--display);text-transform:uppercase;white-space:nowrap;padding-right:.7em;letter-spacing:-.02em}
+.mq-track i{font-style:normal;color:var(--soft);padding-right:.7em}
+@keyframes mq{to{transform:translate3d(-50%,0,0)}}
+
+/* ---------- lineup (pinned) ---------- */
+.lineup{position:relative}
+.lu-stage{height:100vh;height:100dvh;padding:0 var(--g);display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26vw,400px);grid-template-rows:auto minmax(0,1fr);column-gap:var(--g);overflow:clip}
+.lu-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:20px;padding:22px 0 14px}
+.lu-head h2{font:800 clamp(1rem,1.4vw,1.25rem)/1.2 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.lu-head p{font-size:.9rem;color:var(--soft)}
+.lu-wrap{position:relative;overflow:hidden;--fs:clamp(2.6rem,9vw,9.6rem);--h:calc(var(--fs)*1.06);margin:0 calc(var(--g)*-1);padding:0 var(--g);-webkit-mask-image:linear-gradient(#0000 0,#000 9%,#000 91%,#0000 100%);mask-image:linear-gradient(#0000 0,#000 9%,#000 91%,#0000 100%)}
+.lu-stack{position:absolute;left:var(--g);top:0;right:0;will-change:transform}
+.lu-stack li{height:var(--h);font:800 var(--fs)/var(--h) var(--display);letter-spacing:-.045em;text-transform:uppercase;white-space:nowrap;color:var(--soft)}
+.lu-band{position:absolute;left:0;right:0;height:var(--h);background:var(--ink);color:var(--field);overflow:hidden;pointer-events:none}
+.lu-band .lu-stack li{color:var(--field)}
+.lu-panel{align-self:center;display:grid;gap:14px;padding-bottom:6vh}
+.lu-info{display:grid;gap:4px}
+.lu-day{font:700 .95rem/1.3 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.lu-time{font:800 clamp(3rem,5.6vw,5.4rem)/1 var(--display);letter-spacing:-.04em}
+.lu-stagename{font:500 1.2rem/1.3 var(--text);color:var(--soft)}
+.lu-map{width:100%;height:auto;max-height:34vh;display:block;overflow:visible}
+.lu-map .bound{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:5 6}
+.lu-map .path{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:2 5}
+.lu-map .st{fill:transparent;stroke:var(--ink);stroke-width:2.5;transition:fill 240ms ease}
+.lu-map .lb{fill:var(--ink);font:700 16px var(--text);text-anchor:middle;transition:fill 240ms ease}
+.lu-map .gate{fill:var(--soft);font:500 14px var(--text)}
+.lu-map .on .st{fill:var(--ink)}
+.lu-map .on .lb{fill:var(--field)}
+/* static fallback: reduced motion or no GSAP */
+.lu-static .lu-stage{height:auto;display:block;padding-bottom:clamp(40px,6vw,80px)}
+.lu-static .lu-wrap{margin:0;padding:0;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.lu-static .lu-stack{position:static}
+.lu-static .lu-stack li{height:auto;line-height:1.02;padding:.1em 0 .16em;border-top:3px solid var(--ink);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 22px}
+.lu-static .lu-stack li .sr{position:static;width:auto;height:auto;clip:auto;overflow:visible;white-space:normal;font:500 1.0625rem/1.3 var(--text);letter-spacing:0;text-transform:none;color:var(--ink)}
+.lu-static .lu-band,.lu-static .lu-panel{display:none}
+
+/* ---------- timetable ---------- */
+.tt{padding:clamp(72px,10vw,150px) var(--g) clamp(64px,8vw,120px)}
+.tt h2,.tix h2,.faq h2{font:800 clamp(2.2rem,6.4vw,6.4rem)/.95 var(--display);letter-spacing:-.045em;text-transform:uppercase}
+.tt-tabs{display:flex;gap:clamp(8px,1.4vw,12px);margin:clamp(28px,4vw,48px) 0 28px;flex-wrap:wrap}
+.tt-tab{min-height:52px;padding:0 clamp(14px,2.4vw,24px);border:3px solid var(--ink);background:transparent;cursor:pointer;font:800 .9rem/1 var(--display);text-transform:uppercase;letter-spacing:.02em;
+  transition:transform 160ms var(--ease),background-color 160ms ease,color 160ms ease}
+.tt-tab:active{transform:scale(.97)}
+.tt-tab[aria-selected="true"]{background:var(--ink);color:var(--field)}
+.tt-panel{display:grid;grid-template-columns:150px minmax(0,1fr);gap:0 20px}
+.tt-axis{grid-column:2;position:relative;height:30px;font-size:.85rem;color:var(--soft)}
+.tt-axis span{position:absolute;top:0;transform:translateX(-50%)}
+.tt-axis span:first-child{transform:none}
+.tt-stage{padding:22px 0;font:700 .85rem/1.2 var(--display);text-transform:uppercase;border-top:2px solid rgba(246,243,236,.45);display:flex;align-items:center}
+.tt-track{position:relative;height:84px;border-top:2px solid rgba(246,243,236,.45)}
+.tt-set{position:absolute;top:10px;bottom:10px;left:calc(var(--s)/540*100%);width:calc(var(--d)/540*100%);background:var(--night);color:var(--ink);padding:9px 11px;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;gap:2px;transition:transform 200ms var(--ease)}
+.tt-set b{font:800 .78rem/1.15 var(--display);text-transform:uppercase;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tt-set span{font-size:.8rem;color:var(--night-soft);white-space:nowrap}
+.tt-set.hl{background:var(--ink);color:var(--field)}
+.tt-set.hl span{color:var(--field)}
+@media (hover:hover) and (pointer:fine){.tt-set:hover{transform:translateY(-3px)}}
+.tt-note{margin-top:20px;color:var(--soft);font-size:.95rem}
+
+/* ---------- tickets ---------- */
+.tix{padding:clamp(72px,10vw,150px) var(--g);background:var(--night);color:var(--ink)}
+.tix-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px 60px;align-items:end;margin-bottom:clamp(36px,5vw,64px)}
+.tix-top p{margin-top:16px;color:var(--night-soft);max-width:36rem}
+.cd{display:flex;gap:clamp(14px,2.4vw,34px)}
+.cd div{text-align:left}
+.cd b{display:block;font:800 clamp(2.2rem,5.4vw,5rem)/1 var(--display);letter-spacing:-.04em;font-variant-numeric:tabular-nums;min-width:2ch}
+.cd span{font-size:.85rem;color:var(--night-soft)}
+.tix-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.tier{padding:clamp(22px,2.6vw,36px);display:flex;flex-direction:column;gap:14px;border:3px solid var(--ink)}
+.tier h3{font:800 clamp(1.1rem,1.6vw,1.5rem)/1.15 var(--display);text-transform:uppercase;letter-spacing:-.01em}
+.tier .price{font:800 clamp(2.4rem,4vw,4rem)/1 var(--display);letter-spacing:-.04em}
+.tier p{max-width:28rem}
+.tier--a{grid-column:1/8;grid-row:1/3;background:var(--ink);color:var(--field);border-color:var(--ink);padding-top:clamp(28px,4vw,56px)}
+.tier--a .price{font-size:clamp(4rem,9vw,9rem)}
+.tier--b{grid-column:8/13}
+.tier--c{grid-column:8/13}
+.tier ul{display:grid;gap:6px;margin-top:2px}
+.tier li{padding-left:1.1em;position:relative}
+.tier li::before{content:"+";position:absolute;left:0;font-weight:700}
+.qty{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:10px}
+.qty button{width:48px;height:48px;border:3px solid currentColor;background:transparent;font:800 1.3rem/1 var(--display);cursor:pointer;transition:transform 160ms var(--ease)}
+.qty button:active{transform:scale(.94)}
+.qty output{min-width:3ch;text-align:center;font:700 1.5rem/1 var(--text);font-variant-numeric:tabular-nums}
+.tier--a :focus-visible{outline-color:var(--night)}
+.sum{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;border:3px solid var(--ink);padding:clamp(18px,2.4vw,28px) clamp(22px,2.6vw,36px)}
+.sum-l{display:grid;gap:2px}
+.sum-l small{color:var(--night-soft);font-size:.9rem}
+.sum-total{font:800 clamp(1.8rem,3vw,2.8rem)/1.1 var(--display);letter-spacing:-.03em}
+.sum-r{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.sum .msg:empty{display:none}
+.sum .msg{color:var(--night-soft);max-width:22rem;font-size:.95rem}
+
+/* ---------- presale ---------- */
+.pre{padding:clamp(72px,10vw,150px) var(--g)}
+.pre h2{font:800 clamp(2.2rem,7.6vw,7.4rem)/.95 var(--display);letter-spacing:-.045em;text-transform:uppercase;max-width:14ch}
+.pre form{margin-top:clamp(28px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:end;max-width:62rem}
+.pre label{grid-column:1/-1;font-weight:700}
+.pre input{height:64px;padding:0 18px;border:3px solid var(--ink);background:transparent;font-size:1.2rem;min-width:0}
+.pre input::placeholder{color:var(--soft);opacity:1}
+.pre input[aria-invalid="true"]{background:var(--night)}
+.pre .btn{height:64px}
+.pre .hint{grid-column:1/-1;min-height:1.6em;margin-top:2px}
+.pre .hint.err{display:inline-block;justify-self:start;background:var(--night);padding:8px 14px;font-weight:500}
+.pre .hint.ok{color:var(--ink);font-weight:700}
+
+/* ---------- faq ---------- */
+.faq{padding:clamp(40px,6vw,90px) var(--g) clamp(72px,10vw,140px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px clamp(30px,6vw,100px);align-items:start}
+.faq h2{font-size:clamp(2.2rem,5.4vw,5.2rem);position:sticky;top:30px}
+.faq details{border-top:3px solid var(--ink)}
+.faq details:last-child{border-bottom:3px solid var(--ink)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:68px;padding:12px 0;font:700 1.05rem/1.3 var(--display)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";flex:none;width:22px;height:22px;background:linear-gradient(var(--ink),var(--ink)) center/100% 3px no-repeat,linear-gradient(var(--ink),var(--ink)) center/3px 100% no-repeat;transition:transform 220ms var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 22px;max-width:38rem;color:var(--ink)}
+
+/* ---------- footer ---------- */
+.foot{background:var(--night);color:var(--ink);padding:clamp(40px,6vw,80px) var(--g) 32px}
+.foot-w{font:800 10.3vw/.9 var(--display);letter-spacing:-.05em;text-transform:uppercase;white-space:nowrap;color:var(--ink)}
+.foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px 48px;margin-top:clamp(28px,4vw,52px);color:var(--night-soft);font-size:.95rem}
+.foot-row p{max-width:38rem}
+.foot-row ul{display:flex;gap:24px;flex-wrap:wrap}
+.foot-row a{display:inline-block;padding:10px 0}
+
+/* ---------- small screens ---------- */
+@media (max-width:860px){
+  .nav ul{display:none}
+  .nav .btn{margin-left:auto}
+  .h1{font-size:17.6vw}
+  .hero-foot{flex-direction:column;align-items:flex-start}
+  .sticker{align-self:flex-end;margin:6px 6px 0 0}
+  .lu-stage{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+  .lu-head p{display:none}
+  .lu-wrap{--fs:12.6vw}
+  .lu-panel{grid-template-columns:minmax(0,1fr) minmax(0,185px);align-items:center;padding:14px 0 22px;gap:16px}
+  .lu-time{font-size:3rem}
+  .lu-stagename{font-size:1.05rem}
+  .lu-map{max-height:170px}
+  .tt-panel{grid-template-columns:minmax(0,1fr)}
+  .tt-axis{display:none}
+  .tt-stage{padding:18px 0 10px}
+  .tt-track{height:auto;border:0;display:grid;gap:8px;padding-bottom:12px}
+  .tt-set{position:static;width:auto;padding:12px 14px}
+  .tt-set b{font-size:.95rem}
+  .tt-set span{font-size:.9rem}
+  .tix-top{grid-template-columns:minmax(0,1fr)}
+  .tix-grid{display:flex;flex-direction:column}
+  .faq{grid-template-columns:minmax(0,1fr)}
+  .faq h2{position:static}
+  .sum-r{width:100%}.sum-r .btn{width:100%}
+  .pre form{grid-template-columns:minmax(0,1fr)}
+  .pre .btn{width:100%}
+  .foot-w{font-size:10.3vw}
+}
+@media (prefers-reduced-motion:reduce){
+  .mq-track{animation:none}
+  *{transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#tickets">Skip to tickets</a>
+
+<header class="hero" id="top">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top">Static Field</a>
+    <ul>
+      <li><a href="#lineup">Lineup</a></li>
+      <li><a href="#timetable">Timetable</a></li>
+      <li><a href="#info">Info</a></li>
+    </ul>
+    <a class="btn btn--solid" href="#tickets">Get tickets</a>
+  </nav>
+  <h1 class="h1" aria-label="Static Field"><span class="ln" aria-hidden="true"><span class="l1" data-split>Static</span></span><span class="ln" aria-hidden="true"><span class="l2" data-split>Field</span></span></h1>
+  <div class="hero-foot">
+    <div class="hero-copy">
+      <p>Three days, three stages and one quarry meadow. Ten acts, a late barn and a greenhouse for the quiet hours.</p>
+      <a class="btn btn--solid" href="#tickets">Get tickets</a>
+    </div>
+    <div class="sticker" role="img" aria-label="Friday 13 to Sunday 15 August 2027"><b>13-15</b><span>August 2027</span></div>
+  </div>
+</header>
+
+<div class="mq" aria-hidden="true">
+  <div class="mq-track">
+    <span>Main Field</span><i>/</i><span>The Barn</span><i>/</i><span>Greenhouse</span><i>/</i><span>Main Field</span><i>/</i><span>The Barn</span><i>/</i><span>Greenhouse</span><i>/</i>
+    <span>Main Field</span><i>/</i><span>The Barn</span><i>/</i><span>Greenhouse</span><i>/</i><span>Main Field</span><i>/</i><span>The Barn</span><i>/</i><span>Greenhouse</span><i>/</i>
+  </div>
+</div>
+
+<main id="main">
+<section class="lineup" id="lineup" aria-labelledby="lu-h">
+  <div class="lu-stage">
+    <div class="lu-head"><h2 id="lu-h">Ten acts. Three stages.</h2><p>Artists are invented placeholders.</p></div>
+    <div class="lu-wrap" id="luWrap">
+      <ol class="lu-stack" id="luStack">
+        <li data-day="Friday 13 August" data-stage="main" data-time="23:15">Oxbow<span class="sr">Friday 13 August, 23:15, Main Field</span></li>
+        <li data-day="Friday 13 August" data-stage="barn" data-time="21:30">Palmgren<span class="sr">Friday 13 August, 21:30, The Barn</span></li>
+        <li data-day="Friday 13 August" data-stage="green" data-time="20:00">Vant<span class="sr">Friday 13 August, 20:00, Greenhouse</span></li>
+        <li data-day="Saturday 14 August" data-stage="main" data-time="23:00">Choir<span class="sr">Saturday 14 August, 23:00, Main Field</span></li>
+        <li data-day="Saturday 14 August" data-stage="barn" data-time="00:30">Marrow<span class="sr">Saturday 14 August, 00:30, The Barn</span></li>
+        <li data-day="Saturday 14 August" data-stage="green" data-time="22:00">Lumen<span class="sr">Saturday 14 August, 22:00, Greenhouse</span></li>
+        <li data-day="Saturday 14 August" data-stage="main" data-time="21:00">Toren<span class="sr">Saturday 14 August, 21:00, Main Field</span></li>
+        <li data-day="Sunday 15 August" data-stage="main" data-time="22:30">Bramble<span class="sr">Sunday 15 August, 22:30, Main Field</span></li>
+        <li data-day="Sunday 15 August" data-stage="barn" data-time="20:30">Silos<span class="sr">Sunday 15 August, 20:30, The Barn</span></li>
+        <li data-day="Sunday 15 August" data-stage="green" data-time="19:00">Kestrel<span class="sr">Sunday 15 August, 19:00, Greenhouse</span></li>
+      </ol>
+      <div class="lu-band" id="luBand" aria-hidden="true"><ol class="lu-stack" id="luInv"></ol></div>
+    </div>
+    <div class="lu-panel" id="luPanel">
+      <div class="lu-info">
+        <p class="lu-day" id="pDay">Friday 13 August</p>
+        <p class="lu-time" id="pTime">23:15</p>
+        <p class="lu-stagename" id="pStage">Main Field</p>
+      </div>
+      <svg class="lu-map" id="luMap" viewBox="0 0 300 200" aria-hidden="true" focusable="false">
+        <path class="bound" d="M10 52 L112 12 L252 20 L290 98 L266 182 L108 192 L18 146 Z"/>
+        <path class="path" d="M26 160 L70 140 M160 118 L205 90 M180 130 L215 140"/>
+        <g id="st-main"><polygon class="st" points="52,84 150,52 206,100 160,152 68,138"/><text class="lb" x="128" y="102">Main Field</text></g>
+        <g id="st-barn"><rect class="st" x="214" y="34" width="68" height="48" transform="rotate(7 248 58)"/><text class="lb" x="248" y="64">Barn</text></g>
+        <g id="st-green"><polygon class="st" points="214,118 252,112 276,140 256,172 214,168 198,142"/><text class="lb" x="238" y="146">Glass</text></g>
+        <text class="gate" x="24" y="180">Gate</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="tt" id="timetable" aria-labelledby="tt-h">
+  <h2 id="tt-h" data-reveal>Timetable</h2>
+  <div class="tt-tabs" role="tablist" aria-label="Festival day" id="ttTabs">
+    <button class="tt-tab" role="tab" id="tab-0" aria-controls="ttPanel" aria-selected="true" data-day="0">Fri 13</button>
+    <button class="tt-tab" role="tab" id="tab-1" aria-controls="ttPanel" aria-selected="false" tabindex="-1" data-day="1">Sat 14</button>
+    <button class="tt-tab" role="tab" id="tab-2" aria-controls="ttPanel" aria-selected="false" tabindex="-1" data-day="2">Sun 15</button>
+  </div>
+  <div class="tt-panel" id="ttPanel" role="tabpanel" aria-labelledby="tab-0" tabindex="0"></div>
+  <p class="tt-note">Gates open at 16:00. Set times are placeholders. Invented acts only.</p>
+</section>
+
+<section class="tix on-dark" id="tickets" aria-labelledby="tix-h">
+  <div class="tix-top">
+    <div>
+      <h2 id="tix-h" data-reveal>Tickets</h2>
+      <p>Gates open Friday 13 August 2027 at 16:00. Prices and tiers are placeholders for your own ticket seller.</p>
+    </div>
+    <div class="cd" id="cd" role="timer" aria-label="Time until gates open">
+      <div><b id="cdD">000</b><span>days</span></div>
+      <div><b id="cdH">00</b><span>hours</span></div>
+      <div><b id="cdM">00</b><span>minutes</span></div>
+      <div><b id="cdS">00</b><span>seconds</span></div>
+    </div>
+  </div>
+  <div class="tix-grid">
+    <article class="tier tier--a on-light" data-price="119" data-name="Weekend pass">
+      <h3>Weekend pass</h3>
+      <div class="price">$119</div>
+      <p>Friday to Sunday on all three stages, with re-entry each day.</p>
+      <ul><li>Main Field, The Barn and Greenhouse</li><li>Free water refills on site</li></ul>
+      <div class="qty"><button type="button" aria-label="Remove one Weekend pass" data-d="-1">-</button><output aria-live="polite" aria-label="Weekend pass quantity">0</output><button type="button" aria-label="Add one Weekend pass" data-d="1">+</button></div>
+    </article>
+    <article class="tier tier--b" data-price="49" data-name="Day ticket">
+      <h3>Day ticket</h3>
+      <div class="price">$49</div>
+      <p>One day of your choice, all three stages.</p>
+      <div class="qty"><button type="button" aria-label="Remove one Day ticket" data-d="-1">-</button><output aria-live="polite" aria-label="Day ticket quantity">0</output><button type="button" aria-label="Add one Day ticket" data-d="1">+</button></div>
+    </article>
+    <article class="tier tier--c" data-price="159" data-name="Weekend and camping">
+      <h3>Weekend and camping</h3>
+      <div class="price">$159</div>
+      <p>The weekend pass plus a tent pitch for Friday and Saturday nights.</p>
+      <div class="qty"><button type="button" aria-label="Remove one Weekend and camping" data-d="-1">-</button><output aria-live="polite" aria-label="Weekend and camping quantity">0</output><button type="button" aria-label="Add one Weekend and camping" data-d="1">+</button></div>
+    </article>
+  </div>
+  <div class="sum">
+    <div class="sum-l"><div class="sum-total" id="sumTotal" aria-live="polite">$0</div><small id="sumLines">Add tickets to see your total.</small></div>
+    <div class="sum-r"><p class="msg" id="sumMsg" role="status"></p><button type="button" class="btn btn--solid" id="checkout" aria-disabled="true">Checkout</button></div>
+  </div>
+</section>
+
+<section class="pre" id="presale" aria-labelledby="pre-h">
+  <h2 id="pre-h" data-reveal>Presale list opens first</h2>
+  <form id="preForm" novalidate>
+    <label for="email">Email address</label>
+    <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" aria-describedby="preHint">
+    <button class="btn btn--solid" type="submit" id="preBtn">Join presale list</button>
+    <p class="hint" id="preHint" role="status"></p>
+  </form>
+</section>
+
+<section class="faq" id="info" aria-labelledby="faq-h">
+  <h2 id="faq-h" data-reveal>Before you go</h2>
+  <div>
+    <details open><summary>Getting there</summary><p>Shuttles run from the nearest rail station every 30 minutes from 14:00 until the last set ends. Parking is on the east meadow. Replace this with your venue's real transport plan.</p></details>
+    <details><summary>Camping</summary><p>The camping meadow opens Friday at 12:00 and closes Monday at 11:00. Bring your own tent. Fires and glass are not allowed. Showers and charging points sit at the meadow gate.</p></details>
+    <details><summary>Access and quiet space</summary><p>Step-free routes connect all three stages. A raised viewing platform and a quiet tent sit beside the Main Field. Free ear protection is available at every gate.</p></details>
+    <details><summary>Children and age limits</summary><p>Under 14s enter free with an adult until 20:00. After 20:00 the Barn is 18 and over. Set your own policy here.</p></details>
+    <details><summary>Refunds and weather</summary><p>Tickets can be transferred to a named friend until 7 days before the gates open. The festival runs in rain. A full refund applies only if the organiser cancels. Write your real terms here.</p></details>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-w" aria-hidden="true">Static Field</div>
+  <div class="foot-row">
+    <p>Static Field is a fictional festival used as a template. Replace the names, dates, prices, stage map and policies with your own before publishing.</p>
+    <ul><li><a href="#lineup">Lineup</a></li><li><a href="#timetable">Timetable</a></li><li><a href="#tickets">Tickets</a></li><li><a href="#top">Back to top</a></li></ul>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasGsap = !!(window.gsap && window.ScrollTrigger);
+  var anim = hasGsap && !reduce;
+  var $ = function(s, c){ return (c||document).querySelector(s); };
+  var $$ = function(s, c){ return Array.prototype.slice.call((c||document).querySelectorAll(s)); };
+
+  /* ---------- timetable data (placeholders). Times are HH:MM; after midnight counts as next day. Axis runs 17:00 to 02:00. ---------- */
+  var STAGES = [['main','Main Field'],['barn','The Barn'],['green','Greenhouse']];
+  var DAYS = [
+    {main:[['Wren and Salt','18:00','19:15'],['Oxbow','23:15','00:45',1]], barn:[['Palmgren','21:30','23:00',1],['Late Tape','00:00','02:00']], green:[['Vant','20:00','21:15',1],['Sorrel','21:45','23:00']]},
+    {main:[['Tin Orchard','18:30','19:45'],['Toren','21:00','22:30',1],['Choir','23:00','00:30',1]], barn:[['Pale Wagon','20:00','21:30'],['Marrow','00:30','02:00',1]], green:[['Moss Theory','19:00','20:15'],['Lumen','22:00','23:15',1]]},
+    {main:[['Little Tarn','18:00','19:15'],['Bramble','22:30','00:00',1]], barn:[['Silos','20:30','22:00',1],['Dust Radio','22:30','00:00']], green:[['Kestrel','19:00','20:15',1],['Slow Lantern','21:00','22:30']]}
+  ];
+  function mins(t){ var p=t.split(':'); var m=(+p[0])*60+(+p[1]); if(m<17*60) m+=24*60; return m-17*60; }
+  var panel = $('#ttPanel');
+  function renderDay(i){
+    var html = '<div class="tt-axis" aria-hidden="true">';
+    [17,19,21,23,25].forEach(function(h){ var lab=(h%24<10?'0':'')+(h%24)+':00'; html += '<span style="left:'+((h-17)*60/540*100)+'%">'+lab+'</span>'; });
+    html += '</div>';
+    STAGES.forEach(function(st){
+      html += '<div class="tt-stage">'+st[1]+'</div><div class="tt-track">';
+      DAYS[i][st[0]].forEach(function(s){
+        var a=mins(s[1]), b=mins(s[2]);
+        html += '<div class="tt-set'+(s[3]?' hl':'')+'" style="--s:'+a+';--d:'+(b-a)+'"><b>'+s[0]+'</b><span>'+s[1]+' to '+s[2]+'</span></div>';
+      });
+      html += '</div>';
+    });
+    panel.innerHTML = html;
+    if(anim){ gsap.fromTo($$('.tt-set',panel),{y:14,opacity:0},{y:0,opacity:1,duration:.32,ease:'power3.out',stagger:.05,clearProps:'transform,opacity'}); }
+  }
+  renderDay(0);
+  var tabs = $$('.tt-tab');
+  function selectTab(n, focus){
+    tabs.forEach(function(t,k){ var on=k===n; t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1; });
+    panel.setAttribute('aria-labelledby','tab-'+n);
+    renderDay(n); if(focus) tabs[n].focus();
+  }
+  tabs.forEach(function(t,k){
+    t.addEventListener('click',function(){ selectTab(k); });
+    t.addEventListener('keydown',function(e){
+      var n=k;
+      if(e.key==='ArrowRight') n=(k+1)%3; else if(e.key==='ArrowLeft') n=(k+2)%3; else if(e.key==='Home') n=0; else if(e.key==='End') n=2; else return;
+      e.preventDefault(); selectTab(n,true);
+    });
+  });
+
+  /* ---------- tickets ---------- */
+  var tiers = $$('.tier'), qty = tiers.map(function(){return 0;});
+  var fmt = function(n){ return '$'+n.toLocaleString('en-US'); };
+  var sumTotal=$('#sumTotal'), sumLines=$('#sumLines'), sumMsg=$('#sumMsg'), checkout=$('#checkout');
+  function recalc(){
+    var total=0, lines=[];
+    tiers.forEach(function(t,i){ var p=+t.dataset.price; total+=p*qty[i]; if(qty[i]) lines.push(qty[i]+' x '+t.dataset.name); $('output',t).textContent=qty[i]; });
+    sumTotal.textContent=fmt(total);
+    sumLines.textContent=lines.length?lines.join(', '):'Add tickets to see your total.';
+    checkout.setAttribute('aria-disabled', total?'false':'true');
+    checkout.textContent = total?'Checkout':'Pick tickets';
+    sumMsg.textContent='';
+  }
+  tiers.forEach(function(t,i){
+    $$('.qty button',t).forEach(function(b){ b.addEventListener('click',function(){ qty[i]=Math.max(0,Math.min(8,qty[i]+(+b.dataset.d))); recalc(); }); });
+  });
+  checkout.addEventListener('click',function(){
+    if(checkout.getAttribute('aria-disabled')==='true'){ sumMsg.textContent='Choose at least one ticket first.'; return; }
+    sumMsg.textContent='Demo only. Nothing was charged. Connect your ticket seller here.';
+  });
+  recalc();
+
+  /* ---------- countdown: replace the date with your own ---------- */
+  var target = Date.parse('2027-08-13T16:00:00Z');
+  var cd = {d:$('#cdD'),h:$('#cdH'),m:$('#cdM'),s:$('#cdS')};
+  function pad(n,l){ n=String(n); while(n.length<l) n='0'+n; return n; }
+  function tick(){
+    var left=Math.max(0,Math.floor((target-Date.now())/1000));
+    cd.d.textContent=pad(Math.floor(left/86400),3); cd.h.textContent=pad(Math.floor(left%86400/3600),2);
+    cd.m.textContent=pad(Math.floor(left%3600/60),2); cd.s.textContent=pad(left%60,2);
+  }
+  tick(); setInterval(tick,1000);
+
+  /* ---------- presale form ---------- */
+  var form=$('#preForm'), email=$('#email'), hint=$('#preHint'), btn=$('#preBtn');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var v=email.value.trim();
+    hint.className='hint';
+    if(!v){ fail('Enter your email address.'); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ fail('That email looks incomplete. Check the @ and the domain.'); return; }
+    email.removeAttribute('aria-invalid'); btn.textContent='Sending'; btn.setAttribute('aria-disabled','true'); hint.textContent='';
+    setTimeout(function(){ btn.textContent='Join presale list'; btn.removeAttribute('aria-disabled'); hint.className='hint ok'; hint.textContent='You are on the list. This demo sends nothing: connect your email tool in the submit handler.'; form.reset(); },700);
+  });
+  function fail(m){ email.setAttribute('aria-invalid','true'); hint.className='hint err'; hint.textContent=m; email.focus(); }
+  email.addEventListener('input',function(){ if(email.getAttribute('aria-invalid')){ email.removeAttribute('aria-invalid'); hint.textContent=''; hint.className='hint'; } });
+
+  /* ---------- lineup ---------- */
+  var lu=$('#lineup'), stack=$('#luStack'), inv=$('#luInv'), band=$('#luBand'), wrap=$('#luWrap');
+  var items=$$('li',stack), N=items.length;
+  if(!anim){ lu.classList.add('lu-static'); }
+  else {
+    items.forEach(function(li){ var c=li.cloneNode(false); c.textContent=li.firstChild.textContent; inv.appendChild(c); });
+    var STAGE_NAME={main:'Main Field',barn:'The Barn',green:'Greenhouse'};
+    var map=$$('#luMap g'); var pDay=$('#pDay'), pTime=$('#pTime'), pStage=$('#pStage');
+    var h=0, H=0, cur=-1;
+    function measure(){ h=items[0].offsetHeight; H=wrap.clientHeight; band.style.top=((H-h)/2)+'px'; }
+    function place(t){
+      var y=H/2-(t+.5)*h;
+      stack.style.transform='translate3d(0,'+y+'px,0)';
+      inv.style.transform='translate3d(0,'+(y-(H-h)/2)+'px,0)';
+    }
+    function setActive(i){
+      if(i===cur) return; cur=i;
+      var li=items[i];
+      pDay.textContent=li.dataset.day; pTime.textContent=li.dataset.time; pStage.textContent=STAGE_NAME[li.dataset.stage];
+      map.forEach(function(g){ g.classList.toggle('on', g.id==='st-'+li.dataset.stage); });
+      gsap.fromTo([pDay,pTime,pStage],{y:10,opacity:0},{y:0,opacity:1,duration:.26,ease:'power3.out',stagger:.04,overwrite:true});
+    }
+    gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ignoreMobileResize:true});
+    measure(); place(0); setActive(0);
+    ScrollTrigger.create({
+      trigger:lu, start:'top top', pin:true, anticipatePin:1, invalidateOnRefresh:true,
+      end:function(){ return '+='+Math.round(window.innerHeight*(0.5*(N-1)+0.25)); },
+      snap:{snapTo:function(v){ var i=Math.round(Math.min(1,v/0.96)*(N-1)); return Math.min(1,i/(N-1)*0.96); },duration:{min:.2,max:.45},delay:.12,ease:'power2.inOut'},
+      onRefresh:function(){ measure(); },
+      onUpdate:function(self){
+        var t=Math.min(1,self.progress/0.96)*(N-1);
+        place(t); setActive(Math.round(t));
+      }
+    });
+    ScrollTrigger.addEventListener('refresh',function(){ measure(); });
+  }
+
+  /* ---------- hero + reveals ---------- */
+  if(anim){
+    $$('[data-split]').forEach(function(el){
+      var txt=el.textContent; el.textContent='';
+      txt.split('').forEach(function(c){ var s=document.createElement('span'); s.className='ch'; s.textContent=c; el.appendChild(s); });
+    });
+    gsap.from('.h1 .ch',{yPercent:110,duration:.9,ease:'power4.out',stagger:.045,delay:.1});
+    gsap.from('.hero-foot > *',{y:24,opacity:0,duration:.7,ease:'power3.out',stagger:.1,delay:.55,clearProps:'transform,opacity'});
+    gsap.to('.l1',{xPercent:-7,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+    gsap.to('.l2',{xPercent:7,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+    $$('[data-reveal]').forEach(function(el){
+      gsap.from(el,{y:36,opacity:0,duration:.8,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:el,start:'top 88%',once:true}});
+    });
+    $$('.tier,.sum,.faq details,.pre form').forEach(function(el){
+      gsap.from(el,{y:30,opacity:0,duration:.7,ease:'power3.out',clearProps:'transform,opacity',scrollTrigger:{trigger:el,start:'top 92%',once:true}});
+    });
+  }
+  window.addEventListener('load',function(){ if(anim) ScrollTrigger.refresh(); });
+})();
+</script>
+</body>
+</html>
