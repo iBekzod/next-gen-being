@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilo - Language school with live classes</title>
+<meta name="description" content="Tilo is a placeholder language school: small live classes, a working level test and plain prices. A scroll-driven Swiss poster template.">
+<meta name="theme-color" content="#f3f2ed">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* Tokens. Block system: cobalt, sun, tomato on paper and ink. Radius 0 everywhere. No gradients, no shadows. */
+:root{
+  --paper:#f3f2ed; --card:#fbfbf8; --ink:#12141a; --mute:#4a4f5c;
+  --cobalt:#1c3dff; --sun:#ffc72c; --tomato:#ee4b2b; --err:#b3200a;
+  --line:2px solid var(--ink);
+  --out:cubic-bezier(.23,1,.32,1);
+  --pad:clamp(20px,4vw,64px);
+  --nav:64px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Onest',system-ui,sans-serif;font-size:1.0625rem;line-height:1.5;overflow-x:clip}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.on-dark :focus-visible,.f-cobalt :focus-visible,.footer :focus-visible{outline-color:var(--sun)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--paper);padding:12px 16px;z-index:100}
+.skip:focus{top:8px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:var(--line);background:var(--ink);color:var(--paper);font:700 1rem/1 'Onest',sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;border-radius:0;transition:transform 160ms var(--out),background-color 160ms ease,color 160ms ease,border-color 160ms ease}
+.btn:active{transform:scale(.97)}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.6;cursor:progress}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+  .btn.alt:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+}
+
+/* NAV */
+.nav{position:fixed;inset:0 0 auto 0;height:var(--nav);z-index:50;background:var(--paper);border-bottom:var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad)}
+.brand{font-weight:900;font-size:1.65rem;letter-spacing:-.04em;text-decoration:none}
+.nav ul{display:flex;gap:clamp(18px,3vw,40px)}
+.nav ul a{text-decoration:none;font-weight:500;padding:12px 2px;display:inline-block}
+.nav .btn{min-height:44px;padding:0 20px}
+@media (hover:hover){.nav ul a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}}
+@media (max-width:820px){.nav ul{display:none}}
+
+/* HERO: static layout by default, pinned stack when html.motion */
+.hero{padding-top:var(--nav);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:100dvh;border-bottom:var(--line)}
+.hero-copy{padding:clamp(28px,5vw,72px) var(--pad);display:flex;flex-direction:column;justify-content:center;gap:28px}
+.hero h1{font-weight:900;font-size:clamp(2.4rem,4.9vw,5.4rem);line-height:.98;letter-spacing:-.045em}
+.hero-copy p{max-width:30ch;font-size:1.2rem;color:var(--mute)}
+.hero-copy .btn{align-self:flex-start}
+.hello-list{display:grid;grid-template-columns:1fr 1fr;border-left:var(--line)}
+.hello-list li{position:relative;background:var(--bg);color:var(--fg);min-height:200px;padding:20px 24px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.hello-list li:first-child{grid-column:1/-1;min-height:280px}
+.hello-list .w{font-weight:900;font-size:clamp(3.4rem,9.5vw,9.5rem);line-height:.95;letter-spacing:-.05em;display:block;padding-bottom:.06em}
+.hello-list .l{font-weight:700;font-size:1rem;position:absolute;top:18px;left:24px}
+.c-cobalt{--bg:var(--cobalt);--fg:#fff}.c-sun{--bg:var(--sun);--fg:var(--ink)}.c-tomato{--bg:var(--tomato);--fg:var(--ink)}.c-ink{--bg:var(--ink);--fg:var(--paper)}
+html.motion .hero{height:100dvh;min-height:0;overflow:hidden}
+html.motion .hello-list{display:block;position:relative;height:100%}
+html.motion .hello-list li,html.motion .hello-list li:first-child{position:absolute;inset:0;min-height:0}
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .hero-copy{gap:18px;padding-top:24px;padding-bottom:24px}
+  .hero-copy p{font-size:1.05rem}
+  .hello-list{border-left:0;border-top:var(--line)}
+  .hello-list .w{font-size:clamp(3.4rem,20vw,6.5rem)}
+  html.motion .hello-list{min-height:0}
+}
+
+/* LADDER */
+.ladder{border-bottom:var(--line);padding:clamp(56px,8vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,80px);min-height:100dvh}
+.ladder h2,.formats-head h2,.quiz-intro h2,.prices h2,.join h2{font-weight:900;font-size:clamp(2.1rem,4.4vw,4.4rem);line-height:1;letter-spacing:-.04em}
+.lv-text{display:flex;flex-direction:column;gap:28px}
+.lv-list{display:grid;gap:18px}
+.lv-list li{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:baseline}
+.lv-list b{font-weight:900;font-size:2rem;letter-spacing:-.04em}
+.lv-list span{color:var(--mute)}
+.stairs{display:grid;grid-template-columns:repeat(6,1fr);align-items:end;gap:0;min-height:320px;border-bottom:var(--line)}
+.lv-col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-height:320px}
+.lv-col .lab{font-weight:900;font-size:clamp(1.1rem,2.4vw,2.2rem);letter-spacing:-.04em;padding:0 0 8px 8px;color:var(--ink)}
+.lv-col .bar{position:relative;height:var(--h);border-left:var(--line);border-top:var(--line);overflow:hidden}
+.lv-fill{position:absolute;inset:0;background:var(--c);transform-origin:50% 100%}
+.l-a{--c:var(--cobalt)}.l-b{--c:var(--sun)}.l-c{--c:var(--tomato)}
+html.motion .ladder{height:100dvh;min-height:0;padding-top:calc(var(--nav) + 32px);padding-bottom:32px;overflow:hidden;align-items:stretch}
+html.motion .lv-text{position:relative}
+html.motion .lv-list{position:relative;flex:1}
+html.motion .lv-list li{position:absolute;inset:0 0 auto 0;grid-template-columns:1fr;gap:6px;opacity:0;transform:translateY(14px);transition:opacity 220ms var(--out),transform 220ms var(--out);pointer-events:none}
+html.motion .lv-list li.on{opacity:1;transform:none;pointer-events:auto}
+html.motion .lv-list b{font-size:clamp(5rem,12vw,11rem);line-height:.85}
+html.motion .lv-list span{font-size:1.35rem;color:var(--ink);max-width:24ch}
+html.motion .lv-col .lab{opacity:.35;transition:opacity 220ms ease}
+html.motion .lv-col.on .lab{opacity:1}
+@media (max-width:820px){
+  .ladder{grid-template-columns:1fr}
+  .stairs{min-height:220px}.lv-col{min-height:220px}
+  html.motion .ladder{padding-top:calc(var(--nav) + 16px);gap:12px;grid-template-rows:auto 1fr}
+  html.motion .lv-text{gap:12px}
+  html.motion .lv-list{min-height:190px}
+  html.motion .lv-list b{font-size:4.6rem}
+  html.motion .lv-list span{font-size:1.1rem}
+}
+
+/* FORMATS: sticky stack */
+.formats-head{padding:clamp(56px,8vw,110px) var(--pad) clamp(28px,4vw,56px);max-width:1100px}
+.formats-head p{margin-top:18px;max-width:46ch;color:var(--mute)}
+.fmt{position:relative;border-top:var(--line)}
+.fmt-in{min-height:78dvh;padding:clamp(28px,5vw,72px) var(--pad);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-content:space-between;background:var(--bg);color:var(--fg);transform-origin:50% 0}
+.fmt h3{font-weight:900;font-size:clamp(3.6rem,13vw,13rem);line-height:.88;letter-spacing:-.06em;grid-column:1/-1;padding-bottom:.05em}
+.fmt .what{font-size:clamp(1.15rem,1.7vw,1.6rem);font-weight:500;max-width:22ch;line-height:1.25}
+.fmt dl{display:grid;gap:14px;align-content:start}
+.fmt dl div{border-top:2px solid currentColor;padding-top:10px}
+.fmt dt{font-size:.9rem;font-weight:700}
+.fmt dd{font-size:1.2rem;font-weight:500}
+.fmt.right .what{grid-column:2;grid-row:2}.fmt.right dl{grid-column:1;grid-row:2}
+html.motion .fmt{height:100dvh;border-top:0}
+html.motion .fmt-in{height:100%;min-height:0;padding-top:calc(var(--nav) + 24px)}
+@media (max-width:820px){
+  .fmt-in{grid-template-columns:1fr;gap:20px;align-content:space-between;min-height:0}
+  .fmt.right .what,.fmt.right dl{grid-column:1;grid-row:auto}
+  .fmt h3{font-size:clamp(3.4rem,19vw,6rem)}
+  html.motion .fmt-in{padding-top:calc(var(--nav) + 16px)}
+  .fmt dl{gap:10px}.fmt dd{font-size:1.05rem}
+}
+
+/* TRI-LINGUAL BAND */
+.tri{border-top:var(--line);border-bottom:var(--line);padding:clamp(56px,8vw,120px) 0;overflow:clip;background:var(--paper)}
+.tri-rows{display:grid;gap:clamp(8px,1.6vw,22px)}
+.tri-rows p{font-weight:900;font-size:clamp(2rem,6.6vw,7rem);line-height:1;letter-spacing:-.045em;padding:0 var(--pad);white-space:normal}
+.tri-rows p:nth-child(2){color:var(--cobalt)}
+.tri-note{padding:36px var(--pad) 0;max-width:calc(46ch + var(--pad)*2);color:var(--mute)}
+
+/* QUIZ */
+.quiz-wrap{padding:clamp(56px,8vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);align-items:start}
+.quiz-intro{display:grid;gap:20px;position:sticky;top:calc(var(--nav) + 32px)}
+.quiz-intro p{color:var(--mute);max-width:34ch}
+.quiz,.result{border:var(--line);background:var(--card);padding:clamp(20px,3vw,40px)}
+.q-count{font-weight:700;font-size:.95rem;margin-bottom:18px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-weight:800;font-size:clamp(1.4rem,2.4vw,2rem);line-height:1.15;letter-spacing:-.02em;padding:0;margin-bottom:22px}
+.opts{display:grid;gap:10px}
+.opt{position:relative;display:flex;align-items:center;min-height:56px;border:var(--line);padding:0 18px;cursor:pointer;font-weight:500;background:var(--card);transition:transform 160ms var(--out),background-color 160ms ease,color 160ms ease}
+.opt:active{transform:scale(.985)}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt:has(input:checked){background:var(--ink);color:var(--paper)}
+.opt:has(input:focus-visible){outline:3px solid var(--cobalt);outline-offset:3px}
+@media (hover:hover){.opt:hover{background:var(--sun)}.opt:has(input:checked):hover{background:var(--ink)}}
+.q-err,.f-err{color:var(--err);font-weight:700;font-size:.95rem;margin-top:12px}
+.q-actions{margin-top:22px}
+.q-step{animation:qin 260ms var(--out)}
+@keyframes qin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.result{display:grid;gap:18px}
+.result .lvl{font-weight:900;font-size:clamp(6rem,16vw,12rem);line-height:.82;letter-spacing:-.06em;padding:20px;margin:calc(clamp(20px,3vw,40px) * -1) calc(clamp(20px,3vw,40px) * -1) 0;background:var(--bg);color:var(--fg);border-bottom:var(--line)}
+.result h3{font-weight:800;font-size:1.5rem;line-height:1.2;letter-spacing:-.02em}
+.result p{color:var(--mute)}
+.result .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+@media (max-width:820px){.quiz-wrap{grid-template-columns:1fr}.quiz-intro{position:static}}
+
+/* PRICES */
+.prices{padding:clamp(56px,8vw,120px) var(--pad);border-top:var(--line)}
+.prices > p{margin-top:16px;color:var(--mute);max-width:46ch}
+.rows{margin-top:clamp(28px,4vw,56px);border-top:var(--line)}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) auto;gap:20px;align-items:center;padding:clamp(22px,3vw,40px) 0;border-bottom:var(--line);isolation:isolate}
+.row::before{content:"";position:absolute;inset:0 calc(var(--pad) * -1);background:var(--c);transform:scaleY(0);transform-origin:50% 100%;transition:transform 260ms var(--out);z-index:-1}
+.row h3{font-weight:900;font-size:clamp(1.8rem,4vw,3.8rem);letter-spacing:-.045em;line-height:1}
+.row p{color:var(--mute)}
+.row .pr{font-weight:900;font-size:clamp(1.8rem,4vw,3.8rem);letter-spacing:-.045em;line-height:1;text-align:right}
+.row .pr small{display:block;font-size:.95rem;font-weight:500;letter-spacing:0;color:var(--mute);margin-top:6px}
+@media (hover:hover) and (pointer:fine){.row:hover::before{transform:scaleY(1)}.row:hover p,.row:hover small{color:var(--ink)}}
+@media (max-width:820px){.row{grid-template-columns:1fr auto}.row p{grid-column:1/-1;grid-row:2}}
+
+/* JOIN */
+.join{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);padding:clamp(56px,8vw,120px) var(--pad);background:var(--sun);border-top:var(--line);border-bottom:var(--line)}
+.join-intro{display:grid;gap:18px;align-content:start}
+.join-intro p{max-width:34ch}
+form.f{display:grid;gap:18px;background:var(--card);border:var(--line);padding:clamp(20px,3vw,40px)}
+.fld{display:grid;gap:8px}
+.fld label{font-weight:700;font-size:.95rem}
+.fld input,.fld select{font:500 1.05rem 'Onest',sans-serif;min-height:52px;border:var(--line);background:#fff;color:var(--ink);padding:0 14px;border-radius:0;width:100%}
+.fld input[aria-invalid="true"]{border-color:var(--err);border-width:3px}
+.fld input:focus-visible,.fld select:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fnote{font-size:.9rem;color:var(--mute)}
+.done{border:var(--line);background:var(--card);padding:clamp(20px,3vw,40px);display:grid;gap:14px}
+.done h3{font-weight:900;font-size:clamp(1.8rem,3vw,2.6rem);letter-spacing:-.03em;line-height:1.05}
+@media (max-width:820px){.join{grid-template-columns:1fr}.f2{grid-template-columns:1fr}}
+
+/* FOOTER */
+.footer{background:var(--cobalt);color:#fff;padding:clamp(40px,6vw,88px) var(--pad) 28px;overflow:clip}
+.footer .mark{font-weight:900;font-size:clamp(7rem,30vw,28rem);line-height:.78;letter-spacing:-.03em;margin-left:-.04em;padding-bottom:.04em}
+.foot-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px;margin-top:28px;border-top:2px solid #fff;padding-top:18px;font-size:.95rem}
+.foot-grid a{display:inline-block;padding:10px 0;margin-right:22px}
+.foot-grid p{max-width:48ch}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#test">Skip to the level test</a>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Tilo, back to top">Tilo</a>
+  <nav aria-label="Main">
+    <ul>
+      <li><a href="#levels">Levels</a></li>
+      <li><a href="#formats">Formats</a></li>
+      <li><a href="#prices">Prices</a></li>
+    </ul>
+  </nav>
+  <a class="btn" href="#test">Find my level</a>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="h1">
+    <div class="hero-copy">
+      <h1 id="h1">Languages you will actually speak.</h1>
+      <p>Small live classes in English, German, Korean and Spanish. Teachers who correct you kindly and often.</p>
+      <a class="btn" href="#test">Find my level</a>
+    </div>
+    <ul class="hello-list" aria-label="Hello in seven languages">
+      <li class="c-cobalt" lang="en"><span class="l">English</span><span class="w">Hello</span></li>
+      <li class="c-sun" lang="uz"><span class="l">Uzbek</span><span class="w">Salom</span></li>
+      <li class="c-tomato" lang="ru"><span class="l">Russian</span><span class="w">Привет</span></li>
+      <li class="c-ink" lang="de"><span class="l">German</span><span class="w">Hallo</span></li>
+      <li class="c-sun" lang="es"><span class="l">Spanish</span><span class="w">Hola</span></li>
+      <li class="c-cobalt" lang="fr"><span class="l">French</span><span class="w">Bonjour</span></li>
+      <li class="c-tomato" lang="it"><span class="l">Italian</span><span class="w">Ciao</span></li>
+    </ul>
+  </section>
+
+  <section class="ladder" id="levels" aria-labelledby="h-levels">
+    <div class="lv-text">
+      <h2 id="h-levels" data-rv>Six levels, one clear next step.</h2>
+      <ol class="lv-list" id="lvList">
+        <li class="on"><b>A1</b><span>Introduce yourself, order food and ask the way.</span></li>
+        <li><b>A2</b><span>Talk about your day, go shopping and book a room.</span></li>
+        <li><b>B1</b><span>Handle a trip, tell a story and explain your plans.</span></li>
+        <li><b>B2</b><span>Follow a meeting, defend an opinion and read the news.</span></li>
+        <li><b>C1</b><span>Work in the language, catch the jokes and write clearly.</span></li>
+        <li><b>C2</b><span>Read anything and speak as if it were your own.</span></li>
+      </ol>
+    </div>
+    <div class="stairs" role="img" aria-label="A staircase of six levels from A1 to C2, each step taller than the last">
+      <div class="lv-col on l-a" style="--h:16%"><span class="lab">A1</span><div class="bar"><div class="lv-fill"></div></div></div>
+      <div class="lv-col l-a" style="--h:30%"><span class="lab">A2</span><div class="bar"><div class="lv-fill"></div></div></div>
+      <div class="lv-col l-b" style="--h:46%"><span class="lab">B1</span><div class="bar"><div class="lv-fill"></div></div></div>
+      <div class="lv-col l-b" style="--h:62%"><span class="lab">B2</span><div class="bar"><div class="lv-fill"></div></div></div>
+      <div class="lv-col l-c" style="--h:80%"><span class="lab">C1</span><div class="bar"><div class="lv-fill"></div></div></div>
+      <div class="lv-col l-c" style="--h:100%"><span class="lab">C2</span><div class="bar"><div class="lv-fill"></div></div></div>
+    </div>
+  </section>
+
+  <section id="formats" aria-labelledby="h-formats">
+    <div class="formats-head">
+      <h2 id="h-formats" data-rv>Pick the shape of your week.</h2>
+      <p data-rv>Every format uses the same teachers and the same lesson plan. Only the pace changes.</p>
+    </div>
+    <article class="fmt" style="z-index:1">
+      <div class="fmt-in c-cobalt">
+        <h3>Group</h3>
+        <p class="what">Learn with five others at your level.</p>
+        <dl>
+          <div><dt>Size</dt><dd>Up to 6 learners</dd></div>
+          <div><dt>Rhythm</dt><dd>Two 75-minute classes a week</dd></div>
+          <div><dt>Start</dt><dd>A new group opens every month</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article class="fmt right" style="z-index:2">
+      <div class="fmt-in c-sun">
+        <h3>One to one</h3>
+        <p class="what">A teacher who plans around your goal.</p>
+        <dl>
+          <div><dt>Size</dt><dd>You and your teacher</dd></div>
+          <div><dt>Rhythm</dt><dd>Times you choose, seven days a week</dd></div>
+          <div><dt>Start</dt><dd>First lesson within a week</dd></div>
+        </dl>
+      </div>
+    </article>
+    <article class="fmt" style="z-index:3">
+      <div class="fmt-in c-tomato">
+        <h3>Intensive</h3>
+        <p class="what">Four weeks, then a speaking test.</p>
+        <dl>
+          <div><dt>Size</dt><dd>Up to 4 learners</dd></div>
+          <div><dt>Rhythm</dt><dd>Three hours a day, five days a week</dd></div>
+          <div><dt>Start</dt><dd>Next course begins on the first Monday</dd></div>
+        </dl>
+      </div>
+    </article>
+  </section>
+
+  <section class="tri" aria-labelledby="h-tri">
+    <h2 class="sr" id="h-tri">Classes in your own language</h2>
+    <div class="tri-rows">
+      <p lang="en">Learn English in English.</p>
+      <p lang="uz">Ingliz tilini o'zbek tilida o'rganing.</p>
+      <p lang="ru">Учите английский на русском.</p>
+    </div>
+    <p class="tri-note">Your teacher explains in the language you choose, then moves to the target language as you grow.</p>
+  </section>
+
+  <section class="quiz-wrap" id="test" aria-labelledby="h-test">
+    <div class="quiz-intro">
+      <h2 id="h-test" data-rv>Find your level in one minute.</h2>
+      <p>Five English questions, from easy to hard. A rough guide, not a certificate.</p>
+    </div>
+    <div>
+      <form class="quiz" id="quiz" novalidate>
+        <p class="q-count" id="qcount" aria-live="polite"></p>
+        <div class="q-step" id="qstep">
+          <fieldset>
+            <legend id="qlegend"></legend>
+            <div class="opts" id="qopts"></div>
+          </fieldset>
+        </div>
+        <p class="q-err" id="qerr" role="alert" hidden>Choose one answer to continue.</p>
+        <div class="q-actions"><button class="btn" type="submit" id="qnext">Next</button></div>
+      </form>
+      <div class="result" id="qresult" hidden tabindex="-1" aria-live="polite">
+        <div class="lvl" id="rlvl"></div>
+        <h3 id="rtitle"></h3>
+        <p id="rtext"></p>
+        <p id="rfmt"></p>
+        <div class="acts">
+          <a class="btn" href="#join">Book a trial class</a>
+          <button class="btn alt" type="button" id="qagain">Take it again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="prices" id="prices" aria-labelledby="h-prices">
+    <h2 id="h-prices" data-rv>Prices, in plain numbers.</h2>
+    <p>Placeholder figures. Replace them with your own.</p>
+    <div class="rows">
+      <div class="row" style="--c:var(--cobalt)"><h3>Group</h3><p>Eight classes a month, a new book each level.</p><div class="pr">$79<small>per month</small></div></div>
+      <div class="row" style="--c:var(--sun)"><h3>One to one</h3><p>Bought in blocks of ten lessons, valid for four months.</p><div class="pr">$24<small>per hour</small></div></div>
+      <div class="row" style="--c:var(--tomato)"><h3>Intensive</h3><p>Sixty hours of class plus a speaking test at the end.</p><div class="pr">$420<small>per course</small></div></div>
+    </div>
+  </section>
+
+  <section class="join" id="join" aria-labelledby="h-join">
+    <div class="join-intro">
+      <h2 id="h-join">Book a trial class.</h2>
+      <p>Tell us what you want to learn. We reply with two time slots.</p>
+    </div>
+    <div>
+      <form class="f" id="joinForm" novalidate>
+        <div class="fld">
+          <label for="fn">Name</label>
+          <input id="fn" name="name" type="text" autocomplete="name" aria-describedby="fn-e">
+          <p class="f-err" id="fn-e" hidden>Please enter your name.</p>
+        </div>
+        <div class="fld">
+          <label for="fe">Email</label>
+          <input id="fe" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="fe-e">
+          <p class="f-err" id="fe-e" hidden>Enter an email like name@example.com.</p>
+        </div>
+        <div class="f2">
+          <div class="fld">
+            <label for="fl">Language</label>
+            <select id="fl" name="language"><option>English</option><option>German</option><option>Korean</option><option>Spanish</option></select>
+          </div>
+          <div class="fld">
+            <label for="fv">Level</label>
+            <select id="fv" name="level"><option>Not sure yet</option><option>A1 to A2</option><option>B1 to B2</option><option>C1 or higher</option></select>
+          </div>
+        </div>
+        <button class="btn" type="submit" id="fsend">Book a trial class</button>
+        <p class="fnote">Demo form: nothing is sent until you connect your own tool.</p>
+      </form>
+      <div class="done" id="fdone" hidden tabindex="-1" aria-live="polite">
+        <h3 id="fdoneH"></h3>
+        <p>This is the success state of the demo form. No data left this page.</p>
+        <button class="btn alt" type="button" id="fagain" style="justify-self:start">Send another</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="mark" aria-hidden="true">Tilo</div>
+  <div class="foot-grid">
+    <p>Tilo is a placeholder brand. Names, prices and class details are examples.</p>
+    <nav aria-label="Footer"><a href="#levels">Levels</a><a href="#formats">Formats</a><a href="#prices">Prices</a><a href="mailto:hello@tilo.example">hello@tilo.example</a></nav>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script>
+window.addEventListener('DOMContentLoaded', function(){
+/* ---------- QUIZ (works without GSAP) ---------- */
+var Q=[
+ {q:'She ___ coffee every morning.',o:['drinks','drink','drinking'],a:0},
+ {q:'I ___ to Berlin last year.',o:['go','went','have gone'],a:1},
+ {q:'If I ___ more time, I would learn Korean.',o:['have','would have','had'],a:2},
+ {q:'The report ___ by the time we arrived.',o:['had been finished','was finishing','has finished'],a:0},
+ {q:'Hardly ___ the door when the phone rang.',o:['she had opened','had she opened','did she open'],a:1}
+];
+var RES=['A1','A1','A2','B1','B2','C1'];
+var INFO={
+ 'A1':['Beginner. Start at the very first step.','You can already pick up basics. In class you will build them into whole sentences.','Group'],
+ 'A2':['Elementary. You can get by, now get fluent.','You manage simple everyday talk. Next you learn to tell a story and explain a plan.','Group'],
+ 'B1':['Intermediate. Time to speak more than you read.','You can handle travel and daily life. Classes now push you into longer, freer speaking.','Group or One to one'],
+ 'B2':['Upper intermediate. Sharpen and sound natural.','You follow most things. We work on accuracy, idioms and a quicker reply.','One to one'],
+ 'C1':['Advanced. Polish for work and exams.','You are comfortable in most settings. Expect close feedback on style and precision.','Intensive or One to one']
+};
+var i=0,score=0,picked=-1;
+var $=function(s){return document.querySelector(s)};
+var quiz=$('#quiz'),res=$('#qresult');
+function render(){
+  var d=Q[i];$('#qcount').textContent='Question '+(i+1)+' of '+Q.length;
+  $('#qlegend').textContent=d.q;
+  var h='';d.o.forEach(function(t,k){h+='<label class="opt"><input type="radio" name="a" value="'+k+'"><span>'+t+'</span></label>'});
+  $('#qopts').innerHTML=h;picked=-1;$('#qerr').hidden=true;
+  $('#qnext').textContent=i===Q.length-1?'See my level':'Next';
+  var st=$('#qstep');st.classList.remove('q-step');void st.offsetWidth;st.classList.add('q-step');
+}
+quiz.addEventListener('change',function(e){if(e.target.name==='a'){picked=+e.target.value;$('#qerr').hidden=true}});
+quiz.addEventListener('submit',function(e){
+  e.preventDefault();
+  if(picked<0){$('#qerr').hidden=false;var f=quiz.querySelector('input');if(f)f.focus();return}
+  if(picked===Q[i].a)score++;
+  if(i<Q.length-1){i++;render();var n=quiz.querySelector('input');if(n)n.focus({preventScroll:true})}
+  else finish();
+});
+function finish(){
+  var lv=RES[score],g=lv.charAt(0);
+  var el=$('#rlvl');el.textContent=lv;
+  el.className='lvl '+(g==='A'?'c-cobalt':g==='B'?'c-sun':'c-tomato');
+  var inf=INFO[lv];
+  $('#rtitle').textContent=inf[0];$('#rtext').textContent=inf[1];
+  $('#rfmt').textContent='Suggested format: '+inf[2]+'. You answered '+score+' of '+Q.length+' correctly.';
+  quiz.hidden=true;res.hidden=false;res.focus({preventScroll:true});
+}
+$('#qagain').addEventListener('click',function(){i=0;score=0;res.hidden=true;quiz.hidden=false;render();quiz.querySelector('input').focus({preventScroll:true})});
+render();
+
+/* ---------- FORM ---------- */
+var jf=$('#joinForm');
+function setErr(id,eid,bad){var inp=$(id),er=$(eid);inp.setAttribute('aria-invalid',bad?'true':'false');er.hidden=!bad;return bad}
+jf.addEventListener('submit',function(e){
+  e.preventDefault();
+  var nameBad=setErr('#fn','#fn-e',!$('#fn').value.trim());
+  var mailBad=setErr('#fe','#fe-e',!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#fe').value.trim()));
+  if(nameBad){$('#fn').focus();return}
+  if(mailBad){$('#fe').focus();return}
+  var b=$('#fsend');b.disabled=true;b.textContent='Sending...';
+  setTimeout(function(){
+    $('#fdoneH').textContent='Thank you, '+$('#fn').value.trim().split(' ')[0]+'. Check your inbox soon.';
+    jf.hidden=true;$('#fdone').hidden=false;$('#fdone').focus({preventScroll:true});
+    b.disabled=false;b.textContent='Book a trial class';
+  },900);
+});
+$('#fagain').addEventListener('click',function(){jf.reset();$('#fdone').hidden=true;jf.hidden=false;$('#fn').focus()});
+
+/* ---------- MOTION ---------- */
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce||!window.gsap||!window.ScrollTrigger){return}
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ignoreMobileResize:true});
+document.documentElement.classList.add('motion');
+var vh=function(){return window.innerHeight};
+
+/* Hero: seven colour blocks slide over each other. Shows how one word changes while the idea stays. */
+var items=gsap.utils.toArray('.hello-list li');
+var h=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.hero',start:'top top',end:function(){return '+='+vh()*3.4},pin:true,scrub:.4,anticipatePin:1,invalidateOnRefresh:true}});
+items.forEach(function(li,k){
+  if(!k){return}
+  var at=(k-1)*1.3;
+  h.fromTo(li,{yPercent:100},{yPercent:0,duration:1},at);
+  h.fromTo(li.querySelector('.w'),{xPercent:-16},{xPercent:0,duration:1},at);
+});
+h.to({},{duration:.3});
+
+/* Ladder: each step fills as you reach it, the left panel names the level. */
+var cols=gsap.utils.toArray('.lv-col'),descs=gsap.utils.toArray('#lvList li'),cur=0;
+function setLv(n){if(n===cur)return;cur=n;descs.forEach(function(d,k){d.classList.toggle('on',k===n)});cols.forEach(function(c,k){c.classList.toggle('on',k<=n)})}
+var l=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.ladder',start:'top top',end:function(){return '+='+vh()*2.6},pin:true,scrub:.4,anticipatePin:1,invalidateOnRefresh:true,
+  onUpdate:function(s){setLv(Math.min(5,Math.floor(s.progress*6)))}}});
+gsap.utils.toArray('.lv-fill').forEach(function(f,k){l.fromTo(f,{scaleY:0},{scaleY:1,duration:1},k)});
+
+/* Formats: sticky stack. Outer card is pinned, inner block scales back as the next one covers it. */
+var cards=gsap.utils.toArray('.fmt');
+cards.forEach(function(c,k){
+  if(k===cards.length-1){return}
+  ScrollTrigger.create({trigger:c,start:'top top',endTrigger:cards[cards.length-1],end:'top top',pin:true,pinSpacing:false,anticipatePin:1,invalidateOnRefresh:true});
+  gsap.to(c.querySelector('.fmt-in'),{scale:.92,ease:'none',scrollTrigger:{trigger:cards[k+1],start:'top bottom',end:'top top',scrub:true,invalidateOnRefresh:true}});
+});
+
+/* Three languages drift past each other so you read them side by side. */
+gsap.utils.toArray('.tri-rows p').forEach(function(p,k){
+  gsap.fromTo(p,{xPercent:k%2?5:-5},{xPercent:k%2?-5:5,ease:'none',scrollTrigger:{trigger:'.tri',start:'top bottom',end:'bottom top',scrub:true}});
+});
+
+/* Headings arrive once. */
+gsap.utils.toArray('[data-rv]').forEach(function(el){
+  gsap.from(el,{y:28,opacity:0,duration:.7,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',once:true}});
+});
+window.addEventListener('load',function(){ScrollTrigger.refresh()});
+});
+</script>
+</body>
+</html>

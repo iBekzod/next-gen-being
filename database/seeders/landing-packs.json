@@ -333,5 +333,24 @@
     "price_prompt": 0,
     "price_design": 12,
     "price_bundle": 16
+  },
+  {
+    "slug": "tilo-language-school-scroll",
+    "title": "Tilo - Language School Landing With Swiss Poster Scroll",
+    "tagline": "Seven colour blocks say hello in seven languages, then a staircase of levels climbs as you scroll.",
+    "description": "A light, flat-colour landing page for a fictional language school. The hero pins while seven colour blocks (Hello, Salom, Привет, Hallo, Hola, Bonjour, Ciao) slide over each other. A pinned level ladder fills six steps from A1 to C2 and names what you can do at each one. Three course formats (group, one to one, intensive) stack on top of each other as you scroll, followed by a three-language band, price rows with a hover fill and a booking form with inline errors, a sending state and a success panel. The level test in the middle is real: five questions, a score, a level on a colour block and a suggested format.\n\nOne HTML file, no build step, no images: everything is CSS and text, so nothing to license. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they are blocked, or reduced motion is on, the static layout shows every greeting, level and format without pinning. Onest from Google Fonts covers Latin and Cyrillic. Responsive down to 390 px. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. Brand name, prices, class details and the email are placeholders; the booking form sends nothing until you connect your own tool, and the test questions should be reviewed by a real teacher.",
+    "category": "landing",
+    "tags": [
+      "education",
+      "language-school",
+      "light",
+      "swiss",
+      "scroll-animation",
+      "quiz",
+      "cyrillic"
+    ],
+    "price_prompt": 0,
+    "price_design": 12,
+    "price_bundle": 16
   }
 ]
