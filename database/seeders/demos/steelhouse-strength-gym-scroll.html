@@ -170,7 +170,7 @@ html{scroll-behavior:smooth}
     var p=Math.max(0,Math.min(1,-r.top/total));set(Math.min(3,Math.floor(p*4)))}
   var tick=false;addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(function(){tick=false;onScroll()})}},{passive:true});
   addEventListener('resize',onScroll);
-  if(pinned()&&(location.search.indexOf('shot')<0))set(0,true),onScroll();
+  if(pinned())set(0,true),onScroll();
   // plate tilt, fine pointers only
   var hero=document.getElementById('hero'),pl=hero.querySelector('.plate .in');
   if(!reduce&&matchMedia('(hover:hover) and (pointer:fine)').matches){

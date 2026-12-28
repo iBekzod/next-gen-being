@@ -264,7 +264,8 @@ footer p{border-top:1px solid var(--cream-18);padding-top:24px;max-width:60em}
   place(true);
 
   /* --- globe --- */
-  const cv=$('#globe'),ctx=cv.getContext('2d'),hero=$('#hero');
+  const cv=$('#globe'),ctx=cv&&cv.getContext&&cv.getContext('2d'),hero=$('#hero');
+  if(ctx&&!ctx.roundRect){ctx.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();};}
   const L=2120,R=L*.37,C=L/2;
   const FONT='"Bricolage Grotesque","Onest","Noto Sans KR",sans-serif';
   const words=[["Hello","en"],["Salom","uz"],["Привет","ru"],["Hallo","de"],["Hola","es"],["Bonjour","fr"],["Ciao","it"],["안녕하세요","ko"],["Merhaba","tr"],["Hej","sv"],["こんにちは","ja"],["Olá","pt"]];
