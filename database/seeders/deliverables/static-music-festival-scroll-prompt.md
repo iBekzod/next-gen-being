@@ -1,40 +1,33 @@
-# Static Field (music festival site) - Build Prompts
+# Static Field (music festival site, TV static and radio-dial lineup) - Build Prompts
 
-Prompts to rebuild or restyle this exact page with Claude Code. One HTML file, GSAP 3.12.5 + ScrollTrigger from cdnjs, no images, no build step. Brand, artists, dates and prices are invented placeholders.
+Prompts to rebuild or restyle this exact page with Claude Code. One HTML file, vanilla JavaScript and CSS, Anybody + Familjen Grotesk + Martian Mono from Google Fonts, no images, no build step, no WebGL. Brand, artists, dates and prices are invented sample data.
 
 ## 1. Scaffold
-"Create ONE self-contained HTML file with GSAP 3.12.5 + ScrollTrigger from cdnjs and Unbounded (800) + Onest from Google Fonts, both with Cyrillic. One flat field colour #2733E0 as the page background, ink #F6F3EC, night panels #0A0B1F, soft text #D6D9FF. No gradients, radius 0 everywhere, a fixed pointer-events-none halftone dot layer behind the content. Sections: hero poster, one marquee, pinned lineup, timetable, tickets on a night panel, presale form, accordion, footer."
+"Create ONE self-contained HTML file with no libraries. Fonts: Anybody (variable width and weight) for the huge display type, Familjen Grotesk for body, Martian Mono for small labels. Palette: void #0d0620 page, panels #170c33 and #20104a, bone text #efeadc, one acid yellow #d6ff3a, one ultraviolet #5b3dff for hard offset shadows. Sharp corners, a film-grain layer (hide it under prefers-reduced-transparency). Sections: hero with a dial, 'Tune in.' lineup, tickets with a countdown, one-line demo note."
 
-## 2. Poster hero
-"Huge two-line wordmark in Unbounded 800 at about 18vw, each letter wrapped in a span inside an overflow-clip line. On load, stagger the letters up from yPercent 110. While scrolling out of the hero, scrub the first line left and the second line right by 7 percent. Add a rotated (-5deg) off-white sticker with the dates. Keep the hero to a headline, one short sentence and one button."
+## 2. TV-static headline
+"Generate a 160px noise sprite on a 2D canvas at load (random grey speckle with random alpha and a few tinted pixels), set it as a CSS custom property data URL, and use it as a background-clip: text texture on the two-line wordmark 'Static' / 'Field' with transparent text colour. Animate the background position with a 0.6s steps(5) loop only under prefers-reduced-motion: no-preference and only while the section is on screen (IntersectionObserver toggles a 'live' class). Keep aria-label on the h1 and hide the visual copies from screen readers. Beside it: one sentence, a 'Get tickets' button, and a large '13-15 August 2027' date."
 
-## 3. Spotlight lineup (pinned)
-"Pin the lineup section at top top. Render ten artist names in a tall ordered list, one per row, Unbounded 800 uppercase. Put a fixed off-white band at the vertical centre of the list, and inside it an overflow-hidden clone of the list in the field colour. In ScrollTrigger onUpdate compute t = progress * (count - 1) and set both lists' transform to translate3d(0, H/2 - (t + .5) * rowHeight, 0), the clone offset by the band top, so a name inverts as it passes through the band. Snap to whole rows. When round(t) changes, update a side panel (day, set time, stage) and light the matching shape on an inline SVG stage map. Measure row and wrap heights on refresh. Under reduced motion or without GSAP, render a plain list with the day, time and stage printed under each name."
+## 3. Radio dial
+"At the bottom of the hero a 120px strip with a tick ruler and six mono labels (Fri 13, Main Field, The Barn, Greenhouse, Sat 14, Sun 15). A thin acid needle moves under the nearest label: on mouse pointermove find the nearest label and tune to it, on click or tap tune directly, 500ms ease-out-expo transform. Recompute after fonts load and on resize."
 
-## 4. Timetable tabs
-"Three tab buttons (Fri 13, Sat 14, Sun 15) with role tab, roving tabindex and arrow, Home and End keys. Render the active day from a small data object: three stage lanes on a 17:00 to 02:00 axis, each set positioned with left = start / 540 and width = duration / 540. Headliners are off-white blocks, support acts are night blocks. Below 860 px, drop the axis and stack each stage as a list. Fade the sets in with a short stagger when the day changes."
+## 4. Lineup tuner
+"A data array of ten acts with day, time and stage. Render them as buttons in a horizontally scrolling band with the day and time under each name (aria-pressed on the chosen one, ArrowLeft and ArrowRight move and wrap). The chosen name is shown huge (up to 238px, auto-shrunk to fit the width): two stacked copies, one clean and one with the static texture, with a CSS mask split at a --sp percentage that follows the pointer over the name and is randomised when you pick a new act. A side block (aria-live) prints the day, time and stage. Under reduced motion keep the split fixed."
 
-## 5. Tickets with a running total
-"Three tiers in an asymmetric 12-column grid: a large off-white Weekend pass spanning two rows on the left, Day ticket and Weekend plus camping stacked on the right. Each has a - and + stepper (48 px buttons, 0 to 8). A summary bar shows the total with Intl-style formatting and the ticket lines. Checkout is disabled-looking at zero and shows a demo message otherwise. Above the grid add a countdown (days, hours, minutes, seconds) computed from a target date in JS."
-
-## 6. Presale form with real states
-"Label above the input. On submit: empty gives 'Enter your email address.', a malformed address gives 'That email looks incomplete. Check the @ and the domain.' (aria-invalid, focus the field, message below). A valid address shows a short sending state, then a success line. Clear the error as soon as the user types."
-
-## 7. Accordion
-"Five native details elements with a CSS plus icon that rotates 45 degrees when open, heading sticky on the left on desktop."
+## 5. Countdown and tickets
+"A role=timer countdown in days, hours and minutes to 13 August 2027 16:00 local, refreshed every 15 seconds. Three tiers in a grid: a wide acid-yellow Weekend pass ($119) with a hard ultraviolet offset shadow, then Day ticket ($49) and Weekend and camping ($159). Each has a minus and plus stepper (0 to 10, buttons disabled at the limits, aria-live output). An order bar shows the running total ('$238' for the default two weekend passes) and a 'Reserve passes' button that is disabled at zero and otherwise shows a 4 second 'Demo only, no payment was taken' note."
 
 ## Customisation prompts
-- "Swap the fictional name, dates, artists and stage names for my festival and rebuild the stage map shapes to match my site plan."
-- "Change the field colour to vermilion and re-check every contrast pair."
-- "Translate all copy to my language; Unbounded and Onest cover Latin and Cyrillic."
-- "Turn the ticket summary into a link to my ticket seller with the quantities in the query string."
+- "Swap the fictional name, dates, artists and stages for my festival and update the dial labels."
+- "Change the acid yellow to vermilion and re-check every contrast pair."
+- "Translate all copy to my language."
+- "Turn the order bar into a link to my ticket seller with the quantities in the query string."
 
 ## Pre-launch checklist
 - Check 390 px and 1440 px; no sideways scroll.
-- Reduce motion: lineup becomes a plain list with times, nothing is pinned.
-- Replace the countdown date, prices, set times, policies and the footer disclaimer.
-- Connect the presale form and the checkout button to your own tools (both send nothing now).
+- Reduced motion shows still static and a fixed split on the lineup name.
+- Replace the countdown date, prices, set times and the demo note; connect the buttons to your own tools (nothing is sold now).
 - Run Lighthouse on mobile and test on a real phone and Safari.
 
 ## Licence
-Use in your own and your clients' projects. Do not resell the prompt or the source as a template pack. Fonts are OFL (Google Fonts), GSAP is loaded from cdnjs under its standard free licence.
+Use in your own and your clients' projects. Do not resell the prompt or the source as a template pack. Fonts are OFL (Google Fonts).

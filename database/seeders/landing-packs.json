@@ -317,101 +317,101 @@
   },
   {
     "slug": "steelhouse-strength-gym-scroll",
-    "title": "Steelhouse - Strength Gym Website With a Barbell-Loading Scroll",
-    "tagline": "A dark, square-cornered gym site where the bar gets loaded plate by plate as you scroll.",
-    "description": "A raw steel-and-concrete landing page for a strength and conditioning club. The hero pairs a huge outlined headline with an end-on 20 kg plate that turns as you scroll. A pinned stage then loads a side-view barbell with three pairs of plates while a giant counter climbs from 20 to 140 kg and four captions change. After that comes a horizontally panned week of programming (Monday squat to Saturday open floor), a coaches accordion with big typographic names, full-width membership bands, a Monday to Saturday timetable with proper keyboard tabs grouped into morning, midday and evening, and a join form with labels, inline errors and a success state.\n\nOne HTML file, no build step, no images: the barbell, plates and grain are SVG and CSS, so there is nothing to license and the page stays near 220 KB. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they are blocked the finished 140 kg bar, all captions and the stacked week still show. Reduced-motion is respected. Oswald and Onest from Google Fonts (Latin and Cyrillic). Single accent colour, square corners throughout, responsive down to 390 px. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. The club name, coaches, prices, hours and address are placeholders; the form sends nothing until you connect your own tool.",
+    "title": "Steelhouse - Strength Gym Website With a Scroll-Loaded Barbell",
+    "tagline": "A giant lifting plate up top, then a bar that loads from 20 to 140 kg as you scroll, and a training week laid out in tiles.",
+    "description": "A dark, heavy landing page for a strength gym. The hero is a huge three-line headline (\"Heavy, done properly.\" with the middle word outlined) next to a large rendered 20 kg bumper plate that floats and tilts toward the pointer on desktop. Below it, a pinned stage follows your scroll position and loads the bar in four steps: 20, 60, 100 and 140 kg. A giant kilogram counter counts up to each weight, the barbell image swaps to match, and four captions (the empty bar, add what you earned, hold the position, then go again) light up in turn. Every step is also a button, so a visitor can jump straight to any weight. After that comes a bento grid for the training week: a tall Monday squat tile with the plate behind it, an orange Tuesday press and pull tile, conditioning, deadlift and a wide Saturday open floor tile, each with a short list of sets.\n\nOne HTML file, no build step and no JavaScript libraries: the scroll logic is a small vanilla script and the pinning is CSS position: sticky. The plate and the four barbell states are embedded WebP renders (the whole page is about 460 KB), the grain and dust are inline SVG, and there is no WebGL. Big Shoulders Display and Archivo from Google Fonts, one orange accent on near-black iron tones. Below 760 px the pin is dropped and the steps become a tap grid; with reduced motion the float, tilt and counter animation are off. The club name, programming and sessions are sample demo content, and the Book a free session buttons only scroll the page until you connect your own booking tool.",
     "category": "landing",
     "tags": [
       "gym",
       "fitness",
       "dark",
       "scroll-animation",
-      "horizontal-scroll",
-      "timetable",
-      "pricing"
-    ],
-    "price_prompt": 0,
-    "price_design": 12,
-    "price_bundle": 16,
-    "design_desc": "The complete, self-contained page (one HTML file with SVG, CSS and GSAP, no WebGL) - the exact demo above."
-  },
-  {
-    "slug": "tilo-language-school-scroll",
-    "title": "Tilo - Language School Landing With Swiss Poster Scroll",
-    "tagline": "Seven colour blocks say hello in seven languages, then a staircase of levels climbs as you scroll.",
-    "description": "A light, flat-colour landing page for a fictional language school. The hero pins while seven colour blocks (Hello, Salom, Привет, Hallo, Hola, Bonjour, Ciao) slide over each other. A pinned level ladder fills six steps from A1 to C2 and names what you can do at each one. Three course formats (group, one to one, intensive) stack on top of each other as you scroll, followed by a three-language band, price rows with a hover fill and a booking form with inline errors, a sending state and a success panel. The level test in the middle is real: five questions, a score, a level on a colour block and a suggested format.\n\nOne HTML file, no build step, no images: everything is CSS and text, so nothing to license. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they are blocked, or reduced motion is on, the static layout shows every greeting, level and format without pinning. Onest from Google Fonts covers Latin and Cyrillic. Responsive down to 390 px. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. Brand name, prices, class details and the email are placeholders; the booking form sends nothing until you connect your own tool, and the test questions should be reviewed by a real teacher.",
-    "category": "landing",
-    "tags": [
-      "education",
-      "language-school",
-      "light",
-      "swiss",
-      "scroll-animation",
-      "quiz",
-      "cyrillic"
-    ],
-    "price_prompt": 0,
-    "price_design": 12,
-    "price_bundle": 16,
-    "design_desc": "The complete, self-contained page (one HTML file with SVG, CSS and GSAP, no WebGL) - the exact demo above."
-  },
-  {
-    "slug": "breathe-yoga-studio-scroll",
-    "title": "Nilufar - Yoga Studio Landing With Breathing Scroll Animation",
-    "tagline": "A circle that breathes as you scroll, and runs a real one-minute breathing timer.",
-    "description": "A calm, light website for a fictional yoga and pilates studio. A pinned section scrubs a three-ring circle through a 4 in, 2 hold, 6 out breath as you scroll, and the same curve powers a working one-minute breathing timer with Start and Stop, a visible countdown and screen-reader announcements. Around it: a hero with an arch of slowly breathing circles, five class types in a scroll-snap track with flat SVG art, a seven-day schedule built as a keyboard-friendly tab list with Open and Waitlist states, teachers as large typographic rows, an intro-week offer with FAQ, and a booking form with inline validation, loading and confirmation states.\n\nOne HTML file, no build step, no images (about 200 KB in total): everything is CSS, SVG and text. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they are blocked, the content and the timer still work. Reduced-motion is respected: no pinning, a still circle and a numeric phase countdown. Onest from Google Fonts covers Latin and Cyrillic. Pale mineral palette with one persimmon accent. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. Studio name, teachers, prices and timetable are placeholders; the form sends nothing until you connect your own booking tool.",
-    "category": "landing",
-    "tags": [
-      "yoga",
-      "wellness",
-      "scroll-animation",
-      "light",
-      "booking",
-      "timer",
+      "bento",
+      "barbell",
       "interactive"
     ],
     "price_prompt": 0,
     "price_design": 12,
     "price_bundle": 16,
-    "design_desc": "The complete, self-contained page (one HTML file with SVG, CSS and GSAP, no WebGL) - the exact demo above."
+    "design_desc": "The complete, self-contained page (one HTML file with embedded WebP renders, CSS and vanilla JavaScript, no WebGL) - the exact demo above."
+  },
+  {
+    "slug": "tilo-language-school-scroll",
+    "title": "Tilo - Language School Website With a Spinning Greeting Globe",
+    "tagline": "A draggable globe of hello in twelve languages, correction cards that fix real mistakes, and a level ruler from A1 to C2.",
+    "description": "A bold cobalt landing page for a fictional language school. The hero is a 2D canvas globe covered in greetings (Hello, Salom, Привет, Hallo, Hola, Bonjour, Ciao, 안녕하세요 and more) that turns on its own, can be dragged, tilts slightly with the pointer and gets a nudge when you scroll. Every few seconds a coral pill highlights the greeting for one of the four languages the school teaches. Next, three correction cards play once as they come into view: an English sentence with the wrong words struck out and the fix written in, a German one and a Korean one, plus a teacher note and three plain class facts. Then a level ruler from A1 to C2: pick a level (click or use the arrow keys) and a spring-driven marker slides to it while the panel shows a sample sentence a learner can say at that level. A trial class call to action closes the page.\n\nOne HTML file of about 25 KB, no build step, no images and no JavaScript libraries: the globe is drawn on a 2D canvas with plain JavaScript (no WebGL), and the correction cards and ruler are CSS plus a little script. Bricolage Grotesque, Onest and Noto Sans KR from Google Fonts. The globe pauses when it is off screen and runs at a lower frame rate on phones, and with reduced motion it stays still. Responsive with a phone layout below 760 px. The school name, classes, seat counts, times and the sample sentences are demo data, and the Find my level and trial buttons only scroll the page until you connect your own quiz and booking tools.",
+    "category": "landing",
+    "tags": [
+      "education",
+      "language-school",
+      "canvas",
+      "globe",
+      "interactive",
+      "cyrillic",
+      "blue"
+    ],
+    "price_prompt": 0,
+    "price_design": 12,
+    "price_bundle": 16,
+    "design_desc": "The complete, self-contained page (one HTML file with a 2D canvas, CSS and vanilla JavaScript, no WebGL) - the exact demo above."
+  },
+  {
+    "slug": "breathe-yoga-studio-scroll",
+    "title": "Nilufar - Yoga Studio Website With a WebGL Water Shader and Breathing Exercise",
+    "tagline": "A real-time WebGL water caustics hero that ripples with the breath, and a one-minute 4-2-6 breathing exercise that runs in the page.",
+    "description": "A calm, light website for a fictional yoga and mat pilates studio. The hero is a live WebGL fragment shader: moving caustic light on pale aqua water with a pink water lily floating on it, and a soft ripple ring that grows and fades with a 12 second breathing cycle while three pills (In for 4, Hold for 2, Out for 6) follow along. Below it, five class types sit on arch-shaped cards that rise in once (Vinyasa Flow, Mat Pilates, Yin and Restore, Prenatal, Morning Mobility) with minutes and level on each. Then a one-minute breathing exercise that really runs: press Start (or the Try one minute button in the hero) and concentric rings swell and settle on the 4 in, 2 hold, 6 out pattern with a seconds counter, a turning dot, a time-left readout and a Stop button, announced politely to screen readers. A first-week offer closes the page.\n\nOne HTML file of about 130 KB, no build step and no JavaScript libraries. The shader is raw WebGL written for this page; if WebGL is unavailable or fails, the hero falls back to a still aqua background. Phones render the water at half resolution and 30 fps, and it pauses when scrolled away. With reduced motion the water is a still frame and the breathing exercise still works. The lily and the still fallback background are embedded WebP, the font is Hanken Grotesk from Google Fonts, the palette is pale mineral with one coral accent. The studio name, classes, minutes and the $29 first-week price are sample demo data, and the booking buttons only scroll the page until you connect your own booking tool.",
+    "category": "landing",
+    "tags": [
+      "yoga",
+      "wellness",
+      "webgl",
+      "shader",
+      "breathing",
+      "interactive",
+      "light"
+    ],
+    "price_prompt": 0,
+    "price_design": 12,
+    "price_bundle": 16,
+    "design_desc": "The complete, self-contained page (one HTML file with a WebGL shader, embedded WebP, CSS and vanilla JavaScript) - the exact demo above."
   },
   {
     "slug": "static-music-festival-scroll",
-    "title": "Static Field - Music Festival Website With Spotlight Lineup",
-    "tagline": "A pinned lineup where a spotlight band sweeps the artist names and lights up the stage on a map.",
-    "description": "A loud, poster-style site for a three-day music festival on one flat ultramarine field colour. The hero is a two-line wordmark that builds letter by letter and splits apart as you scroll. A pinned lineup scrolls ten oversized artist names through a spotlight band that inverts each name, while a side panel shows the day, set time and stage and an inline SVG site map lights up the matching stage. Then a timetable with Friday, Saturday and Sunday tabs (keyboard accessible, stage lanes on a time axis), asymmetric ticket tiers with working quantity steppers and a running total, a live countdown, a presale email form with empty, invalid, sending and success states, and an accordion for travel, camping, access and refunds.\n\nOne HTML file, no images, no build step: everything is CSS, text and SVG, so nothing to license. GSAP 3.12.5 and ScrollTrigger load from cdnjs; with reduced motion or if they are blocked, the lineup becomes a plain list with day, time and stage printed under each name and nothing is pinned. Unbounded and Onest from Google Fonts (Latin and Cyrillic). Responsive down to 390 px, sharp corners, no gradients. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. The festival name, artists, dates, prices and policies are invented placeholders; the presale form and checkout button send nothing until you connect your own tools.",
+    "title": "Static Field - Music Festival Website With TV Static and a Radio-Dial Lineup",
+    "tagline": "A TV-static headline, a lineup you tune like a radio, a live countdown and tickets with a running total.",
+    "description": "A loud, dark site for a fictional three-day music festival. The hero is a two-line Static Field wordmark filled with jumping TV static, a dates block (13-15 August 2027) and a radio-dial strip with a needle that follows your pointer and snaps to Fri 13, Main Field, The Barn, Greenhouse, Sat 14 and Sun 15. The lineup works as a tuner: ten artists sit in a scrolling band, and picking one (click, or the arrow keys) swaps a giant name that sizes itself to the screen, half clean and half static with the split following your pointer, and shows the day, set time and stage beside it. Then a countdown in days, hours and minutes to the gates, and three ticket tiers (weekend pass, day ticket, weekend and camping) with plus and minus steppers and an order total that updates as you change quantities. Reserve passes shows a demo message and takes no payment.\n\nOne HTML file of about 23 KB, no build step, no images and no JavaScript libraries. The static is a small noise texture generated on a 2D canvas at load and animated with CSS (no WebGL), it pauses when off screen, and it stops with reduced motion. Anybody, Familjen Grotesk and Martian Mono from Google Fonts, an acid yellow and ultraviolet palette on near-black, and a phone layout below 760 px. The festival name, artists, dates, stages and prices are fictional sample data, nothing is sold, and the Get tickets buttons only scroll the page.",
     "category": "landing",
     "tags": [
       "music",
       "festival",
       "event",
       "tickets",
-      "scroll-animation",
       "countdown",
-      "interactive"
+      "interactive",
+      "dark"
     ],
     "price_prompt": 0,
     "price_design": 12,
     "price_bundle": 16,
-    "design_desc": "The complete, self-contained page (one HTML file with SVG, CSS and GSAP, no WebGL) - the exact demo above."
+    "design_desc": "The complete, self-contained page (one HTML file with CSS, a generated 2D canvas texture and vanilla JavaScript, no WebGL) - the exact demo above."
   },
   {
     "slug": "razor-barbershop-scroll",
-    "title": "Halden - Barbershop Website With Scroll-Morph Cuts and Booking",
-    "tagline": "One head, four cuts, changed by a clipper edge as you scroll. Perforated price tickets and a working booking widget.",
-    "description": "A light, sharp barbershop site for a fictional shop. The hero is a navy panel with a barber pole built from CSS stripes that turns on a seamless loop and speeds up when you scroll fast. A pinned section tells the menu with one SVG head: a red clipper edge sweeps across it and the hair changes from skin fade to textured crop, pompadour and buzz cut, while the matching description opens in the list. Then five asymmetric price tickets with perforated notches and a striped edge, a typographic barber list with expanding rows, and a booking widget: service, barber, next seven open days, 30 minute slots, inline validation, a live ticket summary and a confirmation ticket with a reference code. Hours and a plain address block close the page.\n\nOne HTML file, no images: every shape is CSS or inline SVG, so nothing to license and the page is about 40 KB plus fonts. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they are blocked, or reduced motion is on, there is no pinning and all content shows. Oswald and Onest from Google Fonts, both with Cyrillic. One accent colour, one 4px radius, no stock photos. Responsive down to 390 px. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. Shop name, barbers, prices, hours, address and availability are placeholders; the booking form sends nothing until you connect your own calendar or SMS tool.",
+    "title": "Halden - Barbershop Website With a Neon Pole Hero and Live Booking",
+    "tagline": "A glowing barber pole on a brick wall, perforated price tickets, and a barber, day and time picker that updates a live summary.",
+    "description": "A dark, sharp barbershop site for a fictional four-chair shop. The hero is a glowing red, white and blue barber pole on a dark brick wall with a subtle neon flicker, a Bodoni headline (Sharp lines, quiet chairs.) and a Next free chair strip with a Take it button that fills the booking below. Then five asymmetric service tickets on paper with a stub for minutes and price (signature cut, skin fade, beard line-up, hot towel shave, cut and beard). Pick this ticket selects the service and scrolls to the booking. The booking area has four barbers with their specialities, five open days, ten time slots with some already taken (struck through and disabled, stable for each barber and day), and a live summary line that updates as you choose. Confirm booking turns the summary into a Chair held (demo) state.\n\nOne HTML file of about 50 KB, no build step and no JavaScript libraries: the hero image is one embedded WebP, the tickets and the booking widget are CSS and vanilla JavaScript, and there is no WebGL. Bodoni Moda and Schibsted Grotesk from Google Fonts, one neon red accent on night blue and warm paper tones. The flicker stops with reduced motion, and there is a phone layout below 760 px. The shop name, barbers, prices, dates and availability are sample demo data, and nothing is booked or sent until you connect your own calendar or SMS tool.",
     "category": "landing",
     "tags": [
       "barbershop",
       "booking",
-      "scroll-animation",
-      "light",
-      "svg",
-      "interactive"
+      "tickets",
+      "dark",
+      "interactive",
+      "neon"
     ],
     "price_prompt": 0,
     "price_design": 12,
     "price_bundle": 16,
-    "design_desc": "The complete, self-contained page (one HTML file with SVG, CSS and GSAP, no WebGL) - the exact demo above."
+    "design_desc": "The complete, self-contained page (one HTML file with an embedded WebP, CSS and vanilla JavaScript, no WebGL) - the exact demo above."
   }
 ]
