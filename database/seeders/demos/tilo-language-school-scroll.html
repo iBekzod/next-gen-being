@@ -2,513 +2,372 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tilo - Language school with live classes</title>
-<meta name="description" content="Tilo is a placeholder language school: small live classes, a working level test and plain prices. A scroll-driven Swiss poster template.">
-<meta name="theme-color" content="#f3f2ed">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tilo - Small live language classes</title>
+<meta name="description" content="Tilo is a sample language school: small live classes in English, German, Korean and Spanish, a one minute level check and plain next steps. A demo template.">
+<meta name="theme-color" content="#1535ff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Onest:wght@400;500;600;800&family=Noto+Sans+KR:wght@500;800&display=swap" rel="stylesheet">
 <style>
-/* Tokens. Block system: cobalt, sun, tomato on paper and ink. Radius 0 everywhere. No gradients, no shadows. */
 :root{
-  --paper:#f3f2ed; --card:#fbfbf8; --ink:#12141a; --mute:#4a4f5c;
-  --cobalt:#1c3dff; --sun:#ffc72c; --tomato:#ee4b2b; --err:#b3200a;
-  --line:2px solid var(--ink);
-  --out:cubic-bezier(.23,1,.32,1);
-  --pad:clamp(20px,4vw,64px);
-  --nav:64px;
+  --blue:#1535ff; --ink:#0a1160; --deep:#070c3f; --cream:#f3efe4; --coral:#ff6a4d;
+  --cream-70:rgba(243,239,228,.9); --cream-18:rgba(243,239,228,.2);
+  --ease:cubic-bezier(.23,1,.32,1);
+  --disp:"Bricolage Grotesque","Onest",system-ui,sans-serif; --body:"Onest","Noto Sans KR",system-ui,sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:'Onest',system-ui,sans-serif;font-size:1.0625rem;line-height:1.5;overflow-x:clip}
-h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
-ul,ol{padding:0;list-style:none}
-a{color:inherit}
-[hidden]{display:none!important}
-:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
-.on-dark :focus-visible,.f-cobalt :focus-visible,.footer :focus-visible{outline-color:var(--sun)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--paper);padding:12px 16px;z-index:100}
-.skip:focus{top:8px}
+*{margin:0}
+html{background:var(--blue);-webkit-text-size-adjust:100%}
+body{font-family:var(--body);color:var(--cream);background:var(--blue);-webkit-font-smoothing:antialiased;overflow-x:clip}
+::selection{background:var(--coral);color:var(--deep)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--cream);outline-offset:3px;border-radius:8px}
+.skip{position:absolute;left:12px;top:-64px;z-index:120;background:var(--cream);color:var(--ink);padding:12px 18px;border-radius:12px;font-weight:600}
+.skip:focus{top:10px}
+/* grain overlay */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");z-index:99}
+@media (prefers-reduced-transparency:reduce){body::after{display:none}}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:var(--line);background:var(--ink);color:var(--paper);font:700 1rem/1 'Onest',sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;border-radius:0;transition:transform 160ms var(--out),background-color 160ms ease,color 160ms ease,border-color 160ms ease}
-.btn:active{transform:scale(.97)}
-.btn.alt{background:transparent;color:var(--ink)}
-.btn[disabled]{opacity:.6;cursor:progress}
+/* ---------- HERO ---------- */
+#hero{position:relative;height:max(760px,min(100svh,980px));overflow:hidden;background:radial-gradient(1100px 900px at 72% 52%,#2a4bff 0%,var(--blue) 45%,#0f27d6 100%)}
+nav{position:absolute;inset:0 0 auto 0;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 56px;z-index:5}
+.logo{font:800 34px/1 var(--disp);letter-spacing:-.04em;display:inline-flex;align-items:center;min-height:44px}
+.links{display:flex;gap:12px;font-weight:500;font-size:16px;color:var(--cream-70)}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;transition:background-color .2s ease}
+.pill{display:inline-flex;align-items:center;gap:12px;height:46px;padding:0 8px 0 22px;border-radius:999px;font-weight:600;font-size:16px;transition:transform .16s var(--ease)}
+.pill:active{transform:scale(.97)}
+.pill i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;transition:transform .4s var(--ease)}
+.pill.cream{background:var(--cream);color:var(--ink)} .pill.cream i{background:var(--ink);color:var(--cream)}
+.pill.coral{background:var(--coral);color:var(--deep);height:60px;font-size:18px;padding:0 10px 0 28px} .pill.coral i{width:42px;height:42px;background:var(--deep);color:var(--coral)}
+svg.ar{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 @media (hover:hover) and (pointer:fine){
-  .btn:hover{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
-  .btn.alt:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .pill:hover i{transform:translate(2px,-1px)}
+  .links a:hover{background:rgba(243,239,228,.12)}
+}
+h1{font:800 clamp(64px,7.8vw,112px)/.94 var(--disp);letter-spacing:-.035em;max-width:8.6em;text-wrap:balance}
+#hero .copy{position:absolute;left:56px;top:max(150px,calc(50% - 280px));width:760px;z-index:3}
+#hero p{margin:30px 0 38px;font-size:21px;line-height:1.45;max-width:30em;color:var(--cream-70)}
+#globe{position:absolute;right:-300px;top:50%;margin-top:-540px;width:1060px;height:1060px;z-index:1;touch-action:pan-y;cursor:grab}
+#globe.drag{cursor:grabbing}
+.chip{position:absolute;z-index:4;right:72px;bottom:56px;display:flex;align-items:center;gap:14px;padding:12px 18px 12px 12px;border-radius:18px;background:rgba(7,12,63,.82);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 24px 50px -20px rgba(0,0,10,.6);border:1px solid rgba(243,239,228,.16);transition:transform .16s var(--ease)}
+.chip:active{transform:scale(.98)}
+.chip b{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--coral);color:var(--deep);font:800 20px var(--disp)}
+.chip span{display:block;font-size:13px;color:var(--cream-70)} .chip strong{font-weight:600;font-size:16px}
+
+/* entrance (motion allowed only) */
+@media (prefers-reduced-motion:no-preference){
+  .copy>*{opacity:0;transform:translateY(18px);animation:rise .8s var(--ease) forwards}
+  .copy>:nth-child(2){animation-delay:.08s}.copy>:nth-child(3){animation-delay:.16s}
+  .chip{opacity:0;animation:rise .8s var(--ease) .35s forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
 }
 
-/* NAV */
-.nav{position:fixed;inset:0 0 auto 0;height:var(--nav);z-index:50;background:var(--paper);border-bottom:var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad)}
-.brand{font-weight:900;font-size:1.65rem;letter-spacing:-.04em;text-decoration:none}
-.nav ul{display:flex;gap:clamp(18px,3vw,40px)}
-.nav ul a{text-decoration:none;font-weight:500;padding:12px 2px;display:inline-block}
-.nav .btn{min-height:44px;padding:0 20px}
-@media (hover:hover){.nav ul a:hover{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}}
-@media (max-width:820px){.nav ul{display:none}}
-
-/* HERO: static layout by default, pinned stack when html.motion */
-.hero{padding-top:var(--nav);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:100dvh;border-bottom:var(--line)}
-.hero-copy{padding:clamp(28px,5vw,72px) var(--pad);display:flex;flex-direction:column;justify-content:center;gap:28px}
-.hero h1{font-weight:900;font-size:clamp(2.4rem,4.9vw,5.4rem);line-height:.98;letter-spacing:-.045em}
-.hero-copy p{max-width:30ch;font-size:1.2rem;color:var(--mute)}
-.hero-copy .btn{align-self:flex-start}
-.hello-list{display:grid;grid-template-columns:1fr 1fr;border-left:var(--line)}
-.hello-list li{position:relative;background:var(--bg);color:var(--fg);min-height:200px;padding:20px 24px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
-.hello-list li:first-child{grid-column:1/-1;min-height:280px}
-.hello-list .w{font-weight:900;font-size:clamp(3.4rem,9.5vw,9.5rem);line-height:.95;letter-spacing:-.05em;display:block;padding-bottom:.06em}
-.hello-list .l{font-weight:700;font-size:1rem;position:absolute;top:18px;left:24px}
-.c-cobalt{--bg:var(--cobalt);--fg:#fff}.c-sun{--bg:var(--sun);--fg:var(--ink)}.c-tomato{--bg:var(--tomato);--fg:var(--ink)}.c-ink{--bg:var(--ink);--fg:var(--paper)}
-html.motion .hero{height:100dvh;min-height:0;overflow:hidden}
-html.motion .hello-list{display:block;position:relative;height:100%}
-html.motion .hello-list li,html.motion .hello-list li:first-child{position:absolute;inset:0;min-height:0}
-@media (max-width:820px){
-  .hero{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  .hero-copy{gap:18px;padding-top:24px;padding-bottom:24px}
-  .hero-copy p{font-size:1.05rem}
-  .hello-list{border-left:0;border-top:var(--line)}
-  .hello-list .w{font-size:clamp(3.4rem,20vw,6.5rem)}
-  html.motion .hello-list{min-height:0}
+/* ---------- S2 ---------- */
+section.sec{position:relative;background:var(--ink);padding:120px 56px}
+#s2 h2,#s3 h2{font:800 clamp(52px,6vw,88px)/.95 var(--disp);letter-spacing:-.03em;max-width:13em;text-wrap:balance}
+.lesson{margin-top:72px;display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.sentence{border-radius:28px;padding:44px 48px 40px;background:var(--blue);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -40px 80px -40px rgba(0,0,40,.5);position:relative;overflow:hidden}
+.sentence .lang{font-size:15px;font-weight:600;color:var(--cream-70);display:flex;justify-content:space-between}
+.sentence .tx{margin-top:26px;font:700 56px/1.2 var(--disp);letter-spacing:-.03em}
+.bad{position:relative;color:var(--cream-70)}
+.bad::after{content:"";position:absolute;left:-2px;right:-2px;top:54%;height:4px;background:var(--coral);border-radius:3px;transform:rotate(-2deg);transform-origin:left center}
+.fix{background:var(--coral);color:var(--deep);border-radius:.18em;padding:0 .14em;margin:0 .02em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.note{margin-top:30px;display:flex;gap:14px;align-items:flex-start;font-size:17px;line-height:1.45;color:var(--cream-70);max-width:30em}
+.note b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;font:800 15px var(--disp)}
+.stack{display:grid;gap:20px;grid-template-rows:1fr 1fr}
+.sentence.sm{background:#0f1fb0}
+.sentence.sm .tx{font-size:44px}
+.kr{font-family:"Bricolage Grotesque","Noto Sans KR",sans-serif}
+.sentence.sm .tx.kr{font-size:38px;word-break:keep-all}
+.stat{grid-column:1/-1;display:flex;gap:56px;margin-top:8px;padding:36px 8px 0;border-top:1px solid var(--cream-18);align-items:baseline}
+.stat div{font-size:16px;color:var(--cream-70);max-width:15em}
+.stat strong{display:block;font:800 64px/1 var(--disp);letter-spacing:-.04em;color:var(--cream);margin-bottom:8px}
+/* the correction plays once when the card enters */
+@media (prefers-reduced-motion:no-preference){
+  .js .sentence .bad::after{transform:scaleX(0) rotate(-2deg);transition:transform .5s var(--ease) .25s}
+  .js .sentence .fix{opacity:0;transform:translateY(8px);display:inline-block;transition:opacity .4s ease .65s,transform .5s var(--ease) .65s}
+  .js .sentence.in .bad::after{transform:scaleX(1) rotate(-2deg)}
+  .js .sentence.in .fix{opacity:1;transform:none}
 }
 
-/* LADDER */
-.ladder{border-bottom:var(--line);padding:clamp(56px,8vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,80px);min-height:100dvh}
-.ladder h2,.formats-head h2,.quiz-intro h2,.prices h2,.join h2{font-weight:900;font-size:clamp(2.1rem,4.4vw,4.4rem);line-height:1;letter-spacing:-.04em}
-.lv-text{display:flex;flex-direction:column;gap:28px}
-.lv-list{display:grid;gap:18px}
-.lv-list li{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:baseline}
-.lv-list b{font-weight:900;font-size:2rem;letter-spacing:-.04em}
-.lv-list span{color:var(--mute)}
-.stairs{display:grid;grid-template-columns:repeat(6,1fr);align-items:end;gap:0;min-height:320px;border-bottom:var(--line)}
-.lv-col{display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-height:320px}
-.lv-col .lab{font-weight:900;font-size:clamp(1.1rem,2.4vw,2.2rem);letter-spacing:-.04em;padding:0 0 8px 8px;color:var(--ink)}
-.lv-col .bar{position:relative;height:var(--h);border-left:var(--line);border-top:var(--line);overflow:hidden}
-.lv-fill{position:absolute;inset:0;background:var(--c);transform-origin:50% 100%}
-.l-a{--c:var(--cobalt)}.l-b{--c:var(--sun)}.l-c{--c:var(--tomato)}
-html.motion .ladder{height:100dvh;min-height:0;padding-top:calc(var(--nav) + 32px);padding-bottom:32px;overflow:hidden;align-items:stretch}
-html.motion .lv-text{position:relative}
-html.motion .lv-list{position:relative;flex:1}
-html.motion .lv-list li{position:absolute;inset:0 0 auto 0;grid-template-columns:1fr;gap:6px;opacity:0;transform:translateY(14px);transition:opacity 220ms var(--out),transform 220ms var(--out);pointer-events:none}
-html.motion .lv-list li.on{opacity:1;transform:none;pointer-events:auto}
-html.motion .lv-list b{font-size:clamp(5rem,12vw,11rem);line-height:.85}
-html.motion .lv-list span{font-size:1.35rem;color:var(--ink);max-width:24ch}
-html.motion .lv-col .lab{opacity:.35;transition:opacity 220ms ease}
-html.motion .lv-col.on .lab{opacity:1}
-@media (max-width:820px){
-  .ladder{grid-template-columns:1fr}
-  .stairs{min-height:220px}.lv-col{min-height:220px}
-  html.motion .ladder{padding-top:calc(var(--nav) + 16px);gap:12px;grid-template-rows:auto 1fr}
-  html.motion .lv-text{gap:12px}
-  html.motion .lv-list{min-height:190px}
-  html.motion .lv-list b{font-size:4.6rem}
-  html.motion .lv-list span{font-size:1.1rem}
-}
+/* ---------- S3: levels ruler ---------- */
+#s3{background:var(--deep)}
+.ruler{margin-top:76px;position:relative}
+.ticks{display:grid;grid-template-columns:repeat(6,1fr);align-items:end;border-bottom:2px solid var(--cream);height:200px;position:relative}
+.ticks::before{content:"";position:absolute;left:0;right:0;bottom:0;height:28px;background:repeating-linear-gradient(90deg,var(--cream-70) 0 2px,transparent 2px 24px);opacity:.5;mask:linear-gradient(0deg,#000,transparent);-webkit-mask:linear-gradient(0deg,#000,transparent);pointer-events:none}
+.lv{position:relative;display:block;text-align:left;padding:0 0 22px;font:800 150px/.8 var(--disp);letter-spacing:-.06em;color:rgba(243,239,228,.5);transition:color .3s var(--ease),transform .16s var(--ease);min-height:44px}
+.lv:active{transform:scale(.98)}
+.lv small{display:block;font:600 14px/1.3 var(--body);letter-spacing:0;color:var(--cream-70);margin-bottom:14px;padding-right:10px}
+.lv[aria-pressed="true"]{color:var(--coral)}
+.dot{position:absolute;left:0;bottom:-9px;width:16px;height:16px;border-radius:50%;background:var(--coral);pointer-events:none;will-change:transform}
+@media (hover:hover) and (pointer:fine){.lv:hover{color:var(--cream)}.lv[aria-pressed="true"]:hover{color:var(--coral)}}
+.say{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{border-radius:28px;padding:40px 44px;background:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.panel h3{font:700 22px/1.2 var(--disp);letter-spacing:-.01em;color:var(--cream-70)}
+.panel p{margin-top:18px;font:700 44px/1.1 var(--disp);letter-spacing:-.03em}
+.panel p em{font-style:normal;color:var(--coral)}
+.cta-row{margin-top:44px;display:flex;align-items:center;gap:28px;color:var(--cream-70);font-size:17px}
+footer{background:var(--deep);padding:0 56px 56px;color:var(--cream-70);font-size:14px;line-height:1.5}
+footer p{border-top:1px solid var(--cream-18);padding-top:24px;max-width:60em}
 
-/* FORMATS: sticky stack */
-.formats-head{padding:clamp(56px,8vw,110px) var(--pad) clamp(28px,4vw,56px);max-width:1100px}
-.formats-head p{margin-top:18px;max-width:46ch;color:var(--mute)}
-.fmt{position:relative;border-top:var(--line)}
-.fmt-in{min-height:78dvh;padding:clamp(28px,5vw,72px) var(--pad);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-content:space-between;background:var(--bg);color:var(--fg);transform-origin:50% 0}
-.fmt h3{font-weight:900;font-size:clamp(3.6rem,13vw,13rem);line-height:.88;letter-spacing:-.06em;grid-column:1/-1;padding-bottom:.05em}
-.fmt .what{font-size:clamp(1.15rem,1.7vw,1.6rem);font-weight:500;max-width:22ch;line-height:1.25}
-.fmt dl{display:grid;gap:14px;align-content:start}
-.fmt dl div{border-top:2px solid currentColor;padding-top:10px}
-.fmt dt{font-size:.9rem;font-weight:700}
-.fmt dd{font-size:1.2rem;font-weight:500}
-.fmt.right .what{grid-column:2;grid-row:2}.fmt.right dl{grid-column:1;grid-row:2}
-html.motion .fmt{height:100dvh;border-top:0}
-html.motion .fmt-in{height:100%;min-height:0;padding-top:calc(var(--nav) + 24px)}
-@media (max-width:820px){
-  .fmt-in{grid-template-columns:1fr;gap:20px;align-content:space-between;min-height:0}
-  .fmt.right .what,.fmt.right dl{grid-column:1;grid-row:auto}
-  .fmt h3{font-size:clamp(3.4rem,19vw,6rem)}
-  html.motion .fmt-in{padding-top:calc(var(--nav) + 16px)}
-  .fmt dl{gap:10px}.fmt dd{font-size:1.05rem}
-}
-
-/* TRI-LINGUAL BAND */
-.tri{border-top:var(--line);border-bottom:var(--line);padding:clamp(56px,8vw,120px) 0;overflow:clip;background:var(--paper)}
-.tri-rows{display:grid;gap:clamp(8px,1.6vw,22px)}
-.tri-rows p{font-weight:900;font-size:clamp(2rem,6.6vw,7rem);line-height:1;letter-spacing:-.045em;padding:0 var(--pad);white-space:normal}
-.tri-rows p:nth-child(2){color:var(--cobalt)}
-.tri-note{padding:36px var(--pad) 0;max-width:calc(46ch + var(--pad)*2);color:var(--mute)}
-
-/* QUIZ */
-.quiz-wrap{padding:clamp(56px,8vw,120px) var(--pad);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);align-items:start}
-.quiz-intro{display:grid;gap:20px;position:sticky;top:calc(var(--nav) + 32px)}
-.quiz-intro p{color:var(--mute);max-width:34ch}
-.quiz,.result{border:var(--line);background:var(--card);padding:clamp(20px,3vw,40px)}
-.q-count{font-weight:700;font-size:.95rem;margin-bottom:18px}
-fieldset{border:0;margin:0;padding:0;min-width:0}
-legend{font-weight:800;font-size:clamp(1.4rem,2.4vw,2rem);line-height:1.15;letter-spacing:-.02em;padding:0;margin-bottom:22px}
-.opts{display:grid;gap:10px}
-.opt{position:relative;display:flex;align-items:center;min-height:56px;border:var(--line);padding:0 18px;cursor:pointer;font-weight:500;background:var(--card);transition:transform 160ms var(--out),background-color 160ms ease,color 160ms ease}
-.opt:active{transform:scale(.985)}
-.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.opt:has(input:checked){background:var(--ink);color:var(--paper)}
-.opt:has(input:focus-visible){outline:3px solid var(--cobalt);outline-offset:3px}
-@media (hover:hover){.opt:hover{background:var(--sun)}.opt:has(input:checked):hover{background:var(--ink)}}
-.q-err,.f-err{color:var(--err);font-weight:700;font-size:.95rem;margin-top:12px}
-.q-actions{margin-top:22px}
-.q-step{animation:qin 260ms var(--out)}
-@keyframes qin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.result{display:grid;gap:18px}
-.result .lvl{font-weight:900;font-size:clamp(6rem,16vw,12rem);line-height:.82;letter-spacing:-.06em;padding:20px;margin:calc(clamp(20px,3vw,40px) * -1) calc(clamp(20px,3vw,40px) * -1) 0;background:var(--bg);color:var(--fg);border-bottom:var(--line)}
-.result h3{font-weight:800;font-size:1.5rem;line-height:1.2;letter-spacing:-.02em}
-.result p{color:var(--mute)}
-.result .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
-@media (max-width:820px){.quiz-wrap{grid-template-columns:1fr}.quiz-intro{position:static}}
-
-/* PRICES */
-.prices{padding:clamp(56px,8vw,120px) var(--pad);border-top:var(--line)}
-.prices > p{margin-top:16px;color:var(--mute);max-width:46ch}
-.rows{margin-top:clamp(28px,4vw,56px);border-top:var(--line)}
-.row{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) auto;gap:20px;align-items:center;padding:clamp(22px,3vw,40px) 0;border-bottom:var(--line);isolation:isolate}
-.row::before{content:"";position:absolute;inset:0 calc(var(--pad) * -1);background:var(--c);transform:scaleY(0);transform-origin:50% 100%;transition:transform 260ms var(--out);z-index:-1}
-.row h3{font-weight:900;font-size:clamp(1.8rem,4vw,3.8rem);letter-spacing:-.045em;line-height:1}
-.row p{color:var(--mute)}
-.row .pr{font-weight:900;font-size:clamp(1.8rem,4vw,3.8rem);letter-spacing:-.045em;line-height:1;text-align:right}
-.row .pr small{display:block;font-size:.95rem;font-weight:500;letter-spacing:0;color:var(--mute);margin-top:6px}
-@media (hover:hover) and (pointer:fine){.row:hover::before{transform:scaleY(1)}.row:hover p,.row:hover small{color:var(--ink)}}
-@media (max-width:820px){.row{grid-template-columns:1fr auto}.row p{grid-column:1/-1;grid-row:2}}
-
-/* JOIN */
-.join{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(28px,5vw,80px);padding:clamp(56px,8vw,120px) var(--pad);background:var(--sun);border-top:var(--line);border-bottom:var(--line)}
-.join-intro{display:grid;gap:18px;align-content:start}
-.join-intro p{max-width:34ch}
-form.f{display:grid;gap:18px;background:var(--card);border:var(--line);padding:clamp(20px,3vw,40px)}
-.fld{display:grid;gap:8px}
-.fld label{font-weight:700;font-size:.95rem}
-.fld input,.fld select{font:500 1.05rem 'Onest',sans-serif;min-height:52px;border:var(--line);background:#fff;color:var(--ink);padding:0 14px;border-radius:0;width:100%}
-.fld input[aria-invalid="true"]{border-color:var(--err);border-width:3px}
-.fld input:focus-visible,.fld select:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
-.f2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.fnote{font-size:.9rem;color:var(--mute)}
-.done{border:var(--line);background:var(--card);padding:clamp(20px,3vw,40px);display:grid;gap:14px}
-.done h3{font-weight:900;font-size:clamp(1.8rem,3vw,2.6rem);letter-spacing:-.03em;line-height:1.05}
-@media (max-width:820px){.join{grid-template-columns:1fr}.f2{grid-template-columns:1fr}}
-
-/* FOOTER */
-.footer{background:var(--cobalt);color:#fff;padding:clamp(40px,6vw,88px) var(--pad) 28px;overflow:clip}
-.footer .mark{font-weight:900;font-size:clamp(7rem,30vw,28rem);line-height:.78;letter-spacing:-.03em;margin-left:-.04em;padding-bottom:.04em}
-.foot-grid{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 40px;margin-top:28px;border-top:2px solid #fff;padding-top:18px;font-size:.95rem}
-.foot-grid a{display:inline-block;padding:10px 0;margin-right:22px}
-.foot-grid p{max-width:48ch}
-
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important;transition:none!important}
+/* ---------- MOBILE ---------- */
+@media (max-width:760px){
+  #hero{height:max(780px,100svh)}
+  nav{height:60px;padding:0 20px}.links{display:none}
+  .pill{height:44px;font-size:14px;padding:0 6px 0 16px}.pill i{width:30px;height:30px}
+  .logo{font-size:28px}
+  #globe{right:auto;left:50%;margin:0;transform:translateX(-50%);top:30px;width:520px;height:520px}
+  #hero .copy{left:20px;right:20px;top:auto;bottom:34px;width:auto}
+  h1{font-size:47px;max-width:none;line-height:.96}
+  #hero p{font-size:17px;margin:16px 0 22px}
+  .pill.coral{height:54px;font-size:17px}
+  .chip{right:auto;left:20px;top:436px;bottom:auto;padding:9px 14px 9px 9px;border-radius:14px}.chip b{width:36px;height:36px;font-size:16px}.chip strong{font-size:14px}.chip span{font-size:12px}
+  section.sec{padding:64px 20px}
+  #s2 h2,#s3 h2{font-size:46px}
+  .lesson{grid-template-columns:1fr;margin-top:36px;gap:14px}
+  .sentence{padding:24px 22px;border-radius:22px}.sentence .tx{font-size:34px;margin-top:16px}.sentence.sm .tx,.sentence.sm .tx.kr{font-size:28px}
+  .note{font-size:15px;margin-top:18px}
+  .stack{grid-template-rows:auto;gap:14px}
+  .stat{flex-direction:column;gap:18px;padding:24px 0 0}.stat strong{font-size:44px}
+  .ticks{height:auto;grid-template-columns:repeat(3,1fr);row-gap:18px;border:0;padding-bottom:18px}
+  .ticks::before,.dot{display:none}
+  .lv{font-size:76px;padding-bottom:12px;border-bottom:2px solid var(--cream-18)}
+  .lv[aria-pressed="true"]{border-color:var(--coral)}
+  .ruler{margin-top:34px}
+  .say{grid-template-columns:1fr;margin-top:22px}.panel{padding:24px 22px;border-radius:22px}.panel p{font-size:30px}
+  .cta-row{flex-direction:column;align-items:flex-start;gap:14px;margin-top:28px}
+  footer{padding:0 20px 40px}
 }
 </style>
 </head>
 <body>
-<a class="skip" href="#test">Skip to the level test</a>
-
-<header class="nav">
-  <a class="brand" href="#top" aria-label="Tilo, back to top">Tilo</a>
+<a class="skip" href="#s2">Skip to content</a>
+<header id="hero">
   <nav aria-label="Main">
-    <ul>
-      <li><a href="#levels">Levels</a></li>
-      <li><a href="#formats">Formats</a></li>
-      <li><a href="#prices">Prices</a></li>
-    </ul>
+    <a class="logo" href="#hero" aria-label="Tilo, top of page">Tilo</a>
+    <div class="links"><a href="#s2">Method</a><a href="#s3">Levels</a><a href="#trial">Trial class</a></div>
+    <a class="pill cream" href="#s3">Find my level<i><svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i></a>
   </nav>
-  <a class="btn" href="#test">Find my level</a>
+  <canvas id="globe" width="1060" height="1060" role="img" aria-label="A globe of greetings in twelve languages. Drag to turn it."></canvas>
+  <div class="copy">
+    <h1>Languages you will actually speak.</h1>
+    <p>Small live classes in English, German, Korean and Spanish. Teachers who correct you kindly and often.</p>
+    <a class="pill coral" href="#s3">Find my level<i><svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i></a>
+  </div>
+  <a class="chip" href="#trial"><b>A2</b><div><strong>Spanish, Tue 18:30</strong><span>New group, 2 seats left (sample)</span></div></a>
 </header>
 
-<main id="top">
-  <section class="hero" aria-labelledby="h1">
-    <div class="hero-copy">
-      <h1 id="h1">Languages you will actually speak.</h1>
-      <p>Small live classes in English, German, Korean and Spanish. Teachers who correct you kindly and often.</p>
-      <a class="btn" href="#test">Find my level</a>
-    </div>
-    <ul class="hello-list" aria-label="Hello in seven languages">
-      <li class="c-cobalt" lang="en"><span class="l">English</span><span class="w">Hello</span></li>
-      <li class="c-sun" lang="uz"><span class="l">Uzbek</span><span class="w">Salom</span></li>
-      <li class="c-tomato" lang="ru"><span class="l">Russian</span><span class="w">Привет</span></li>
-      <li class="c-ink" lang="de"><span class="l">German</span><span class="w">Hallo</span></li>
-      <li class="c-sun" lang="es"><span class="l">Spanish</span><span class="w">Hola</span></li>
-      <li class="c-cobalt" lang="fr"><span class="l">French</span><span class="w">Bonjour</span></li>
-      <li class="c-tomato" lang="it"><span class="l">Italian</span><span class="w">Ciao</span></li>
-    </ul>
-  </section>
-
-  <section class="ladder" id="levels" aria-labelledby="h-levels">
-    <div class="lv-text">
-      <h2 id="h-levels" data-rv>Six levels, one clear next step.</h2>
-      <ol class="lv-list" id="lvList">
-        <li class="on"><b>A1</b><span>Introduce yourself, order food and ask the way.</span></li>
-        <li><b>A2</b><span>Talk about your day, go shopping and book a room.</span></li>
-        <li><b>B1</b><span>Handle a trip, tell a story and explain your plans.</span></li>
-        <li><b>B2</b><span>Follow a meeting, defend an opinion and read the news.</span></li>
-        <li><b>C1</b><span>Work in the language, catch the jokes and write clearly.</span></li>
-        <li><b>C2</b><span>Read anything and speak as if it were your own.</span></li>
-      </ol>
-    </div>
-    <div class="stairs" role="img" aria-label="A staircase of six levels from A1 to C2, each step taller than the last">
-      <div class="lv-col on l-a" style="--h:16%"><span class="lab">A1</span><div class="bar"><div class="lv-fill"></div></div></div>
-      <div class="lv-col l-a" style="--h:30%"><span class="lab">A2</span><div class="bar"><div class="lv-fill"></div></div></div>
-      <div class="lv-col l-b" style="--h:46%"><span class="lab">B1</span><div class="bar"><div class="lv-fill"></div></div></div>
-      <div class="lv-col l-b" style="--h:62%"><span class="lab">B2</span><div class="bar"><div class="lv-fill"></div></div></div>
-      <div class="lv-col l-c" style="--h:80%"><span class="lab">C1</span><div class="bar"><div class="lv-fill"></div></div></div>
-      <div class="lv-col l-c" style="--h:100%"><span class="lab">C2</span><div class="bar"><div class="lv-fill"></div></div></div>
-    </div>
-  </section>
-
-  <section id="formats" aria-labelledby="h-formats">
-    <div class="formats-head">
-      <h2 id="h-formats" data-rv>Pick the shape of your week.</h2>
-      <p data-rv>Every format uses the same teachers and the same lesson plan. Only the pace changes.</p>
-    </div>
-    <article class="fmt" style="z-index:1">
-      <div class="fmt-in c-cobalt">
-        <h3>Group</h3>
-        <p class="what">Learn with five others at your level.</p>
-        <dl>
-          <div><dt>Size</dt><dd>Up to 6 learners</dd></div>
-          <div><dt>Rhythm</dt><dd>Two 75-minute classes a week</dd></div>
-          <div><dt>Start</dt><dd>A new group opens every month</dd></div>
-        </dl>
-      </div>
+<main>
+<section class="sec" id="s2" aria-labelledby="h-s2">
+  <h2 id="h-s2">Mistakes are the lesson.</h2>
+  <div class="lesson">
+    <article class="sentence">
+      <div class="lang"><span lang="en">English, B1</span><span>Teacher note</span></div>
+      <p class="tx" lang="en">I <span class="bad">have went</span> <span class="fix">went</span> to Seoul <span class="bad">in</span> <span class="fix">last</span> summer.</p>
+      <div class="note"><b aria-hidden="true">M</b><span>Good story. With a finished time like last summer, use the simple past. Say it once more, slowly.</span></div>
     </article>
-    <article class="fmt right" style="z-index:2">
-      <div class="fmt-in c-sun">
-        <h3>One to one</h3>
-        <p class="what">A teacher who plans around your goal.</p>
-        <dl>
-          <div><dt>Size</dt><dd>You and your teacher</dd></div>
-          <div><dt>Rhythm</dt><dd>Times you choose, seven days a week</dd></div>
-          <div><dt>Start</dt><dd>First lesson within a week</dd></div>
-        </dl>
-      </div>
-    </article>
-    <article class="fmt" style="z-index:3">
-      <div class="fmt-in c-tomato">
-        <h3>Intensive</h3>
-        <p class="what">Four weeks, then a speaking test.</p>
-        <dl>
-          <div><dt>Size</dt><dd>Up to 4 learners</dd></div>
-          <div><dt>Rhythm</dt><dd>Three hours a day, five days a week</dd></div>
-          <div><dt>Start</dt><dd>Next course begins on the first Monday</dd></div>
-        </dl>
-      </div>
-    </article>
-  </section>
-
-  <section class="tri" aria-labelledby="h-tri">
-    <h2 class="sr" id="h-tri">Classes in your own language</h2>
-    <div class="tri-rows">
-      <p lang="en">Learn English in English.</p>
-      <p lang="uz">Ingliz tilini o'zbek tilida o'rganing.</p>
-      <p lang="ru">Учите английский на русском.</p>
+    <div class="stack">
+      <article class="sentence sm"><div class="lang"><span lang="de">Deutsch, A2</span></div><p class="tx" lang="de">Ich bin <span class="bad">zu</span> <span class="fix">in der</span> Schule gegangen.</p></article>
+      <article class="sentence sm kr"><div class="lang"><span lang="ko">한국어, A1</span></div><p class="tx kr" lang="ko">저는 커피를 <span class="bad">마셔요요</span> <span class="fix">마셔요</span>.</p></article>
     </div>
-    <p class="tri-note">Your teacher explains in the language you choose, then moves to the target language as you grow.</p>
-  </section>
-
-  <section class="quiz-wrap" id="test" aria-labelledby="h-test">
-    <div class="quiz-intro">
-      <h2 id="h-test" data-rv>Find your level in one minute.</h2>
-      <p>Five English questions, from easy to hard. A rough guide, not a certificate.</p>
+    <div class="stat">
+      <div><strong>6</strong>learners at most in a group, so every sentence gets heard</div>
+      <div><strong>75 min</strong>two classes a week, same teacher, same plan</div>
+      <div><strong>4</strong>languages, explained in English, Uzbek or Russian first</div>
     </div>
-    <div>
-      <form class="quiz" id="quiz" novalidate>
-        <p class="q-count" id="qcount" aria-live="polite"></p>
-        <div class="q-step" id="qstep">
-          <fieldset>
-            <legend id="qlegend"></legend>
-            <div class="opts" id="qopts"></div>
-          </fieldset>
-        </div>
-        <p class="q-err" id="qerr" role="alert" hidden>Choose one answer to continue.</p>
-        <div class="q-actions"><button class="btn" type="submit" id="qnext">Next</button></div>
-      </form>
-      <div class="result" id="qresult" hidden tabindex="-1" aria-live="polite">
-        <div class="lvl" id="rlvl"></div>
-        <h3 id="rtitle"></h3>
-        <p id="rtext"></p>
-        <p id="rfmt"></p>
-        <div class="acts">
-          <a class="btn" href="#join">Book a trial class</a>
-          <button class="btn alt" type="button" id="qagain">Take it again</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="prices" id="prices" aria-labelledby="h-prices">
-    <h2 id="h-prices" data-rv>Prices, in plain numbers.</h2>
-    <p>Placeholder figures. Replace them with your own.</p>
-    <div class="rows">
-      <div class="row" style="--c:var(--cobalt)"><h3>Group</h3><p>Eight classes a month, a new book each level.</p><div class="pr">$79<small>per month</small></div></div>
-      <div class="row" style="--c:var(--sun)"><h3>One to one</h3><p>Bought in blocks of ten lessons, valid for four months.</p><div class="pr">$24<small>per hour</small></div></div>
-      <div class="row" style="--c:var(--tomato)"><h3>Intensive</h3><p>Sixty hours of class plus a speaking test at the end.</p><div class="pr">$420<small>per course</small></div></div>
-    </div>
-  </section>
-
-  <section class="join" id="join" aria-labelledby="h-join">
-    <div class="join-intro">
-      <h2 id="h-join">Book a trial class.</h2>
-      <p>Tell us what you want to learn. We reply with two time slots.</p>
-    </div>
-    <div>
-      <form class="f" id="joinForm" novalidate>
-        <div class="fld">
-          <label for="fn">Name</label>
-          <input id="fn" name="name" type="text" autocomplete="name" aria-describedby="fn-e">
-          <p class="f-err" id="fn-e" hidden>Please enter your name.</p>
-        </div>
-        <div class="fld">
-          <label for="fe">Email</label>
-          <input id="fe" name="email" type="email" autocomplete="email" inputmode="email" aria-describedby="fe-e">
-          <p class="f-err" id="fe-e" hidden>Enter an email like name@example.com.</p>
-        </div>
-        <div class="f2">
-          <div class="fld">
-            <label for="fl">Language</label>
-            <select id="fl" name="language"><option>English</option><option>German</option><option>Korean</option><option>Spanish</option></select>
-          </div>
-          <div class="fld">
-            <label for="fv">Level</label>
-            <select id="fv" name="level"><option>Not sure yet</option><option>A1 to A2</option><option>B1 to B2</option><option>C1 or higher</option></select>
-          </div>
-        </div>
-        <button class="btn" type="submit" id="fsend">Book a trial class</button>
-        <p class="fnote">Demo form: nothing is sent until you connect your own tool.</p>
-      </form>
-      <div class="done" id="fdone" hidden tabindex="-1" aria-live="polite">
-        <h3 id="fdoneH"></h3>
-        <p>This is the success state of the demo form. No data left this page.</p>
-        <button class="btn alt" type="button" id="fagain" style="justify-self:start">Send another</button>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="footer">
-  <div class="mark" aria-hidden="true">Tilo</div>
-  <div class="foot-grid">
-    <p>Tilo is a placeholder brand. Names, prices and class details are examples.</p>
-    <nav aria-label="Footer"><a href="#levels">Levels</a><a href="#formats">Formats</a><a href="#prices">Prices</a><a href="mailto:hello@tilo.example">hello@tilo.example</a></nav>
   </div>
-</footer>
+</section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<section class="sec" id="s3" aria-labelledby="h-s3">
+  <h2 id="h-s3">Six levels, one clear next step.</h2>
+  <div class="ruler">
+    <div class="ticks" id="ticks" role="group" aria-label="Choose a level">
+      <button type="button" class="lv" data-lv="A1" aria-pressed="false"><small>Order food, ask the way</small>A1</button>
+      <button type="button" class="lv" data-lv="A2" aria-pressed="false"><small>Shopping, book a room</small>A2</button>
+      <button type="button" class="lv" data-lv="B1" aria-pressed="true"><small>Tell a story, explain plans</small>B1</button>
+      <button type="button" class="lv" data-lv="B2" aria-pressed="false"><small>Follow a meeting</small>B2</button>
+      <button type="button" class="lv" data-lv="C1" aria-pressed="false"><small>Work in the language</small>C1</button>
+      <button type="button" class="lv" data-lv="C2" aria-pressed="false"><small>Speak as your own</small>C2</button>
+      <span class="dot" id="dot" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="say">
+    <div class="panel"><h3 id="say-h">At B1 you can say</h3><p id="say-p" aria-live="polite">"Last year I <em>decided</em> to move, and <em>it was</em> harder than I thought."</p></div>
+    <div class="panel"><h3>Not sure where you are?</h3><p>Five questions, <em>one minute</em>, no certificate.</p></div>
+  </div>
+  <div class="cta-row" id="trial"><a class="pill coral" href="#trial">Find my level<i><svg class="ar" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></i></a><span>Then book a trial class. We reply with two time slots.</span></div>
+</section>
+</main>
+<footer><p>Tilo is a sample school for demonstration. Names, classes, seat counts and times shown here are demo data.</p></footer>
+
 <script>
-window.addEventListener('DOMContentLoaded', function(){
-/* ---------- QUIZ (works without GSAP) ---------- */
-var Q=[
- {q:'She ___ coffee every morning.',o:['drinks','drink','drinking'],a:0},
- {q:'I ___ to Berlin last year.',o:['go','went','have gone'],a:1},
- {q:'If I ___ more time, I would learn Korean.',o:['have','would have','had'],a:2},
- {q:'The report ___ by the time we arrived.',o:['had been finished','was finishing','has finished'],a:0},
- {q:'Hardly ___ the door when the phone rang.',o:['she had opened','had she opened','did she open'],a:1}
-];
-var RES=['A1','A1','A2','B1','B2','C1'];
-var INFO={
- 'A1':['Beginner. Start at the very first step.','You can already pick up basics. In class you will build them into whole sentences.','Group'],
- 'A2':['Elementary. You can get by, now get fluent.','You manage simple everyday talk. Next you learn to tell a story and explain a plan.','Group'],
- 'B1':['Intermediate. Time to speak more than you read.','You can handle travel and daily life. Classes now push you into longer, freer speaking.','Group or One to one'],
- 'B2':['Upper intermediate. Sharpen and sound natural.','You follow most things. We work on accuracy, idioms and a quicker reply.','One to one'],
- 'C1':['Advanced. Polish for work and exams.','You are comfortable in most settings. Expect close feedback on style and precision.','Intensive or One to one']
-};
-var i=0,score=0,picked=-1;
-var $=function(s){return document.querySelector(s)};
-var quiz=$('#quiz'),res=$('#qresult');
-function render(){
-  var d=Q[i];$('#qcount').textContent='Question '+(i+1)+' of '+Q.length;
-  $('#qlegend').textContent=d.q;
-  var h='';d.o.forEach(function(t,k){h+='<label class="opt"><input type="radio" name="a" value="'+k+'"><span>'+t+'</span></label>'});
-  $('#qopts').innerHTML=h;picked=-1;$('#qerr').hidden=true;
-  $('#qnext').textContent=i===Q.length-1?'See my level':'Next';
-  var st=$('#qstep');st.classList.remove('q-step');void st.offsetWidth;st.classList.add('q-step');
-}
-quiz.addEventListener('change',function(e){if(e.target.name==='a'){picked=+e.target.value;$('#qerr').hidden=true}});
-quiz.addEventListener('submit',function(e){
-  e.preventDefault();
-  if(picked<0){$('#qerr').hidden=false;var f=quiz.querySelector('input');if(f)f.focus();return}
-  if(picked===Q[i].a)score++;
-  if(i<Q.length-1){i++;render();var n=quiz.querySelector('input');if(n)n.focus({preventScroll:true})}
-  else finish();
-});
-function finish(){
-  var lv=RES[score],g=lv.charAt(0);
-  var el=$('#rlvl');el.textContent=lv;
-  el.className='lvl '+(g==='A'?'c-cobalt':g==='B'?'c-sun':'c-tomato');
-  var inf=INFO[lv];
-  $('#rtitle').textContent=inf[0];$('#rtext').textContent=inf[1];
-  $('#rfmt').textContent='Suggested format: '+inf[2]+'. You answered '+score+' of '+Q.length+' correctly.';
-  quiz.hidden=true;res.hidden=false;res.focus({preventScroll:true});
-}
-$('#qagain').addEventListener('click',function(){i=0;score=0;res.hidden=true;quiz.hidden=false;render();quiz.querySelector('input').focus({preventScroll:true})});
-render();
+(function(){
+  document.documentElement.classList.add('js');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $=s=>document.querySelector(s);
 
-/* ---------- FORM ---------- */
-var jf=$('#joinForm');
-function setErr(id,eid,bad){var inp=$(id),er=$(eid);inp.setAttribute('aria-invalid',bad?'true':'false');er.hidden=!bad;return bad}
-jf.addEventListener('submit',function(e){
-  e.preventDefault();
-  var nameBad=setErr('#fn','#fn-e',!$('#fn').value.trim());
-  var mailBad=setErr('#fe','#fe-e',!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#fe').value.trim()));
-  if(nameBad){$('#fn').focus();return}
-  if(mailBad){$('#fe').focus();return}
-  var b=$('#fsend');b.disabled=true;b.textContent='Sending...';
-  setTimeout(function(){
-    $('#fdoneH').textContent='Thank you, '+$('#fn').value.trim().split(' ')[0]+'. Check your inbox soon.';
-    jf.hidden=true;$('#fdone').hidden=false;$('#fdone').focus({preventScroll:true});
-    b.disabled=false;b.textContent='Book a trial class';
-  },900);
-});
-$('#fagain').addEventListener('click',function(){jf.reset();$('#fdone').hidden=true;jf.hidden=false;$('#fn').focus()});
+  /* --- correction cards play once on entry --- */
+  const cards=[...document.querySelectorAll('.sentence')];
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.35});
+    cards.forEach(c=>io.observe(c));
+  } else cards.forEach(c=>c.classList.add('in'));
 
-/* ---------- MOTION ---------- */
-var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(reduce||!window.gsap||!window.ScrollTrigger){return}
-gsap.registerPlugin(ScrollTrigger);
-ScrollTrigger.config({ignoreMobileResize:true});
-document.documentElement.classList.add('motion');
-var vh=function(){return window.innerHeight};
+  /* --- level ruler --- */
+  const SAY={
+    A1:['"I <em>like</em> coffee. Where <em>is</em> the station?"'],
+    A2:['"Yesterday I <em>bought</em> a ticket and <em>booked</em> a room."'],
+    B1:['"Last year I <em>decided</em> to move, and <em>it was</em> harder than I thought."'],
+    B2:['"If I <em>had known</em>, I <em>would have joined</em> the meeting earlier."'],
+    C1:['"Having <em>weighed</em> the options, we <em>chose</em> to postpone the launch."'],
+    C2:['"<em>Had it not been</em> for her patience, none of this <em>would have</em> worked."']
+  };
+  const btns=[...document.querySelectorAll('.lv')], dot=$('#dot'), ticks=$('#ticks');
+  let cur=2, x=0, v=0, target=0, raf=0, last=0;
+  const mobile=()=>matchMedia('(max-width:760px)').matches;
+  const dotTarget=i=>btns[i].offsetLeft;
+  function spring(t){ // stiffness 220, damping 26
+    const dt=Math.min(.032,(t-last)/1000||.016); last=t;
+    const a=-220*(x-target)-26*v; v+=a*dt; x+=v*dt;
+    dot.style.transform='translateX('+x.toFixed(2)+'px)';
+    if(Math.abs(x-target)<.3&&Math.abs(v)<.5){x=target;dot.style.transform='translateX('+x+'px)';raf=0;return}
+    raf=requestAnimationFrame(spring);
+  }
+  function place(snap){
+    target=dotTarget(cur);
+    if(snap||reduce||mobile()){x=target;v=0;dot.style.transform='translateX('+x+'px)';return}
+    if(!raf){last=performance.now();raf=requestAnimationFrame(spring)}
+  }
+  function pick(i,focus){
+    cur=i;
+    btns.forEach((b,k)=>b.setAttribute('aria-pressed',k===i?'true':'false'));
+    const lv=btns[i].dataset.lv;
+    $('#say-h').textContent='At '+lv+' you can say';
+    $('#say-p').innerHTML=SAY[lv][0];
+    place(false);
+    if(focus)btns[i].focus();
+  }
+  btns.forEach((b,i)=>{
+    b.addEventListener('click',()=>pick(i,false));
+    b.addEventListener('keydown',e=>{
+      const k=e.key;let n=i;
+      if(k==='ArrowRight'||k==='ArrowDown')n=Math.min(5,i+1);
+      else if(k==='ArrowLeft'||k==='ArrowUp')n=Math.max(0,i-1);
+      else return;
+      e.preventDefault();pick(n,true);
+    });
+  });
+  addEventListener('resize',()=>place(true));
+  (document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>place(true));
+  place(true);
 
-/* Hero: seven colour blocks slide over each other. Shows how one word changes while the idea stays. */
-var items=gsap.utils.toArray('.hello-list li');
-var h=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.hero',start:'top top',end:function(){return '+='+vh()*3.4},pin:true,scrub:.4,anticipatePin:1,invalidateOnRefresh:true}});
-items.forEach(function(li,k){
-  if(!k){return}
-  var at=(k-1)*1.3;
-  h.fromTo(li,{yPercent:100},{yPercent:0,duration:1},at);
-  h.fromTo(li.querySelector('.w'),{xPercent:-16},{xPercent:0,duration:1},at);
-});
-h.to({},{duration:.3});
+  /* --- globe --- */
+  const cv=$('#globe'),ctx=cv.getContext('2d'),hero=$('#hero');
+  const L=2120,R=L*.37,C=L/2;
+  const FONT='"Bricolage Grotesque","Onest","Noto Sans KR",sans-serif';
+  const words=[["Hello","en"],["Salom","uz"],["Привет","ru"],["Hallo","de"],["Hola","es"],["Bonjour","fr"],["Ciao","it"],["안녕하세요","ko"],["Merhaba","tr"],["Hej","sv"],["こんにちは","ja"],["Olá","pt"]];
+  const cycle=["es","de","ko","en"]; // the four languages Tilo teaches
+  let seed=11; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+  const N=520,pts=[],ga=Math.PI*(3-Math.sqrt(5));
+  for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),th=ga*i;pts.push({x:Math.cos(th)*r,y,z:Math.sin(th)*r,w:words[Math.floor(rnd()*words.length)]});}
+  let tilt=-0.34, yaw=0;
+  let ci=0,hl=null,hlT=0;
+  function fit(){
+    const d=Math.min(devicePixelRatio||1,1.5), w=Math.max(2,Math.round(cv.clientWidth*d));
+    cv.width=cv.height=w; ctx.setTransform(w/L,0,0,w/L,0,0);
+  }
+  function proj(p,cy,sy,ct,st){const x1=p.x*cy+p.z*sy,z1=-p.x*sy+p.z*cy;const y2=p.y*ct-z1*st,z2=p.y*st+z1*ct;return{sx:C+x1*R,sy:C+y2*R,z:z2}}
+  function pickHL(cy,sy,ct,st,now){
+    let best=null,bd=1e9;
+    for(const p of pts){
+      if(p.w[1]!==cycle[ci])continue;
+      const q=proj(p,cy,sy,ct,st); if(q.z<.55)continue;
+      const d=Math.hypot(q.sx-(C-R*.12),q.sy-(C+R*.12)); if(d<bd){bd=d;best=p}
+    }
+    hl=best;hlT=now;
+  }
+  const unitCache={};
+  function unit(word,bold){ // width of the word at size 1, measured once per word and weight
+    const k=word+(bold?'8':'7');
+    if(unitCache[k]===undefined){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.font=`${bold?800:700} 100px ${FONT}`;unitCache[k]=ctx.measureText(word).width/100;ctx.restore()}
+    return unitCache[k];
+  }
+  function draw(now){
+    const ct=Math.cos(tilt),st=Math.sin(tilt),cy=Math.cos(yaw),sy=Math.sin(yaw);
+    ctx.clearRect(0,0,L,L);
+    let g=ctx.createRadialGradient(C-R*.35,C-R*.4,R*.1,C,C,R*1.02);g.addColorStop(0,"rgba(120,150,255,.22)");g.addColorStop(.55,"rgba(10,17,96,.10)");g.addColorStop(1,"rgba(5,8,50,.62)");
+    ctx.beginPath();ctx.arc(C,C,R,0,7);ctx.fillStyle=g;ctx.fill();
+    ctx.lineWidth=3;ctx.strokeStyle="rgba(243,239,228,.30)";ctx.stroke();
+    ctx.lineWidth=2;ctx.strokeStyle="rgba(243,239,228,.11)";
+    const line=(fn,n)=>{ctx.beginPath();let on=false;for(let t=0;t<=n;t++){const q=proj(fn(t/n),cy,sy,ct,st);if(q.z<0){on=false;continue}on?ctx.lineTo(q.sx,q.sy):ctx.moveTo(q.sx,q.sy);on=true}ctx.stroke()};
+    for(let k=0;k<12;k++){const a=k*Math.PI/12;line(t=>{const u=t*Math.PI*2;return{x:Math.cos(u)*Math.cos(a),z:Math.cos(u)*Math.sin(a),y:Math.sin(u)}},96)}
+    for(const lat of [-.6,-.3,0,.3,.6]){const rr=Math.sqrt(1-lat*lat);line(t=>{const u=t*Math.PI*2;return{x:Math.cos(u)*rr,z:Math.sin(u)*rr,y:lat}},128)}
+    // highlighted word: keep until it drifts off centre
+    if(hl){const q=proj(hl,cy,sy,ct,st);if(q.z<.4||Math.abs(q.sx-C)>R*.55)pickHL(cy,sy,ct,st,now)}
+    else pickHL(cy,sy,ct,st,now);
+    const Lw=pts.map(p=>({p,...proj(p,cy,sy,ct,st)})).filter(o=>o.z>0.04).sort((a,b)=>(b.p===hl)-(a.p===hl)||b.z-a.z);
+    const placed=[],out=[];ctx.textAlign="center";ctx.textBaseline="middle";
+    for(const o of Lw){
+      const isH=o.p===hl,zx=Math.max(.28,Math.sqrt(o.z));
+      const size=(26+o.z*44)*1.9*(isH?1.45:1);
+      const w=unit(o.p.w[0],isH)*size*zx,h=size*.95;
+      const pad=isH?size*.3:size*.18;
+      const box=[o.sx-w/2-pad,o.sy-h/2-size*.12,o.sx+w/2+pad,o.sy+h/2+size*.12];
+      if(placed.some(b=>box[0]<b[2]&&box[2]>b[0]&&box[1]<b[3]&&box[3]>b[1]))continue;
+      placed.push(box);out.push({o,size,zx,isH,w});
+    }
+    for(const {o,size,zx,isH,w} of out.reverse()){
+      ctx.save();ctx.translate(o.sx,o.sy);
+      if(isH){
+        const k=reduce?1:Math.min(1,(now-hlT)/420), e=1-Math.pow(1-k,3);
+        ctx.globalAlpha=e;ctx.scale(.86+.14*e,.86+.14*e);
+        const pw=w+size*.55,ph=size*1.15;
+        ctx.fillStyle="#ff6a4d";ctx.beginPath();ctx.roundRect(-pw/2,-ph/2,pw,ph,ph*.32);ctx.fill();
+        ctx.scale(zx,1);ctx.font=`800 ${size}px ${FONT}`;ctx.fillStyle="#070c3f";ctx.fillText(o.p.w[0],0,size*.03);
+      }else{
+        ctx.scale(zx,1);ctx.font=`700 ${size}px ${FONT}`;
+        ctx.fillStyle=`rgba(243,239,228,${Math.min(1,.22+Math.pow(o.z,1.2)*.9)})`;ctx.fillText(o.p.w[0],0,0);
+      }
+      ctx.restore();
+    }
+  }
+  // start facing the Spanish word
+  {const sp=pts.filter(p=>p.w[1]==="es"&&Math.abs(p.y)<.25).sort((a,b)=>Math.abs(a.y)-Math.abs(b.y))[0];yaw=Math.atan2(-sp.x,sp.z)-0.28}
 
-/* Ladder: each step fills as you reach it, the left panel names the level. */
-var cols=gsap.utils.toArray('.lv-col'),descs=gsap.utils.toArray('#lvList li'),cur=0;
-function setLv(n){if(n===cur)return;cur=n;descs.forEach(function(d,k){d.classList.toggle('on',k===n)});cols.forEach(function(c,k){c.classList.toggle('on',k<=n)})}
-var l=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.ladder',start:'top top',end:function(){return '+='+vh()*2.6},pin:true,scrub:.4,anticipatePin:1,invalidateOnRefresh:true,
-  onUpdate:function(s){setLv(Math.min(5,Math.floor(s.progress*6)))}}});
-gsap.utils.toArray('.lv-fill').forEach(function(f,k){l.fromTo(f,{scaleY:0},{scaleY:1,duration:1},k)});
-
-/* Formats: sticky stack. Outer card is pinned, inner block scales back as the next one covers it. */
-var cards=gsap.utils.toArray('.fmt');
-cards.forEach(function(c,k){
-  if(k===cards.length-1){return}
-  ScrollTrigger.create({trigger:c,start:'top top',endTrigger:cards[cards.length-1],end:'top top',pin:true,pinSpacing:false,anticipatePin:1,invalidateOnRefresh:true});
-  gsap.to(c.querySelector('.fmt-in'),{scale:.92,ease:'none',scrollTrigger:{trigger:cards[k+1],start:'top bottom',end:'top top',scrub:true,invalidateOnRefresh:true}});
-});
-
-/* Three languages drift past each other so you read them side by side. */
-gsap.utils.toArray('.tri-rows p').forEach(function(p,k){
-  gsap.fromTo(p,{xPercent:k%2?5:-5},{xPercent:k%2?-5:5,ease:'none',scrollTrigger:{trigger:'.tri',start:'top bottom',end:'bottom top',scrub:true}});
-});
-
-/* Headings arrive once. */
-gsap.utils.toArray('[data-rv]').forEach(function(el){
-  gsap.from(el,{y:28,opacity:0,duration:.7,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',once:true}});
-});
-window.addEventListener('load',function(){ScrollTrigger.refresh()});
-});
+  fit();
+  const small=matchMedia('(max-width:760px)').matches||matchMedia('(pointer:coarse)').matches;
+  const frameGap=small?1000/30:1000/60;
+  let visible=true,lastDraw=0,lastT=performance.now(),vel=0,dragging=false,px=0,scrollY0=scrollY,cycleT=0;
+  function frame(t){
+    requestAnimationFrame(frame);
+    if(!visible||document.hidden)return;
+    if(t-lastDraw<frameGap-1)return;
+    const dt=Math.min(.1,(t-lastT)/1000);lastT=t;lastDraw=t;
+    if(!dragging){yaw+=dt*(.10+vel);vel*=Math.pow(.04,dt)}
+    if(t-cycleT>3000){cycleT=t;ci=(ci+1)%cycle.length;pickHL(Math.cos(yaw),Math.sin(yaw),Math.cos(tilt),Math.sin(tilt),t)}
+    draw(t);
+  }
+  draw(performance.now());
+  if(document.fonts&&document.fonts.load){
+    Promise.all([document.fonts.load('800 40px "Bricolage Grotesque"'),document.fonts.load('700 40px "Bricolage Grotesque"'),document.fonts.load('700 40px "Noto Sans KR"','안녕하세요')]).then(()=>{hl=null;for(const k in unitCache)delete unitCache[k];draw(performance.now())}).catch(()=>{});
+  }
+  addEventListener('resize',()=>{fit();draw(performance.now())});
+  if(!reduce){
+    if('IntersectionObserver' in window)new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(hero);
+    requestAnimationFrame(frame);
+    // drag to turn
+    cv.addEventListener('pointerdown',e=>{dragging=true;px=e.clientX;vel=0;cv.classList.add('drag');cv.setPointerCapture(e.pointerId)});
+    cv.addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-px;px=e.clientX;yaw+=dx*.006;vel=Math.max(-1.2,Math.min(1.2,dx*.05))});
+    const end=()=>{dragging=false;cv.classList.remove('drag')};
+    cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+    // pointer tilt (desktop only)
+    if(!small)hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();tilt=-0.34+((e.clientY-r.top)/r.height-.5)*.16});
+    // scroll nudges the globe
+    addEventListener('scroll',()=>{const d=scrollY-scrollY0;scrollY0=scrollY;if(visible)yaw+=d*.0025},{passive:true});
+  }
+})();
 </script>
 </body>
 </html>
