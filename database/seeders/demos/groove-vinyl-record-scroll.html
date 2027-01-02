@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Groove - Record Shop (vinyl needle-drop scroll website)</title>
+<meta name="description" content="Groove is a fictional independent record shop. Scroll to drop the needle: the record spins, the tonearm tracks across the grooves and the tracklist lights up, all in inline SVG and GSAP.">
+<meta property="og:title" content="Groove - Record Shop">
+<meta property="og:description" content="Scroll to play a record: a spinning vinyl, a tracking tonearm and a live press-your-own-pressing configurator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500..800&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bk:#14110f;--bk2:#1f1a17;--cr:#f1e9d8;--rd:#e8432a;--mu:#e9b949;--gut:clamp(18px,4vw,64px);
+ --sans:'Syne','Helvetica Neue',Arial,sans-serif;--mono:'Space Mono','Courier New',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--cr);color:var(--bk);font:400 17px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--rd);outline-offset:3px}
+svg{display:block;max-width:100%}
+.mono{font:400 12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px var(--gut);background:rgba(241,233,216,.92);backdrop-filter:blur(6px)}
+.logo{font:800 26px/1 var(--sans);letter-spacing:-.03em;text-decoration:none}.logo b{color:var(--rd)}
+nav ul{display:flex;gap:26px;list-style:none}nav a.l{text-decoration:none}nav a.l:hover{color:var(--rd)}
+#bar{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--rd);transform:scaleX(0);transform-origin:0 0;z-index:60}
+.hero{min-height:100svh;display:grid;align-content:end;padding:110px var(--gut) 40px;position:relative;overflow:hidden}
+.hero h1{font:800 clamp(56px,12.5vw,200px)/.86 var(--sans);letter-spacing:-.06em;position:relative;z-index:2}
+.hero h1 span{display:block;overflow:hidden;padding-bottom:.05em}.hero h1 i{font-style:normal;display:inline-block}
+.hero h1 .o{color:var(--rd)}
+.hero .meta{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:28px;position:relative;z-index:2}
+.hero .meta p{max-width:38ch}
+.peek{position:absolute;right:-12vw;top:9vh;width:min(62vw,620px);opacity:.95;z-index:1}
+.peek svg{animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* scene */
+.scene{background:var(--bk);color:var(--cr);min-height:100svh;padding:90px var(--gut) 30px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,70px);align-items:center}
+.deck{position:relative;aspect-ratio:1;width:min(100%,74svh);margin:0 auto}
+.deck svg{width:100%;height:auto;overflow:visible}
+.side .mono{color:var(--mu)}
+.timer{font:700 clamp(54px,8vw,120px)/1 var(--mono);letter-spacing:-.04em;margin:8px 0 18px}
+.tracks{list-style:none;border-top:1px solid #ffffff30}
+.tracks li{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid #ffffff30;opacity:.38;transition:opacity .3s,color .3s;font:600 clamp(16px,1.8vw,22px)/1.2 var(--sans)}
+.tracks li span{font:400 12px/1.9 var(--mono);width:3ch;color:var(--mu)}
+.tracks li em{margin-left:auto;font:400 12px/1.9 var(--mono);font-style:normal}
+.tracks li.on{opacity:1;color:var(--cr)}.tracks li.on span{color:var(--rd)}
+/* manifesto */
+.man{padding:22vh var(--gut);background:var(--cr)}
+.man p{font:700 clamp(30px,5.6vw,84px)/1.05 var(--sans);letter-spacing:-.035em;max-width:18em}
+.man .w{opacity:1}
+/* crate */
+.crate{background:var(--mu);overflow:hidden}
+.crate .head{padding:70px var(--gut) 0;display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.crate h2{font:800 clamp(40px,7vw,110px)/.9 var(--sans);letter-spacing:-.05em}
+.rail{display:flex;gap:clamp(16px,2vw,30px);padding:36px var(--gut) 60px;width:max-content}
+.sl{width:clamp(200px,24vw,340px);flex:none}
+.sl svg{width:100%;height:auto;box-shadow:0 14px 30px #14110f40}
+.sl h3{font:700 19px/1.2 var(--sans);margin:12px 0 2px}.sl p{font:400 12px/1.5 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+/* press */
+.press{background:var(--bk2);color:var(--cr);padding:90px var(--gut);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);align-items:center}
+.press h2{font:800 clamp(40px,6vw,92px)/.92 var(--sans);letter-spacing:-.05em;margin-bottom:22px}
+.press .pv{width:min(100%,460px);margin:0 auto}
+.opt{margin:20px 0}.opt .mono{color:var(--mu);margin-bottom:8px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button,.wt button{font:400 13px var(--mono);border:1.5px solid #ffffff50;background:none;color:var(--cr);padding:10px 16px;border-radius:99px;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px}
+.sw button i{width:16px;height:16px;border-radius:50%;display:block;border:1px solid #fff6}
+.sw button[aria-pressed=true],.wt button[aria-pressed=true]{border-color:var(--rd);background:var(--rd);color:#fff}
+.wt{display:flex;gap:10px;flex-wrap:wrap}
+.total{display:flex;align-items:baseline;gap:14px;margin:26px 0 16px;font:700 56px/1 var(--mono);letter-spacing:-.04em}
+.cta{display:inline-block;background:var(--rd);color:#fff;padding:16px 30px;border-radius:99px;font:700 17px var(--sans);text-decoration:none;border:0;cursor:pointer}
+.ok{margin-top:14px;min-height:24px;color:var(--mu)}
+footer{padding:50px var(--gut);background:var(--bk);color:var(--cr);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+/* js states */
+html.js .hero h1 i{transform:translateY(105%)}
+html.js .man .w{opacity:.14}
+@media (max-width:820px){
+ nav ul{display:none}
+ .scene{grid-template-columns:1fr;padding-top:76px;gap:14px;align-content:start}
+ .deck{width:min(100%,50svh)}
+ .timer{font-size:52px;margin:0 0 8px}
+ .tracks li{padding:7px 0;font-size:15px}
+ .press{grid-template-columns:1fr}
+ .peek{width:92vw;right:-34vw;top:11vh}
+}
+@media (prefers-reduced-motion:reduce){.peek svg{animation:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav><a class="logo" href="#top">Groove<b>.</b></a><ul class="mono"><li><a class="l" href="#play">Play</a></li><li><a class="l" href="#crate">Crate</a></li><li><a class="l" href="#press">Press</a></li></ul></nav>
+
+<header class="hero" id="top">
+ <div class="peek" aria-hidden="true"><svg viewBox="-100 -100 200 200" id="peekrec"></svg></div>
+ <h1><span><i>Drop</i></span><span><i>the <b class="o">needle.</b></i></span></h1>
+ <div class="meta"><p>Groove is a small record shop with a very loud listening room. Scroll and the record plays.</p><p class="mono">Placeholder shop - Tue-Sun 11-21</p></div>
+</header>
+
+<section class="scene" id="play">
+ <div class="deck"><svg viewBox="-110 -110 220 220" id="deck" role="img" aria-label="A vinyl record spinning while the tonearm moves across it"></svg></div>
+ <div class="side">
+  <p class="mono">Side A - Night Shift EP</p>
+  <div class="timer" id="timer">00:00</div>
+  <ol class="tracks" id="tracks"></ol>
+ </div>
+</section>
+
+<section class="man"><p id="man">We sell records the way they were made: slowly, in the dark, a little too loud. Every sleeve is cleaned by hand, every pressing is played once before it goes on the wall.</p></section>
+
+<section class="crate" id="crate">
+ <div class="head"><h2>Dig the<br>crate.</h2><p class="mono">New this week - 8 sleeves</p></div>
+ <div class="rail" id="rail"></div>
+</section>
+
+<section class="press" id="press">
+ <div><div class="pv"><svg viewBox="-100 -100 200 200" id="pv"></svg></div></div>
+ <div>
+  <h2>Press your<br>own.</h2>
+  <div class="opt"><p class="mono">Vinyl colour</p><div class="sw" id="sw"></div></div>
+  <div class="opt"><p class="mono">Weight</p><div class="wt" id="wt"></div></div>
+  <div class="total"><span id="tot">$24</span><span class="mono">per copy, min. 50</span></div>
+  <button class="cta" id="go" type="button">Reserve a pressing</button>
+  <p class="ok mono" id="ok" role="status"></p>
+ </div>
+</section>
+<footer><span class="logo">Groove<b>.</b></span><span class="mono">All names, prices and addresses are placeholders.</span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg';
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+var TR=[['Night Shift',3.4,'#e8432a'],['Low Tide',4.1,'#e9b949'],['Glass Hour',3.2,'#4f8f8b'],['Dust',5.0,'#f1e9d8'],['Second Floor',3.8,'#c7532f'],['Last Tram',3.2,'#7a6cc4']];
+var TOT=0;TR.forEach(function(t){TOT+=t[1]});
+function mmss(s){s=Math.round(s);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+/* record builder: returns label element so colour can change */
+function record(svg,body,label){
+ var g=el('g',{},svg);
+ var d=el('circle',{r:98,fill:body},g);
+ var i,r=96;
+ for(i=0;i<34;i++){el('circle',{r:r,fill:'none',stroke:i%7==6?'#ffffff33':'#ffffff10','stroke-width':i%7==6?1.2:.6},g);r-=1.7}
+ var sh=el('path',{d:'M0 -98A98 98 0 0 1 84 -50L0 0Z',fill:'#ffffff0d'},g);
+ var sh2=el('path',{d:'M0 98A98 98 0 0 1 -84 50L0 0Z',fill:'#ffffff0d'},g);
+ var lb=el('circle',{r:32,fill:label},g);
+ el('circle',{r:22,fill:'none',stroke:'#14110f55','stroke-width':.8,'stroke-dasharray':'2 3'},g);
+ el('circle',{r:3,fill:'#14110f'},g);
+ return {g:g,body:d,label:lb};
+}
+/* hero peek */
+record(document.getElementById('peekrec'),'#1a1512','#e8432a');
+/* deck scene */
+var deck=document.getElementById('deck');
+el('circle',{r:106,fill:'#1f1a17'},deck);
+var spin=el('g',{},deck);
+var rec=record(spin,'#0d0b0a','#e8432a');
+/* groove gaps at track boundaries: 6 tracks between r=92 and r=40 */
+var rad=[];var acc=0,R0=92,R1=40;
+for(var k=0;k<=TR.length;k++){rad.push(R0-(R0-R1)*acc/TOT);if(k<TR.length)acc+=TR[k][1]}
+for(k=1;k<TR.length;k++)el('circle',{r:rad[k],fill:'none',stroke:'#f1e9d8','stroke-opacity':.45,'stroke-width':.7},spin);
+/* tonearm: pivot top right, rotates */
+var arm=el('g',{transform:'translate(86 -78)'},deck);
+el('circle',{r:12,fill:'#2b2521',stroke:'#f1e9d8','stroke-opacity':.4},arm);
+var a2=el('g',{},arm);
+el('path',{d:'M0 0L-8 62L-5 106',stroke:'#f1e9d8','stroke-width':3.2,fill:'none','stroke-linecap':'round','stroke-linejoin':'round'},a2);
+el('rect',{x:-12,y:100,width:14,height:20,rx:2,fill:'#e9b949',transform:'rotate(-4 -5 106)'},a2);
+el('circle',{r:4,fill:'#e8432a'},arm);
+var ol=document.getElementById('tracks'),lis=[];
+TR.forEach(function(t,i){var li=document.createElement('li');li.innerHTML='<span>0'+(i+1)+'</span>'+t[0]+'<em>'+mmss(t[1]*60)+'</em>';ol.appendChild(li);lis.push(li)});
+var tm=document.getElementById('timer'),cur=-1;
+/* needle tip must land at radius r: arm pivot P=(86,-78); solve angle numerically */
+var PX=86,PY=-78,L=Math.hypot(-5,106)+0; /* tip approx (-5,106) in arm space, we use its polar form */
+var tipLen=Math.hypot(-5,106),tipAng=Math.atan2(-5,106); /* angle from +y axis */
+function armAngle(r){ /* find rotation theta(deg) so tip distance from origin = r */
+ var lo=-40,hi=60,m,i,th,x,y;
+ for(i=0;i<22;i++){m=(lo+hi)/2;th=m*Math.PI/180;
+  x=PX+tipLen*Math.sin(tipAng-th*-1)*1;y=PY+tipLen*Math.cos(tipAng-th*-1);
+  /* rotate(m) in svg is clockwise: point (-5,106) -> (-5cos-106sin, -5sin+106cos) */
+  x=PX+(-5*Math.cos(th)-106*Math.sin(th));y=PY+(-5*Math.sin(th)+106*Math.cos(th));
+  if(Math.hypot(x,y)>r)lo=m;else hi=m}
+ return (lo+hi)/2}
+var aLo=armAngle(rad[0]+2),aHi=armAngle(rad[TR.length]);
+function render(p){
+ spin.setAttribute('transform','rotate('+(p*2160)+')');
+ var ang=aLo+(aHi-aLo)*p;
+ a2.setAttribute('transform','rotate('+ang+')');
+ var sec=p*TOT*60,acc=0,idx=TR.length-1;
+ for(var i=0;i<TR.length;i++){acc+=TR[i][1]*60;if(sec<=acc){idx=i;break}}
+ tm.textContent=mmss(sec);
+ if(idx!==cur){cur=idx;lis.forEach(function(l,j){l.classList.toggle('on',j===idx)});rec.label.setAttribute('fill',TR[idx][2])}
+}
+render(0);
+/* crate sleeves */
+var rail=document.getElementById('rail');
+var SL=[['Night Shift','Aya Ren','#e8432a','#14110f'],['Low Tide','Moss Club','#1d3a4a','#e9b949'],['Glass Hour','Tamar','#4f8f8b','#f1e9d8'],['Dust','The Paper Tigers','#f1e9d8','#c7532f'],['Second Floor','Lift Music','#14110f','#e8432a'],['Last Tram','Nora B.','#7a6cc4','#f1e9d8'],['Salt','Okean','#e9b949','#1d3a4a'],['Warm Static','Deli Kids','#c7532f','#f1e9d8']];
+SL.forEach(function(s,i){
+ var d=document.createElement('div');d.className='sl';
+ var sv=el('svg',{viewBox:'0 0 100 100','aria-hidden':'true'});
+ el('rect',{width:100,height:100,fill:s[2]},sv);
+ var n=3+i%4,j;
+ for(j=0;j<n;j++){
+  if(i%3==0)el('circle',{cx:50,cy:50,r:12+j*(34/n),fill:'none',stroke:s[3],'stroke-width':2.4+j*.3},sv);
+  else if(i%3==1)el('rect',{x:10+j*(70/n),y:88-(16+((i*7+j*13)%54)),width:70/n-3,height:16+((i*7+j*13)%54),fill:s[3]},sv);
+  else el('path',{d:'M0 '+(24+j*(60/n))+'Q25 '+(8+j*(60/n))+' 50 '+(24+j*(60/n))+'T100 '+(24+j*(60/n)),fill:'none',stroke:s[3],'stroke-width':3},sv);
+ }
+ d.appendChild(sv);
+ var h=document.createElement('h3');h.textContent=s[0];var p=document.createElement('p');p.textContent=s[1]+' - $'+(22+i*2);
+ d.appendChild(h);d.appendChild(p);rail.appendChild(d);
+});
+/* manifesto words */
+var man=document.getElementById('man'),words=man.textContent.split(' ');man.textContent='';
+words.forEach(function(w){var s=document.createElement('span');s.className='w';s.textContent=w+' ';man.appendChild(s)});
+/* press configurator */
+var COL=[['Oxblood','#7a1f1a',0],['Smoke','#2b2f33',0],['Gold','#c9a227',3],['Splatter','#e8432a',4]],WT=[['140 g',0],['180 g',4]];
+var pv=document.getElementById('pv'),prec=record(pv,'#7a1f1a','#f1e9d8'),sel={c:0,w:0},sw=document.getElementById('sw'),wt=document.getElementById('wt'),tot=document.getElementById('tot');
+var dots=[];for(var q=0;q<10;q++){dots.push(el('circle',{cx:(q*37%150)-75,cy:(q*53%150)-75,r:2+q%3,fill:'#f1e9d8','fill-opacity':0},prec.g))}
+function upd(){
+ prec.body.setAttribute('fill',COL[sel.c][1]);
+ dots.forEach(function(d,i){var s=sel.c==3&&Math.hypot(d.getAttribute('cx'),d.getAttribute('cy'))<90;d.setAttribute('fill-opacity',s?.7:0)});
+ tot.textContent='$'+(20+COL[sel.c][2]+WT[sel.w][1]);
+ [].forEach.call(sw.children,function(b,i){b.setAttribute('aria-pressed',i==sel.c)});
+ [].forEach.call(wt.children,function(b,i){b.setAttribute('aria-pressed',i==sel.w)});
+ document.getElementById('ok').textContent='';
+}
+COL.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.innerHTML='<i style="background:'+c[1]+'"></i>'+c[0];b.onclick=function(){sel.c=i;upd()};sw.appendChild(b)});
+WT.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.textContent=c[0];b.onclick=function(){sel.w=i;upd()};wt.appendChild(b)});
+upd();
+document.getElementById('go').onclick=function(){document.getElementById('ok').textContent='Reserved (demo): 50 x '+COL[sel.c][0]+', '+WT[sel.w][0]+' = $'+(50*(20+COL[sel.c][2]+WT[sel.w][1]))};
+/* animation */
+if(!window.gsap||!window.ScrollTrigger)return;
+document.documentElement.classList.add('js');
+gsap.registerPlugin(ScrollTrigger);
+if(window.matchMedia('(prefers-reduced-motion:reduce)').matches){document.documentElement.classList.remove('js');render(.5);return}
+gsap.to('#bar',{scaleX:1,ease:'none',scrollTrigger:{trigger:document.body,start:'top top',end:'bottom bottom',scrub:.2}});
+gsap.fromTo('.hero h1 i',{y:'105%'},{y:'0%',duration:1.1,ease:'power4.out',stagger:.14});
+var px={p:0};
+gsap.to(px,{p:1,ease:'none',onUpdate:function(){render(px.p)},scrollTrigger:{trigger:'#play',start:'top top',end:function(){return '+='+innerHeight*5},pin:true,scrub:.4,invalidateOnRefresh:true}});
+gsap.to('.man .w',{opacity:1,stagger:.5,ease:'none',scrollTrigger:{trigger:'.man',start:'top 75%',end:'bottom 70%',scrub:true}});
+gsap.to('#rail',{x:function(){return -(document.getElementById('rail').scrollWidth-innerWidth)},ease:'none',scrollTrigger:{trigger:'#crate',start:'top top',end:function(){return '+='+(document.getElementById('rail').scrollWidth-innerWidth)},pin:true,scrub:.5,invalidateOnRefresh:true}});
+gsap.to('.peek',{yPercent:25,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+})();
+</script>
+</body>
+</html>

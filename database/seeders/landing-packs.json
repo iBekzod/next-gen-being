@@ -413,5 +413,25 @@
     "price_design": 12,
     "price_bundle": 16,
     "design_desc": "The complete, self-contained page (one HTML file with an embedded WebP, CSS and vanilla JavaScript, no WebGL) - the exact demo above."
+  },
+  {
+    "slug": "groove-vinyl-record-scroll",
+    "title": "Groove - Record Shop Vinyl Needle-Drop Scroll Website",
+    "tagline": "Scroll to play a record: the vinyl spins, the tonearm tracks across the grooves and the tracklist lights up.",
+    "description": "A scroll site for an independent record shop. A pinned turntable scene ties one scroll progress value to six full turns of the record, a tonearm that swings across the grooves and lands on each track gap, a running timer and a tracklist that highlights the current song while the label colour changes. Then a manifesto lights up word by word, a pinned crate of eight generated sleeves slides sideways, and a press-your-own configurator changes the vinyl colour and weight and updates the price live.\n\nOne HTML file, no build step, no images: the record, the grooves, the arm and every sleeve are drawn as inline SVG by small functions. GSAP 3.12.5 and ScrollTrigger load from cdnjs; if they fail, all content shows without animation, and reduced-motion shows the record mid-play. Fonts (Syne, Space Mono) come from Google Fonts. Layout is responsive down to 390px with its own stacked turntable. Checked in desktop Chrome at 1440 and 390 px only, not on a real phone or Safari. All names, prices and hours are placeholders.",
+    "category": "landing",
+    "tags": [
+      "record shop",
+      "vinyl",
+      "music",
+      "svg",
+      "scroll animation",
+      "gsap",
+      "configurator"
+    ],
+    "price_prompt": 0,
+    "price_design": 14,
+    "price_bundle": 18,
+    "design_desc": "The complete, self-contained page (one HTML file with SVG and CSS, no WebGL) - the exact demo above."
   }
 ]
